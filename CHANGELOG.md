@@ -5,6 +5,25 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.2.0] - 2026-12-09
+
+### Changed
+
+- A new look with its own identity, a festive war room: a marigold toran (doorway garland) under
+  the header, invitation-card serif headings, warm paper and plum ink by day, a plum night in dark
+  mode, and one marigold for action, every text colour pair re-measured for contrast.
+- Home hero: the one job in large type, the checks the code runs on every plan, and a drawing of
+  the three agents on a triangle with the plan's spark running round it and each agent's ring
+  glowing in turn (still under reduced motion).
+- A brand mark of three linked dots, one per agent, in the header.
+- Team room: each agent has its own colour, ring and band; the working agent glows with a shimmer
+  bar; the turns form a timeline with a node per turn, and the Devil's Advocate's verdicts carry a
+  "Sent back" or "Approved" stamp; the turn details open from a pill toggle.
+- The plan reads like an event ticket: a perforated header with the verdict seal, the schedule as
+  a timeline (stacked entries on a phone), one stacked bar for the whole budget split with a
+  colour per category, round task markers with due-date chips, and "Needs your decision" as a
+  callout; the actions sit in a toolbar with icons.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

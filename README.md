@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.1.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.2.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
 
 ## What's new here
 
@@ -25,7 +25,7 @@ turn, every objection, who raised it (code or AI) and every fix appears live in 
 
 ```bash
 curl -s https://teen-tigada.lehana.in/api/health
-# {"status":"ok","version":"0.1.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}}
+# {"status":"ok","version":"0.2.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}}
 ```
 
 ## What it does

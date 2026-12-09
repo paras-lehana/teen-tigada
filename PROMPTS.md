@@ -20,6 +20,7 @@ gateway client); everything specific to this problem was built during the event.
 | 7   | 10:56      | Going live                                      | [7](#7-going-live)                                         |
 | 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections) |
 | 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)        |
+| 10  | 11:47      | A second look: a festive war room               | [8](#8-a-second-look-a-festive-war-room)                   |
 
 ## 1. Understanding the problem
 
@@ -239,6 +240,33 @@ decision" as it is. Add a test with an approved review that carries one piece of
 
 **What came back:** a "Worth checking" group in the plan view and its test. **What we changed next:** nothing; the
 browser checks passed at both sizes.
+
+## 8. A second look: a festive war room
+
+**Goal:** a design with its own identity instead of a generic form, without losing accessibility.
+
+**Prompt**
+
+```text
+The planner works but looks like a template. Give it an identity taken from the subject: an
+Indian event. A marigold toran (doorway garland) under the header drawn with CSS gradients,
+invitation-card serif headings, warm paper and plum ink by day, a plum night in dark mode, one
+marigold for action, and a brand mark of three linked dots, one per agent. The home page opens
+with a hero: the one job in large type, the checks the code runs on every plan, and a drawing of
+the three agents on a triangle with the plan's spark running round it while each agent's ring
+glows in turn; that is the one animated moment and it stops under reduced motion. Give each agent
+its own colour in the team room, make the working agent glow, turn the turns into a timeline with
+"Sent back" and "Approved" stamps, and make the plan read like an event ticket: a perforated
+header with the verdict, the schedule as a timeline, one stacked bar for the budget split, round
+task markers with due dates, "Needs your decision" as a callout. No inline styles (the page keeps
+its strict content security policy), every text colour pair measured for contrast in both themes,
+44 px targets, phone first, and no visible text or button names changed so every test still holds.
+```
+
+**What came back:** new tokens with a re-measured contrast table, the hero and its drawing, the
+toran and brand mark, and restyled team room and plan view; all web tests still passed unchanged.
+**What we changed next:** on a 390 px phone the schedule's three columns broke words in half, so
+each row became a stacked entry (time chip, then what and who) below 40rem.
 
 ## Prompts inside the app
 
