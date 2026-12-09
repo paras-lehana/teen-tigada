@@ -4,15 +4,23 @@
 # not work, and prints which engine answered (the model, or the labelled offline twin), so a deploy
 # that silently fell back to offline is visible. Prints no secrets and no response beyond 300 chars.
 #
-# Usage: scripts/smoke.sh https://<slug>.example.com      (or: npm run smoke -- <base-url>)
-#   SMOKE_AI_PATH  the AI route to call      (default /api/example/summarise, the kit's example job)
-#   SMOKE_AI_BODY  its JSON request body     (default: a short text to summarise)
+# Usage: scripts/smoke.sh https://teen-tigada.lehana.in   (or: npm run smoke -- <base-url>)
+#   SMOKE_AI_PATH  the AI route to call      (default /api/trio/mastermind, the planner's first agent)
+#   SMOKE_AI_BODY  its JSON request body     (default: a birthday party 30 days from today)
 set -euo pipefail
 BASE="${1:?usage: smoke.sh <base-url>}"
 BASE="${BASE%/}"
-AI_PATH="${SMOKE_AI_PATH:-/api/example/summarise}"
-DEFAULT_BODY='{"text":"The library opens at nine on weekdays and at ten on Saturdays. It is closed on Sundays and on public holidays. Members can borrow six books at a time for three weeks."}'
+AI_PATH="${SMOKE_AI_PATH:-/api/trio/mastermind}"
+# The date is computed at run time because the API refuses an event in the past.
+EVENT_DATE="$(node -p 'new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)')"
+# eventType must be one of EVENT_TYPES in src/core/schemas/planner.ts.
+DEFAULT_BODY="{\"event\":{\"eventType\":\"birthday_party\",\"date\":\"${EVENT_DATE}\",\"budget\":25000,\"guests\":40,\"venue\":\"indoor\"}}"
 AI_BODY="${SMOKE_AI_BODY:-${DEFAULT_BODY}}"
+# Only the default route is known to answer with steps; an override is checked for provenance alone.
+STEPS_CHECK=""
+if [ "${AI_PATH}" = "/api/trio/mastermind" ]; then
+  STEPS_CHECK="if (!(Array.isArray(body.steps) && body.steps.length > 0)) throw new Error('mastermind returned no steps');"
+fi
 
 fail() { echo "SMOKE FAILED: $1" >&2; exit 1; }
 
@@ -55,8 +63,9 @@ esac
 
 echo "--> POST ${AI_PATH}"
 curl -fsS -X POST "${BASE}${AI_PATH}" -H 'content-type: application/json' -d "${AI_BODY}" | check_json "
-  const provenance = body.provenance ?? body.data?.provenance;
+  const provenance = body.provenance;
   if (provenance === undefined) throw new Error('the answer carries no provenance');
+  ${STEPS_CHECK}
   console.log('    provenance:', JSON.stringify(provenance));
   console.log('    answer:', JSON.stringify(body).slice(0, 300));
 "

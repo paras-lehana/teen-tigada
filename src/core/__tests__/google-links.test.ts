@@ -1,5 +1,5 @@
 /**
- * Tests for integrations/google-links.ts: no-key Google and WhatsApp deep links.
+ * Tests for integrations/google-links.ts: the Google Calendar and WhatsApp links.
  *
  * Responsibility: every builder returns the documented URL; what the user types is encoded (an
  * ampersand or a hash cannot add a parameter); long text is trimmed to the link cap without
@@ -14,13 +14,7 @@ import { MAX_LINK_CHARS, MAX_LINK_TITLE_CHARS } from '../schemas/limits.js';
 const BASE = { title: 'Call', isoDate: '2026-11-19', details: 'Agenda' };
 const CALENDAR = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Call';
 const HUGE = 'समय पर मिलें 🙏 '.repeat(1_000);
-const ALLOWED_HOSTS = [
-  'calendar.google.com',
-  'www.google.com',
-  'mail.google.com',
-  'www.youtube.com',
-  'wa.me',
-];
+const ALLOWED_HOSTS = ['calendar.google.com', 'wa.me'];
 
 describe('link builders return the documented URL', () => {
   it.each([
@@ -55,36 +49,6 @@ describe('link builders return the documented URL', () => {
       `${CALENDAR}&dates=20261119/20261120&details=Agenda`,
     ],
     [
-      'a maps search',
-      links.mapsSearchLink('public library near me'),
-      'https://www.google.com/maps/search/?api=1&query=public%20library%20near%20me',
-    ],
-    [
-      'a Gmail draft',
-      links.gmailComposeLink({ subject: 'Notes', body: 'Namaste' }),
-      'https://mail.google.com/mail/?view=cm&fs=1&su=Notes&body=Namaste',
-    ],
-    [
-      'a Gmail draft with a recipient',
-      links.gmailComposeLink({ to: 'a@b.in', subject: 'Hi', body: 'x' }),
-      'https://mail.google.com/mail/?view=cm&fs=1&to=a%40b.in&su=Hi&body=x',
-    ],
-    [
-      'a mailto draft',
-      links.mailtoLink({ subject: 'Hi', body: 'Namaste' }),
-      'mailto:?subject=Hi&body=Namaste',
-    ],
-    [
-      'a mailto draft with a recipient',
-      links.mailtoLink({ to: 'a@b.in', subject: 'Hi', body: 'x' }),
-      'mailto:a%40b.in?subject=Hi&body=x',
-    ],
-    [
-      'a YouTube search',
-      links.youtubeSearchLink('how to file ITR-1'),
-      'https://www.youtube.com/results?search_query=how%20to%20file%20ITR-1',
-    ],
-    [
       'a WhatsApp share',
       links.whatsappShareLink('See you at 6'),
       'https://wa.me/?text=See%20you%20at%206',
@@ -97,7 +61,9 @@ describe('what the user types cannot change the link', () => {
     const link = links.whatsappShareLink('a&b=c#d "e"');
     expect(link).toBe('https://wa.me/?text=a%26b%3Dc%23d%20%22e%22');
     expect(new URL(link).searchParams.get('text')).toBe('a&b=c#d "e"');
-    expect(new URL(links.mapsSearchLink('x&api=2')).searchParams.get('api')).toBe('1');
+    const calendar = new URL(links.calendarTemplateLink({ ...BASE, details: 'x&action=EDIT' }));
+    expect(calendar.searchParams.getAll('action')).toEqual(['TEMPLATE']);
+    expect(calendar.searchParams.get('details')).toBe('x&action=EDIT');
   });
 
   it('clips a title to one line', () => {
@@ -109,10 +75,6 @@ describe('what the user types cannot change the link', () => {
 describe('long and odd text', () => {
   const builders: readonly (readonly [string, (text: string) => string])[] = [
     ['calendar', (text) => links.calendarTemplateLink({ ...BASE, details: text })],
-    ['maps search', links.mapsSearchLink],
-    ['gmail', (text) => links.gmailComposeLink({ subject: 'S', body: text })],
-    ['mailto', (text) => links.mailtoLink({ subject: 'S', body: text })],
-    ['youtube', links.youtubeSearchLink],
     ['whatsapp', links.whatsappShareLink],
   ];
 
@@ -129,7 +91,7 @@ describe('long and odd text', () => {
   );
 
   it('points only at allowed hosts over https', () => {
-    for (const [, build] of builders.filter(([name]) => name !== 'mailto')) {
+    for (const [, build] of builders) {
       const url = new URL(build('x'));
       expect(url.protocol).toBe('https:');
       expect(ALLOWED_HOSTS).toContain(url.host);

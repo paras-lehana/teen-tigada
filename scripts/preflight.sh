@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pre-publish checks for the public repository. Fails on anything that must never ship: secrets,
-# private notes and agent files, build artefacts, local paths, banned code patterns, kit placeholders,
-# co-author trailers, a second branch, a source tree over its size budget, or a repository over 10 MB.
+# private notes and agent files, build artefacts, local paths, banned code patterns, co-author
+# trailers, a second branch, a source tree over its size budget, or a repository over 10 MB.
 #
 # Optional private patterns (host names, people, internal URLs) live in docs/preflight-private.txt,
 # one extended regex per line. docs/ is never published, so the patterns themselves stay private.
@@ -10,16 +10,12 @@
 #        scripts/preflight.sh --final    (or: npm run preflight:final) at the freeze: also fails on
 #        template blanks such as {LIVE_URL} left in README.md, PROMPTS.md or CHANGELOG.md
 #
-# Outside a git repository (the starter kit folder before `git init`), the content checks run on
-# what `git add -A` would publish, staged into a throwaway index in a temporary folder; KIT.md is
-# left out because step 2 of KIT.md moves it into docs/. The checks that only mean something for
-# a real repository (tracked files, placeholders before the rename, history, branches, size) are
-# skipped with a note. Inside the product's repository every check runs.
+# Every check reads the repository's tracked files and history, so it runs only at the root of the
+# git checkout and stops with one message anywhere else.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 fail() { echo "PREFLIGHT FAILED: $1" >&2; exit 1; }
-note() { echo "    skipped (no git repository here): $1"; }
 
 # Temporary files, removed on any exit.
 CLEANUP=()
@@ -29,34 +25,21 @@ trap cleanup EXIT
 # A repository only counts when this folder is its root (not a folder nested in another repo).
 # (An empty --show-prefix means this folder is the work tree's root; comparing paths would not
 # work on Windows, where Git Bash spells one folder as /c/..., C:/... or /tmp/....)
-IN_REPO=0
-if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null || true)" = "true" ] \
-  && [ -z "$(git rev-parse --show-prefix 2>/dev/null || echo nested)" ]; then
-  IN_REPO=1
-else
-  echo "--> no git repository at $(basename "$(pwd -P)"): kit mode (content checks on what git add -A would publish)"
-  KIT_GIT_DIR=$(mktemp -d)
-  CLEANUP+=("${KIT_GIT_DIR}")
-  export GIT_DIR="${KIT_GIT_DIR}" GIT_WORK_TREE="$(pwd -P)"
-  git init -q
-  git add -A
-  git rm -q --cached --ignore-unmatch KIT.md
+if [ "$(git rev-parse --is-inside-work-tree 2>/dev/null || true)" != "true" ] \
+  || [ -n "$(git rev-parse --show-prefix 2>/dev/null || echo nested)" ]; then
+  fail "$(basename "$(pwd -P)") is not the root of a git repository; run this in the product's checkout"
 fi
 
 # Sources the code rules apply to, and the files this script must not match against itself.
 SRC=(src e2e)
-SELF=(':!scripts/preflight.sh' ':!scripts/rename.mjs' ':!package-lock.json')
+SELF=(':!scripts/preflight.sh' ':!package-lock.json')
 
 echo "--> tracked files that must never be published"
-if [ "${IN_REPO}" -eq 1 ]; then
-  if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -vE '(^|/)\.env\.example$' ; then
-    fail "an .env file is tracked"
-  fi
-  if git ls-files | grep -E '^(docs|tmp|node_modules|dist|coverage|test-results|playwright-report)/|/node_modules/|^(AGENTS|CLAUDE|KIT)\.md$|^\.agents/rules/house-rules\.md$' ; then
-    fail "private notes, agent files or generated files are tracked"
-  fi
-else
-  note "nothing is tracked yet; .gitignore decides what git add -A publishes"
+if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -vE '(^|/)\.env\.example$' ; then
+  fail "an .env file is tracked"
+fi
+if git ls-files | grep -E '^(docs|tmp|node_modules|dist|coverage|test-results|playwright-report)/|/node_modules/|^(AGENTS|CLAUDE|KIT)\.md$|^\.agents/rules/house-rules\.md$' ; then
+  fail "private notes, agent files or generated files are tracked"
 fi
 
 echo "--> .env.example carries names, never values, for the keys"
@@ -90,15 +73,6 @@ if [ -f docs/preflight-private.txt ] && grep -qvE '^[[:space:]]*(#|$)' docs/pref
   if git grep -nIiE -f "${PATTERNS}" -- . "${SELF[@]}" ; then
     fail "a private pattern is tracked"
   fi
-fi
-
-echo "--> kit placeholders left after scripts/rename.mjs"
-if [ "${IN_REPO}" -eq 1 ]; then
-  if git grep -nIE '\{\{(PRODUCT_NAME|SLUG|PITCH)\}\}' -- . "${SELF[@]}" ; then
-    fail "a kit placeholder is still in a tracked file; run: npm run rename -- --help"
-  fi
-else
-  note "the unrenamed kit carries its placeholders by design ($(git grep -lIE '\{\{(PRODUCT_NAME|SLUG|PITCH)\}\}' -- . "${SELF[@]}" | wc -l | tr -d ' ') files)"
 fi
 
 # Final check only: the first commit legitimately carries the docs' blanks, the submission must not.
@@ -164,8 +138,8 @@ if [ -n "${DUPES}" ] ; then
 fi
 
 echo "--> size budget (non-test source lines; breadth belongs in data tables)"
-# A ceiling, not a target: a 4-hour build plus this kit's chassis. Raise it only with a reason in
-# the commit message.
+# A ceiling, not a target: the planner, the three agents' prompts and rules, the API and the web
+# app. Raise it only with a reason in the commit message.
 BUDGET=11500
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
@@ -176,19 +150,14 @@ BIG_DIR=$(git ls-files -- src | grep -vE '__tests__' | xargs -r -n1 dirname | so
 [ -z "${BIG_DIR}" ] || fail "folders over 20 source files: ${BIG_DIR}"
 
 echo "--> commit history: no co-author trailers, one branch"
-if [ "${IN_REPO}" -eq 1 ]; then
-  if git rev-parse --verify -q HEAD >/dev/null ; then
-    if git log --format=%B | grep -qiE '^co-authored-by:' ; then
-      fail "a co-author trailer is in the history (credit tools in PROMPTS.md instead)"
-    fi
+if git rev-parse --verify -q HEAD >/dev/null ; then
+  if git log --format=%B | grep -qiE '^co-authored-by:' ; then
+    fail "a co-author trailer is in the history (credit tools in PROMPTS.md instead)"
   fi
-  BRANCHES=$(git for-each-ref --format='%(refname:short)' refs/heads | wc -l | tr -d ' ')
-  [ "${BRANCHES}" -le 1 ] || fail "${BRANCHES} local branches; the published repository has one"
-else
-  note "there is no history or branch yet"
 fi
+BRANCHES=$(git for-each-ref --format='%(refname:short)' refs/heads | wc -l | tr -d ' ')
+[ "${BRANCHES}" -le 1 ] || fail "${BRANCHES} local branches; the published repository has one"
 
-# In kit mode this is the size of the objects git add -A staged, a close estimate of the first push.
 echo "--> repository size"
 SIZE_KB=$(git count-objects -v | awk '/size-pack/ {print $2}')
 LOOSE_KB=$(git count-objects -v | awk '/^size:/ {print $2}')

@@ -1,11 +1,10 @@
 /**
- * Google and WhatsApp deep links that need no API key, no script and no billing.
+ * The Google Calendar and WhatsApp links the plan offers.
  *
- * Responsibility: build the URLs behind "Add to Calendar", "Open in Maps", "Email this" (Gmail,
- * with a mailto: fallback), "Watch how" (YouTube search) and "Share on WhatsApp". Every value is
- * URL-encoded and every link is capped at MAX_LINK_CHARS by trimming the free text, never by
- * cutting an escape sequence or half an emoji. Boundary: URL construction only; no network, no
- * keys, and only the text the user chose to share.
+ * Responsibility: build the URLs behind "Add to Calendar" and "Share on WhatsApp", which need no
+ * API key, script or billing. Every value is URL-encoded and every link is capped at
+ * MAX_LINK_CHARS by trimming the free text, never by cutting an escape sequence or half an emoji.
+ * Boundary: URL construction only; no network, no keys, and only the text the user chose to share.
  */
 import { INDIA_TIME_ZONE, addDaysIso } from '../dates.js';
 import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
@@ -13,9 +12,6 @@ import { MAX_LINK_CHARS, MAX_LINK_TITLE_CHARS } from '../schemas/limits.js';
 import { ELLIPSIS } from '../text.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
-const MAPS_SEARCH_BASE = 'https://www.google.com/maps/search/';
-const GMAIL_BASE = 'https://mail.google.com/mail/';
-const YOUTUBE_BASE = 'https://www.youtube.com/results';
 const WHATSAPP_BASE = 'https://wa.me/';
 
 /** Each trimming pass keeps 90% of the remaining text until the link fits. */
@@ -29,13 +25,6 @@ export interface CalendarEventInput {
   readonly details: string;
   readonly start?: string;
   readonly end?: string;
-}
-
-/** A pre-filled email. */
-export interface MailInput {
-  readonly to?: string;
-  readonly subject: string;
-  readonly body: string;
 }
 
 /** A surrogate half without its partner would make encodeURIComponent throw. */
@@ -106,48 +95,6 @@ export function calendarTemplateLink(input: CalendarEventInput): string {
     ...(range === undefined ? [] : [`dates=${range}`]),
   ].join('&');
   return fitLink(`${CALENDAR_BASE}?${head}&details=`, input.details);
-}
-
-/**
- * Google Maps search link (Maps URLs API, no key).
- * @example
- * mapsSearchLink('public library near me'); // 'https://www.google.com/maps/search/?api=1&query=public%20library%20near%20me'
- */
-export function mapsSearchLink(query: string): string {
-  return fitLink(`${MAPS_SEARCH_BASE}?api=1&query=`, query);
-}
-
-/**
- * Gmail compose link with recipient, subject and body pre-filled; the body is trimmed to fit.
- * @example
- * gmailComposeLink({ subject: 'Notes', body: 'Namaste' });
- * // 'https://mail.google.com/mail/?view=cm&fs=1&su=Notes&body=Namaste'
- */
-export function gmailComposeLink(input: MailInput): string {
-  const to =
-    input.to === undefined ? '' : `&to=${encodeURIComponent(clip(input.to, MAX_LINK_TITLE_CHARS))}`;
-  const subject = `&su=${encodeURIComponent(clip(input.subject, MAX_LINK_TITLE_CHARS))}`;
-  return fitLink(`${GMAIL_BASE}?view=cm&fs=1${to}${subject}&body=`, input.body);
-}
-
-/**
- * mailto: fallback for mail apps other than Gmail.
- * @example
- * mailtoLink({ subject: 'Hi', body: 'Namaste' }); // 'mailto:?subject=Hi&body=Namaste'
- */
-export function mailtoLink(input: MailInput): string {
-  const to = input.to === undefined ? '' : encodeURIComponent(clip(input.to, MAX_LINK_TITLE_CHARS));
-  const subject = encodeURIComponent(clip(input.subject, MAX_LINK_TITLE_CHARS));
-  return fitLink(`mailto:${to}?subject=${subject}&body=`, input.body);
-}
-
-/**
- * YouTube search link for a how-to (no embed, no key).
- * @example
- * youtubeSearchLink('how to file ITR-1'); // 'https://www.youtube.com/results?search_query=how%20to%20file%20ITR-1'
- */
-export function youtubeSearchLink(query: string): string {
-  return fitLink(`${YOUTUBE_BASE}?search_query=`, query);
 }
 
 /**

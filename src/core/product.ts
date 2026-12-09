@@ -1,9 +1,8 @@
 /**
  * Product identity: the one place the product's name, slug and pitch live.
  *
- * Responsibility: name the product for the model's system rules, page titles and share text, so
- * a rename touches one file (`scripts/rename.mjs` fills the placeholders). Boundary: constants
- * only; no logic.
+ * Responsibility: every page title, share text, file name and the model's system rules read these
+ * values, so they always agree. Boundary: constants only; no logic.
  */
 
 /** Name, URL slug and one-line pitch, exactly as the README and the page titles show them. */

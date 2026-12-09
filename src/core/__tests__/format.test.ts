@@ -1,12 +1,11 @@
 /**
  * Tests for format.ts: display numbers.
  *
- * Responsibility: rounding, Indian rupee grouping, the article a number takes when read aloud
- * (Indian places: 11,00,000 is "eleven lakh"), and percentages with a dash for a non-number.
+ * Responsibility: rounding, Indian rupee grouping, and percentages with a dash for a non-number.
  * Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
-import { articleFor, formatInr, formatPercent, roundTo } from '../format.js';
+import { formatInr, formatPercent, roundTo } from '../format.js';
 
 describe('format', () => {
   it.each([
@@ -26,23 +25,6 @@ describe('format', () => {
     [1499.6, '₹1,500'],
     [-2500, '-₹2,500'],
   ])('writes %d rupees as %s', (amount, text) => expect(formatInr(amount)).toBe(text));
-
-  it.each([
-    [8, 'an'],
-    [11, 'an'],
-    [18, 'an'],
-    [80, 'an'],
-    [800, 'an'],
-    [18500, 'an'],
-    [1100000, 'an'],
-    [80000000, 'an'],
-    [0, 'a'],
-    [12, 'a'],
-    [100, 'a'],
-    [180, 'a'],
-    [-8, 'a'],
-    [Number.NaN, 'a'],
-  ])('reads %d with "%s" before it', (value, article) => expect(articleFor(value)).toBe(article));
 
   it.each([
     [0.456, undefined, '46%'],

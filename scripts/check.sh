@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Full local gate for the starter kit (and for the product built on it): the whole verify chain,
-# then the Playwright journeys and axe scans against a fresh production build on port 8080.
+# Full local gate: the verify chain, then the browser journeys and axe scans against a fresh
+# production build on port 8080.
 #
 # Why the port check: playwright.config.ts reuses any server already answering on :8080, so a
 # stale build or another project there would be tested instead of this one and pass or fail for
 # the wrong reason. The script prints what holds the port and stops; it never kills anything
 # (stop that one process yourself, by its PID).
 #
-# Usage: scripts/kit-check.sh            (from anywhere; runs at the repository root)
+# Usage: scripts/check.sh            (or: npm run check; from anywhere, runs at the repository root)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PORT=8080
 NODE_MAJOR_MIN=24
 
-fail() { echo "KIT-CHECK FAILED: $1" >&2; exit 1; }
+fail() { echo "CHECK FAILED: $1" >&2; exit 1; }
 
 # Prints the listening process for PORT, with whatever tool this system has.
 who_listens() {
@@ -56,4 +56,4 @@ echo "--> e2e: journeys and axe scans on the fresh build (offline, no gateway)"
 # A set E2E_BASE_URL would aim the suite at a deployment; this check is about the local build.
 env -u E2E_BASE_URL npm run e2e || fail "e2e failed; if browsers are missing run: npx playwright install chromium"
 
-echo "==> kit-check passed"
+echo "==> check passed"
