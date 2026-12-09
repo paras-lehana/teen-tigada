@@ -10,7 +10,7 @@
  */
 import { figuresGrounded } from '../genai/faithfulness.js';
 import { ok, type Result } from '../result.js';
-import { MINUTES_PER_HOUR, clockOf, minutesOfDay } from '../schemas/common.js';
+import { MINUTES_PER_HOUR, minutesOfDay } from '../schemas/common.js';
 import {
   type EventDetails,
   type EventPlan,
@@ -21,7 +21,13 @@ import {
 } from '../schemas/planner.js';
 import { reviewPlan, verdictFor } from './checks.js';
 import { EVENT_PROFILES } from './event-types.js';
-import { QUIET_HOURS_END, QUIET_HOURS_START, eventStart } from './plan-math.js';
+import {
+  QUIET_FROM_12H,
+  QUIET_FROM_CLOCK,
+  QUIET_UNTIL_12H,
+  QUIET_UNTIL_CLOCK,
+  eventStart,
+} from './plan-math.js';
 import { ruleIssue } from './rule-issue.js';
 
 /** India's south-west monsoon months, June to September: outdoor plans need a rain backup. */
@@ -32,10 +38,10 @@ const LARGE_CROWD_GUESTS = 200;
 const DUSK_MINUTES = 18 * MINUTES_PER_HOUR;
 /** Figures the review prompt itself states, so a risk may quote the quiet hours. */
 const QUIET_HOUR_FIGURES: readonly string[] = [
-  clockOf(QUIET_HOURS_START),
-  clockOf(QUIET_HOURS_END),
-  '10 PM',
-  '6 AM',
+  QUIET_FROM_CLOCK,
+  QUIET_UNTIL_CLOCK,
+  QUIET_FROM_12H,
+  QUIET_UNTIL_12H,
   'Rules, 2000',
 ];
 

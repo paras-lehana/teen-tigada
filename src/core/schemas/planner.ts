@@ -157,7 +157,7 @@ export const reviewIssueSchema = z.object({
 export type ReviewIssue = z.infer<typeof reviewIssueSchema>;
 
 /** The issues of one review, as the review shows them and the fix round receives them. */
-export const reviewIssuesSchema = z.array(reviewIssueSchema).max(MAX_REVIEW_ISSUES);
+const reviewIssuesSchema = z.array(reviewIssueSchema).max(MAX_REVIEW_ISSUES);
 
 /** Devil's Advocate: approve, or send the plan back with the issues to fix. */
 export const reviewSchema = z.object({

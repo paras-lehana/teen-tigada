@@ -19,10 +19,12 @@ describe('buildPrompt', () => {
     expect(prompt.user).toBe('User text');
     expect(lines[0]).toContain(PRODUCT.name);
     expect(prompt.system).toContain('The model proposes and code decides.');
-    expect(lines.indexOf('Job rule one.')).toBe(lines.findIndex((l) => l.includes('English')) + 1);
-    expect(
-      prompt.system.endsWith(`Job rule one.\nJSON schema:\n${JSON.stringify(prompt.schema)}`),
-    ).toBe(true);
+    expect(lines.slice(-4)).toEqual([
+      expect.stringContaining('simple English'),
+      'Job rule one.',
+      'JSON schema:',
+      JSON.stringify(prompt.schema),
+    ]);
     expect(JSON.stringify(prompt.schema)).not.toContain('maxItems');
   });
 });

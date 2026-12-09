@@ -12,7 +12,7 @@ import { formatInr, formatPercent } from '../format.js';
 import { wrapUntrusted } from '../genai/prompt-boundary.js';
 import { type Prompt, buildPrompt, factsBlock } from '../genai/prompt.js';
 import { redactPii } from '../privacy/redact.js';
-import { MINUTES_PER_HOUR, clockOf } from '../schemas/common.js';
+import { MINUTES_PER_HOUR } from '../schemas/common.js';
 import {
   BUDGET_CATEGORIES,
   type EventDetails,
@@ -34,16 +34,13 @@ import { EVENT_PROFILES } from './event-types.js';
 import {
   MAX_EVENT_MINUTES,
   MIN_CONTINGENCY_SHARE,
-  QUIET_HOURS_END,
-  QUIET_HOURS_START,
+  QUIET_FROM_CLOCK,
+  QUIET_UNTIL_CLOCK,
   daysLeft,
   eventStart,
   foodFloorTotal,
   minContingency,
 } from './plan-math.js';
-
-const QUIET_FROM = clockOf(QUIET_HOURS_START);
-const QUIET_UNTIL = clockOf(QUIET_HOURS_END);
 
 /** What every agent is told: the event and India's date today (the server's clock). */
 export interface PlannerInput {
@@ -85,7 +82,7 @@ const FIX_RULES: readonly string[] = [
 ];
 
 const ADVOCATE_RULES: readonly string[] = [
-  `You are the Devil's Advocate of a three-agent event-planning team. Code has already checked every number: totals, food per guest, contingency, times, overlaps, the ${QUIET_FROM} rule and due dates. Never comment on arithmetic, totals or times.`,
+  `You are the Devil's Advocate of a three-agent event-planning team. Code has already checked every number: totals, food per guest, contingency, times, overlaps, the ${QUIET_FROM_CLOCK} rule and due dates. Never comment on arithmetic, totals or times.`,
   `List at most ${MAX_MODEL_RISKS} soft risks the rules cannot see: weather, permissions and licences, safety and crowding, food and dietary needs, accessibility, and anything in the user notes that the plan ignores.`,
   'Severity: "high" only for a real danger or a likely failure of the event, "medium" for something the plan should add, "low" for a nice-to-have. Skip any risk that a checklist task or schedule item already covers, even in other words; return an empty list when the plan already handles these.',
   'Do not state any number that is not in the facts or the plan.',
@@ -117,7 +114,7 @@ function guidance({ event }: PlannerInput): string {
     `Usual budget weights: ${weights.join(', ')}.`,
     ...(event.venue === 'outdoor'
       ? [
-          `Outdoor venue: India's Noise Pollution Rules, 2000 bar loudspeakers in the open from ${QUIET_FROM} to ${QUIET_UNTIL}, so every block must start at or after ${QUIET_UNTIL} and end by ${QUIET_FROM}.`,
+          `Outdoor venue: India's Noise Pollution Rules, 2000 bar loudspeakers in the open from ${QUIET_FROM_CLOCK} to ${QUIET_UNTIL_CLOCK}, so every block must start at or after ${QUIET_UNTIL_CLOCK} and end by ${QUIET_FROM_CLOCK}.`,
         ]
       : []),
   ]);

@@ -8,9 +8,17 @@
  * crosses midnight counts as ending before it starts.
  */
 import { roundTo } from '../format.js';
-import { MINUTES_PER_HOUR, clockOf, minutesOfDay } from '../schemas/common.js';
+import { MINUTES_PER_HOUR, minutesOfDay } from '../schemas/common.js';
 import type { ScheduleItem } from '../schemas/planner.js';
-import { MAX_EVENT_MINUTES, QUIET_HOURS_END, QUIET_HOURS_START } from './plan-math.js';
+import {
+  MAX_EVENT_MINUTES,
+  QUIET_FROM_12H,
+  QUIET_FROM_CLOCK,
+  QUIET_HOURS_END,
+  QUIET_HOURS_START,
+  QUIET_UNTIL_12H,
+  QUIET_UNTIL_CLOCK,
+} from './plan-math.js';
 import { type Rule, ruleIssue } from './rule-issue.js';
 
 interface Timed {
@@ -107,8 +115,8 @@ const quietHoursRule: Rule = ({ event, plan }) => {
     area: 'schedule',
     severity: 'high',
     fixBy: 'workhorse',
-    message: `"${bad.item.title}" runs outside ${clockOf(QUIET_HOURS_END)} to ${clockOf(QUIET_HOURS_START)}; loudspeakers in the open are barred from 10 PM to 6 AM.`,
-    fix: `End every outdoor block by ${clockOf(QUIET_HOURS_START)} (Noise Pollution Rules, 2000) or move the late part indoors.`,
+    message: `"${bad.item.title}" runs outside ${QUIET_UNTIL_CLOCK} to ${QUIET_FROM_CLOCK}; loudspeakers in the open are barred from ${QUIET_FROM_12H} to ${QUIET_UNTIL_12H}.`,
+    fix: `End every outdoor block by ${QUIET_FROM_CLOCK} (Noise Pollution Rules, 2000) or move the late part indoors.`,
   });
 };
 

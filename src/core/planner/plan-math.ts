@@ -27,6 +27,12 @@ export const MIN_CONTINGENCY_SHARE = 0.05;
  */
 export const QUIET_HOURS_START = 22 * MINUTES_PER_HOUR;
 export const QUIET_HOURS_END = 6 * MINUTES_PER_HOUR;
+/** The quiet hours as the 24-hour clock times the prompts and rule messages quote. */
+export const QUIET_FROM_CLOCK = clockOf(QUIET_HOURS_START);
+export const QUIET_UNTIL_CLOCK = clockOf(QUIET_HOURS_END);
+/** The same two times in 12-hour words; they must agree with QUIET_HOURS_START and _END. */
+export const QUIET_FROM_12H = '10 PM';
+export const QUIET_UNTIL_12H = '6 AM';
 /** Longer than 14 hours, volunteers, vendors and guests run out: the day should be split. */
 export const MAX_EVENT_MINUTES = 14 * MINUTES_PER_HOUR;
 /** Each block keeps at least this long before scaling, so no block shrinks to nothing. */
