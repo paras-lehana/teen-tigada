@@ -97,10 +97,10 @@
   align-items: center;
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
   overflow: hidden;
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
   box-shadow: var(--shadow-card);
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-rule);
 }
 
 /* The agent's colour band: the left edge on a phone, the top edge in the wide row. */
