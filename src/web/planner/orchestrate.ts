@@ -80,7 +80,7 @@ export async function runTrio({ event, today, signal, report }: TrioRun): Promis
   /** Asks the Advocate about `plan` and records its turn. */
   async function check(plan: EventPlan, round: number): Promise<Review> {
     show('advocate');
-    const reply = unwrap(await askAdvocate({ event, plan }, signal), signal);
+    const reply = unwrap(await askAdvocate({ event, plan, round }, signal), signal);
     turns.push(advocateTurn(reply, round, needsFix(reply.review, round)));
     return reply.review;
   }

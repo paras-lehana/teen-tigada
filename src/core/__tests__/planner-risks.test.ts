@@ -85,6 +85,16 @@ describe('buildReview', () => {
     expect(review.verdict).toBe('send_back');
   });
 
+  it('lets model risks send the plan back only on the first review', () => {
+    const risks: ModelRisks = {
+      risks: [{ area: 'checklist', severity: 'high', message: 'No rain plan.', fix: 'Tents.' }],
+    };
+    expect(buildReview(event, plan, TODAY, risks, 0).verdict).toBe('send_back');
+    const later = buildReview(event, plan, TODAY, risks, 1);
+    expect(later.issues.at(-1)).toMatchObject({ id: 'risk-1', severity: 'low', source: 'model' });
+    expect(later.verdict).toBe(verdictFor(reviewPlan(event, plan, TODAY)));
+  });
+
   it('caps the list at the contract limit, keeping rule issues first', () => {
     const risk = { area: 'checklist', severity: 'low', message: 'A risk.', fix: 'A fix.' } as const;
     const broken: EventPlan = {

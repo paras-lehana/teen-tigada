@@ -56,7 +56,11 @@ describe('useTrio: the approve path', () => {
       event: eventFixture(),
       steps: mastermindReply().steps,
     });
-    expect(sentBody(fetchMock, 2)).toEqual({ event: eventFixture(), plan: planFixture() });
+    expect(sentBody(fetchMock, 2)).toEqual({
+      event: eventFixture(),
+      plan: planFixture(),
+      round: 0,
+    });
 
     const { state } = result.current;
     expect(state.status).toBe('done');
@@ -92,6 +96,7 @@ describe('useTrio: send back, fix, approve', () => {
     expect(sentBody(fetchMock, 4)).toEqual({
       event: eventFixture(),
       plan: workhorseReply(undefined, 'Hall, power, water and a rain cover').plan,
+      round: 1,
     });
 
     const { state } = result.current;

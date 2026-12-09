@@ -203,6 +203,8 @@ export type WorkhorseResponse = z.infer<typeof workhorseResponseSchema>;
 export const advocateRequestSchema = z.strictObject({
   event: eventDetailsSchema,
   plan: eventPlanSchema,
+  /** Which review this is: 0 = the first draft, then one per fix round. */
+  round: z.number().int().min(0).max(MAX_FIX_ROUNDS).optional(),
 });
 export type AdvocateRequest = z.infer<typeof advocateRequestSchema>;
 export const advocateResponseSchema = z.strictObject({

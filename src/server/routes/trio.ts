@@ -173,12 +173,12 @@ export function registerTrioRoutes(router: Router, deps: TrioRouteDeps): void {
   );
 
   trioRoute(router, deps, '/trio/advocate', advocateRequestSchema, async (input, today, signal) => {
-    const { event, plan } = input;
+    const { event, plan, round = 0 } = input;
     const outcome = await runner.run(advocateJob, { event, plan, today }, signal);
     // Only a model answer carries soft risks; when the offline twin answered, core's stand in.
     const risks = outcome.fallbackReason === undefined ? outcome.output : undefined;
     const body: AdvocateResponse = {
-      review: buildReview(event, plan, today, risks),
+      review: buildReview(event, plan, today, risks, round),
       provenance: outcome.provenance,
     };
     return body;

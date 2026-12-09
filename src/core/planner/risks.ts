@@ -115,7 +115,9 @@ export function guardModelRisks(
 /**
  * The review: rule issues first (they are never cut), then soft risks, capped at the contract's
  * limit, with the verdict taken from exactly the issues shown. `modelRisks` is undefined when
- * the model did not answer; the offline soft risks stand in.
+ * the model did not answer; the offline soft risks stand in. The model's risks can send the
+ * plan back only on the first review (`round` 0): a critic always finds something new to say, so
+ * on later rounds its risks are shown as low-severity advice and the rules alone decide.
  * @example
  * buildReview(event, plan, today, undefined).verdict; // 'approved' or 'send_back'
  */
@@ -124,12 +126,14 @@ export function buildReview(
   plan: EventPlan,
   today: string,
   modelRisks: ModelRisks | undefined,
+  round = 0,
 ): Review {
   const soft =
     modelRisks === undefined
       ? softRisksOffline(event)
       : modelRisks.risks.map((risk, index): ReviewIssue => ({
           ...risk,
+          severity: round === 0 ? risk.severity : 'low',
           id: `risk-${index + 1}`,
           source: 'model',
           fixBy: 'workhorse',
