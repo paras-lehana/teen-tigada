@@ -5,8 +5,9 @@
  * Responsibility: phone-first at 390 px (no sideways scroll), 44 px targets; colour is decoration
  * and words carry every fact. A wide plan (container query) sets its section pairs side by side.
  * Boundary: reads tokens.css only; the schedule, budget and checklist are plan-schedule.css,
- * plan-budget.css and plan-checks.css (loaded after this file); print rules that hide the form and
- * team room are planner.css's.
+ * plan-budget.css and plan-checks.css (loaded after this file). The whole plan's print layout (no
+ * ticket mask, stacked pairs) is the last block of plan-checks.css, so it overrides every plan
+ * file; planner.css hides the form and team room in print.
  */
 .plan {
   container: plan / inline-size;

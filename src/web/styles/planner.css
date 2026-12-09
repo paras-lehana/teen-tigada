@@ -4,7 +4,7 @@
  * Responsibility: the page grid (form and team room side by side on a wide screen, stacked on a
  * phone, the plan full width below), paired fields, the indoor/outdoor and checkbox choices at
  * 44 px, and the print rules that leave only the plan on paper. Boundary: reads tokens.css only;
- * the team room is team.css and the plan is plan.css.
+ * the team room is team*.css and issues.css, and the plan is plan*.css.
  */
 .planner {
   display: grid;

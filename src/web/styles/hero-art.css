@@ -4,7 +4,6 @@
  * Responsibility: the drawing and its loops. Boundary: reads tokens.css only; decoration is
  * aria-hidden in the markup, and every animation stops under prefers-reduced-motion (tokens.css).
  */
-/* The drawing */
 .trio-art {
   display: block;
   width: 100%;

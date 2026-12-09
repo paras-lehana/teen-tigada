@@ -4,7 +4,6 @@
  * Responsibility: severity shown by the edge colour and in the tag words. Boundary: reads
  * tokens.css only; plan-checks.css restyles them inside a checked group, so it loads later.
  */
-/* Issues (also used by the plan's checked section) */
 .issue-list {
   display: grid;
   gap: var(--space-3);

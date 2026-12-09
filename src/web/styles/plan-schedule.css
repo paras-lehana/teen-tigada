@@ -4,7 +4,6 @@
  * Responsibility: the timeline, and on a phone a stacked entry per row with no sideways scroll.
  * Boundary: reads tokens.css and the --plan-soft set on .plan (plan.css); loads after plan.css.
  */
-/* Schedule: still a table for screen readers, drawn as a timeline (time chip, line, dot). */
 .table {
   width: 100%;
   border-collapse: collapse;

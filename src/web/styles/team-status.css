@@ -1,8 +1,10 @@
 /**
- * The agent card's status: the status pill and the working, waiting and done states.
+ * The agent card's status: the status pill and the working, waiting and done states, then the
+ * three-across card layout of a wide team room (the container query that closes the file).
  *
  * Responsibility: every state said in words (the pill), never colour or motion alone.
- * Boundary: reads tokens.css and the agent colours set in team.css; loads after team.css.
+ * Boundary: reads tokens.css and the agent colours set in team.css; loads after team.css, and the
+ * wide layout stays last so the rule order matches the single file this was split from.
  */
 /* The status pill: words first; the mark before them is a hollow dot, a filled dot or a tick. */
 .agent-card__status {

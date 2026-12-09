@@ -1,10 +1,10 @@
 /**
- * The plan's checklist (round ticks, due-date chips), its checked section and its print rules.
+ * The plan's checklist (groups by when, round ticks, due-date chips), its checked section, and
+ * the print rules for the whole plan (no ticket mask, stacked pairs), last so they win.
  *
  * Responsibility: a ticked task is struck through as well as filled (not colour alone).
  * Boundary: reads tokens.css, --plan-soft (plan.css) and issues.css; loads after plan-budget.css.
  */
-/* Checklist: groups by when, a round tick mark (the real checkbox) and a due-date chip. */
 .checklist__count {
   margin: 0;
   color: var(--color-text-muted);

@@ -5,8 +5,9 @@
  * Responsibility: every colour, type, spacing, radius and motion constant. Each colour role is
  * declared once as `light-dark(light, dark)`, or as one value when both themes share it; a few
  * one-off decorative washes and masks keep their literals where they are drawn. The system theme
- * applies until the header toggle sets `data-theme` on <html>. Boundary: values only; the stylesheets use them, and
- * __tests__/tokens-contrast.test.tsx re-measures every pair below on each run.
+ * applies until the header toggle sets `data-theme` on <html>. Boundary: values only; the
+ * stylesheets use them, and __tests__/tokens-contrast.test.tsx re-measures every pair below on
+ * each run.
  *
  * Contrast table (WCAG 2.x ratio, light / dark; text needs 4.5:1, borders and focus 3:1).
  * Computed from the values below with the WCAG relative-luminance formula:

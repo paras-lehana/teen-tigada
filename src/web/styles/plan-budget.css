@@ -5,7 +5,6 @@
  * Boundary: reads tokens.css and --plan-soft (set on .plan in plan.css); loads after
  * plan-schedule.css.
  */
-/* Budget split: one colour per category on the stacked bar, the swatch and the slim bar. */
 .budget-color--venue {
   --cat: var(--budget-venue);
 }

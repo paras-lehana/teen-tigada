@@ -8,6 +8,7 @@
  * (`css: { include: [/styles[\\/]tokens\.css/] }`); otherwise Vitest blanks CSS imports.
  */
 import { describe, expect, it } from 'vitest';
+import { BUDGET_CATEGORIES } from '../../core/schemas/index.js';
 import tokensCss from '../styles/tokens.css?raw';
 
 type Theme = 'light' | 'dark';
@@ -22,15 +23,8 @@ const TEXT_MIN = 4.5;
 const NON_TEXT_MIN = 3;
 const THEMES: readonly Theme[] = ['light', 'dark'];
 const SURFACES = ['color-bg', 'color-bg-alt', 'color-surface'];
-const BUDGET = [
-  'venue',
-  'food',
-  'decor',
-  'entertainment',
-  'logistics',
-  'printing-gifts',
-  'contingency',
-];
+// From core, so a new category without its --budget-* token fails as a missing token.
+const BUDGET = BUDGET_CATEGORIES.map((category) => category.replaceAll('_', '-'));
 const TEXT = [
   'color-text',
   'color-text-muted',
@@ -118,13 +112,16 @@ function contrast(map: ReadonlyMap<string, string>, pair: Pair): number {
 }
 
 describe('design token contrast', () => {
-  it.each(THEMES)('meets 4.5:1 for text and 3:1 for borders and focus (%s)', (theme) => {
-    const map = tokens(theme);
-    const failing = PAIRS.filter((pair) => contrast(map, pair) < pair.min).map(
-      (pair) => `${pair.fg} on ${pair.bg}: ${contrast(map, pair).toFixed(2)}:1`,
-    );
-    expect(failing).toEqual([]);
-  });
+  it.each(THEMES)(
+    'meets 4.5:1 for text and 3:1 for borders, focus and budget colours (%s)',
+    (theme) => {
+      const map = tokens(theme);
+      const failing = PAIRS.filter((pair) => contrast(map, pair) < pair.min).map(
+        (pair) => `${pair.fg} on ${pair.bg}: ${contrast(map, pair).toFixed(2)}:1`,
+      );
+      expect(failing).toEqual([]);
+    },
+  );
 
   it('gives the page background its own dark value', () => {
     expect(tokens('dark').get('color-bg')).not.toBe(tokens('light').get('color-bg'));

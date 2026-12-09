@@ -1,6 +1,7 @@
 /**
- * The team room: agent colours, portraits and the agent cards (the status pill and the working
- * state are in team-status.css; the transcript, empty state and issues have their own files).
+ * The team room: agent colours, portraits and the agent cards (the status pill, the working state
+ * and the wide three-across layout are in team-status.css; the transcript, empty state and issues
+ * have their own files).
  *
  * Responsibility: each agent carries its own colour (a band, a ringed portrait and the timeline
  * nodes); text stays in --color-text/--color-text-muted. Boundary: reads tokens.css only; main.tsx
@@ -74,7 +75,7 @@
     0 0 0 5px var(--color-surface);
 }
 
-/* Agent cards: stacked rows on a phone, three columns once the room is wide enough. */
+/* Agent cards: stacked rows on a phone; the three-column wide room closes team-status.css. */
 .agent-row-wrap {
   container-type: inline-size;
 }
@@ -99,7 +100,7 @@
   border: 1px solid var(--color-rule);
 }
 
-/* The agent's colour band: the left edge on a phone, the top edge in the wide row. */
+/* The agent's colour band: the left edge on a phone (team-status.css moves it to the top edge). */
 .agent-card::before {
   position: absolute;
   inset-block: 0;

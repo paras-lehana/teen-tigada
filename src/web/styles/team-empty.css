@@ -2,9 +2,9 @@
  * The team room's empty state: three faint agent dots joined by a dashed triangle.
  *
  * Responsibility: the decoration only (aria-hidden in the markup); the words say the same thing.
- * Boundary: reads tokens.css only; loads after team-transcript.css.
+ * Boundary: reads tokens.css and the dot colours (--agent-color) that team.css sets; loads after
+ * team-transcript.css and before team.css.
  */
-/* Empty state: three faint agent dots joined by a dashed triangle (aria-hidden decoration). */
 .team-room .empty-state {
   display: grid;
   gap: var(--space-2);
