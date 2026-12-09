@@ -1,0 +1,77 @@
+# Continuous integration: every push and pull request runs the full quality gate, then the browser
+# journeys. Actions are pinned to full commit SHAs (supply-chain hardening); the token is read-only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, so the pre-publish checks read every commit message.
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Dependency audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Pre-publish checks (secrets, private files, banned patterns, size)
+        run: npm run preflight
+      - name: Type-check (sources, tests, e2e and tool configs)
+        run: npm run type-check
+      - name: Lint (zero warnings)
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: No copy-pasted code (jscpd, threshold 0)
+        run: npm run dup-check
+      - name: Unit, API and component tests with coverage
+        run: npm run test:coverage
+      - name: Production build
+        run: npm run build
+
+  # Browser journeys and axe scans at 1440x900 and on a 390x844 phone, against the production build
+  # served by the real server with the gateway blank (offline twins answer; no keys in CI).
+  e2e:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Journeys and accessibility (desktop + phone)
+        run: npm run e2e
+      - name: Keep the browser report and traces when a journey fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

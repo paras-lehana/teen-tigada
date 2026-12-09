@@ -1,0 +1,128 @@
+/**
+ * Feedback styles: the provenance badge, notices, empty and loading states, the result's entry,
+ * and the "Why this?" disclosure.
+ *
+ * Responsibility: how the app tells the reader what is happening and who wrote an answer, each
+ * state marked by words or a shape as well as colour. Boundary: reads tokens.css only; animation
+ * is switched off under reduced motion by tokens.css.
+ */
+/* Provenance badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.badge--gemini {
+  background: var(--color-ai-soft);
+  color: var(--color-ai);
+}
+
+.badge--offline {
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+}
+
+/* Notices */
+.notice {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-left: 4px solid currentcolor;
+  border-radius: var(--radius-field);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice--error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.notice--error p {
+  color: var(--color-text);
+}
+
+/* Empty and loading states */
+.empty-state {
+  padding: var(--space-5);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.empty-state > :last-child {
+  margin-bottom: 0;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.loading-hint {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+.loading-hint:empty {
+  display: none;
+}
+
+.spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-rule);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Result: a short fade so the new answer is noticed (none under reduced motion). */
+.result {
+  animation: rise var(--duration) var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* "Why this?" disclosure */
+.why {
+  border-top: 1px solid var(--color-rule);
+  padding-top: var(--space-3);
+}
+
+.why summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.why ul {
+  margin-top: var(--space-2);
+}

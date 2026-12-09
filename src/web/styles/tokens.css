@@ -1,0 +1,120 @@
+/**
+ * Design tokens: calm paper by day, ink-blue night by dark, one clear blue for action.
+ *
+ * Responsibility: every colour, type, spacing, radius and motion constant. Each colour role is
+ * declared once as `light-dark(light, dark)`; the system theme applies until the header toggle
+ * sets `data-theme` on <html>. Boundary: values only; base.css and components.css use them, and
+ * __tests__/tokens-contrast.test.tsx re-measures every pair below on each run.
+ *
+ * Contrast table (WCAG 2.x ratio, light / dark; text needs 4.5:1, borders and focus 3:1).
+ * Computed from the values below with the WCAG relative-luminance formula:
+ *
+ *   text        on bg 15.41 / 15.70   on bg-alt 14.10 / 14.54   on surface 16.66 / 13.75
+ *   text-muted  on bg  6.59 /  9.36   on bg-alt  6.03 /  8.67   on surface  7.13 /  8.20
+ *   link        on bg  6.31 /  9.38   on bg-alt  5.77 /  8.69   on surface  6.83 /  8.22
+ *   danger      on bg  6.81 /  8.68   on bg-alt  6.23 /  8.04   on surface  7.37 /  7.60
+ *   success     on bg  6.07 / 10.40   on bg-alt  5.56 /  9.63   on surface  6.57 /  9.11
+ *   ai          on bg  7.48 / 10.03   on bg-alt  6.84 /  9.29   on surface  8.09 /  8.79
+ *   on-accent   on accent 6.83 / 9.38     on accent-hover 9.00 / 11.65
+ *   danger      on danger-soft  6.28 / 7.09    text on danger-soft  14.20 / 12.82
+ *   success     on success-soft 5.69 / 7.92    text on success-soft 14.43 / 11.96
+ *   ai          on ai-soft      6.93 / 7.94    text on ai-soft      14.27 / 12.44
+ *   text-muted  on ai-soft      6.10 / 7.41    text-muted on danger-soft 6.07 / 7.64
+ *   border (3:1) on bg 3.86 / 5.17   on bg-alt 3.53 / 4.78   on surface 4.17 / 4.53
+ *   focus  (3:1) on bg 6.31 / 9.38   on bg-alt 5.77 / 8.69   on surface 6.83 / 8.22
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces: the page, a quieter band, and raised cards. */
+  --color-bg: light-dark(#f7f6f2, #11131a);
+  --color-bg-alt: light-dark(#eeece5, #181b25);
+  --color-surface: light-dark(#ffffff, #1c202c);
+  /* Text: body and headings, then secondary words (hints, captions). */
+  --color-text: light-dark(#1b1e26, #eeece6);
+  --color-text-muted: light-dark(#525866, #b4b8c4);
+  --color-link: light-dark(#1d5c9e, #8fbcf0);
+  /* The one loud fill: primary buttons (light darkens on hover, dark lightens). */
+  --color-accent: light-dark(#1d5c9e, #8fbcf0);
+  --color-accent-hover: light-dark(#154a82, #b0d0f5);
+  --color-on-accent: light-dark(#ffffff, #11131a);
+  /* Status: errors, success, and AI-written content (the provenance badge). */
+  --color-danger: light-dark(#a3261b, #f39a8e);
+  --color-danger-soft: light-dark(#fbe9e6, #3a1e20);
+  --color-success: light-dark(#1d6a44, #7fd3a6);
+  --color-success-soft: light-dark(#e4f2ea, #14302a);
+  --color-ai: light-dark(#5a3d9e, #c7b5f5);
+  --color-ai-soft: light-dark(#f0ebfb, #2a2442);
+  /* Non-text: control borders and the focus ring (WCAG 1.4.11, 3:1). */
+  --color-border: light-dark(#767c8c, #7f879c);
+  --color-focus: light-dark(#1d5c9e, #8fbcf0);
+  /* Hairlines between sections: decoration, never the only boundary of a control. */
+  --color-rule: light-dark(rgb(27 30 38 / 12%), rgb(238 236 230 / 14%));
+  --shadow-card: 0 1px 2px rgb(17 19 26 / 8%), 0 12px 32px -20px rgb(17 19 26 / 40%);
+
+  /* System fonts only: no web-font request, nothing for the CSP to allow. */
+  --font-sans: system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  /* Fluid type: phone sizes at 390 px, growing to desktop sizes by about 1440 px. */
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --text-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+  --leading: 1.55;
+  --leading-tight: 1.2;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-field: 10px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  /* WCAG 2.5.5 (AAA, kept as a house rule): every target is at least 44 x 44 CSS pixels. */
+  --touch-target: 44px;
+  --focus-ring: 3px;
+  /* The sticky header's height: focused elements scroll clear of it (WCAG 2.4.11). */
+  --header-height: 4rem;
+  --content-width: 72rem;
+  --reading-width: 42rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 200ms;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Reduced motion: no transitions or animations anywhere (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: the light values are paper already. */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+  }
+}

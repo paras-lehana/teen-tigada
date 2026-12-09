@@ -1,0 +1,163 @@
+/**
+ * Component styles: layout helpers, buttons, fields and cards.
+ *
+ * Responsibility: the look of the interactive components in src/web/components, with 44 px
+ * targets and visible states that never rely on colour alone. Boundary: reads tokens.css only;
+ * badges, notices and result states live in feedback.css.
+ */
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+
+.lead {
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.work-area {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .work-area {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.button--secondary:hover {
+  background: var(--color-bg-alt);
+}
+
+/* Busy: still focusable and announced, visibly paused (pattern, not only colour: the cursor). */
+.button[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  /* No margin-top reset: inside a .stack the fieldset keeps the stack's gap above it. */
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+}
+
+.button-row legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.icon-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Fields */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field__label {
+  font-weight: 600;
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.field__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.field__error::before {
+  content: '! ';
+}
+
+.field__control {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+textarea.field__control {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+.field__control[aria-invalid='true'] {
+  border: 2px solid var(--color-danger);
+}
+
+/* Cards */
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}

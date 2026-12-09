@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+*.tsbuildinfo
+
+# Environment: secrets never enter version control
+.env*
+!.env.example
+
+# Test artefacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Private working notes and agent instructions: not part of the published repository
+docs/
+AGENTS.md
+CLAUDE.md
+tmp/
+# Our generic agent rules stay private: Antigravity reads them from the folder, git never publishes them
+.agents/rules/house-rules.md
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
