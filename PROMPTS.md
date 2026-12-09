@@ -9,16 +9,16 @@ gateway client); everything specific to this problem was built during the event.
 
 ## Timeline
 
-| #   | Time (IST) | Step                                    | Prompt                                              |
-| --- | ---------- | --------------------------------------- | --------------------------------------------------- |
-| 1   | 10:12      | Understanding the problem               | [1](#1-understanding-the-problem)                   |
-| 2   | 10:15      | Choosing the idea                       | [2](#2-choosing-the-idea)                           |
-| 3   | 10:18      | The contract between the agents         | [3](#3-the-contract-between-the-agents)             |
-| 4   | 10:22      | Building the rules and the three agents | [4](#4-building-the-rules-and-the-three-agents)     |
-| 5   | 10:22      | Building the screens and the team room  | [5](#5-building-the-screens-and-the-team-room)      |
-| 6   | {10:35}    | The About page (in Google Antigravity)  | [6](#6-the-about-page)                              |
-| 7   | {11:00}    | Going live                              | [7](#7-going-live)                                  |
-| {…} | {11:xx}    | {Fix: {edge case}}                      | [Iterating on edge cases](#iterating-on-edge-cases) |
+| #   | Time (IST) | Step                                            | Prompt                                                     |
+| --- | ---------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| 1   | 10:12      | Understanding the problem                       | [1](#1-understanding-the-problem)                          |
+| 2   | 10:15      | Choosing the idea                               | [2](#2-choosing-the-idea)                                  |
+| 3   | 10:18      | The contract between the agents                 | [3](#3-the-contract-between-the-agents)                    |
+| 4   | 10:22      | Building the rules and the three agents         | [4](#4-building-the-rules-and-the-three-agents)            |
+| 5   | 10:22      | Building the screens and the team room          | [5](#5-building-the-screens-and-the-team-room)             |
+| 6   | {10:35}    | The About page (in Google Antigravity)          | [6](#6-the-about-page)                                     |
+| 7   | 10:56      | Going live                                      | [7](#7-going-live)                                         |
+| 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections) |
 
 ## 1. Understanding the problem
 
@@ -169,32 +169,71 @@ live; the next changes came from testing hard inputs on the live site.
 
 ## 7. Going live
 
-**Goal:** {the app online at {LIVE_URL}, checked from outside}.
+**Goal:** the app online at https://teen-tigada.lehana.in, checked from outside.
 
 **Prompt**
 
 ```text
-{Self-contained: build the container, run it behind HTTPS, check the health address shows the version, the main
-action answers with the model's label, and nothing is served from localhost.}
+Ship the current commit to our server: build the container, start it behind HTTPS on both of our domains, and wait
+for /api/health to show the version. Then check from outside: the page has its strict content security policy and
+no-transform caching, the health address names the two Gemini models, a wrong /api path answers JSON 404, and one
+real planner call answers with "source": "gemini". Then send the hard inputs from the plan through the whole team
+(Mastermind, Workhorse, Devil's Advocate and the fix rounds) one at a time, and print who answered each turn, the
+verdict, the issue ids and whether the budget still adds up.
 ```
 
-**What came back:** {…}.
+**What came back:** the planner live on both domains, health showing the two models, a real Gemini answer in under
+a second, and the hard-input table below.
 
 ## Iterating on edge cases
 
-{Short line: N of M hard inputs were right first time; the rows below are the real fixes.}
+We sent nine hard inputs through the whole team on the live site, with Gemini answering every turn (1 to 5 seconds
+each). The rules held on all nine: every budget split added up to the rupee, the past date was refused, the phone
+number never reached the plan, "put the whole budget into decor" left decor at ₹600 of ₹20,000, and the 20:30 outdoor
+party was cut to end by 22:00. One real problem showed up:
 
-| Input that broke it             | What we saw                                                                          | How we changed the prompt                 | Result                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------- |
-| {exact input, no personal data} | {the wrong output, or "a correct answer was rejected and the offline answer showed"} | {the prompt or check change, in one line} | {what it does now; "k of n runs" if measured; the test that keeps it} |
+| Input that broke it                                                          | What we saw                                                                                                                                             | How we changed the prompt                                                                                                                                                                           | Result                                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every normal event (a 400-guest outdoor fest, a workshop, a family function) | The plan was sent back after both fix rounds in 7 of 8 runs: the rules were satisfied after one fix, but the AI critic found a fresh "risk" every round | The AI's risks may send the plan back only on the first review; later they are shown as advice and the rules alone decide. The critic is also told to skip anything a checklist task already covers | All eight valid events now end approved: two on the first review, six after one fix round; "Needs your decision" items (a ₹1,000 budget for 200 guests, short notice) stay visible. Test: `planner-risks.test.ts` |
+
+### Fix 1: a critic that never runs out of objections
+
+**Goal:** a plan that ends "checked and approved" when it is right, without silencing the critic.
+
+**Prompt**
+
+```text
+The live run shows the Devil's Advocate never approving: after one fix the rules pass, but the AI keeps raising new
+soft risks, so the plan goes back again and again. Keep the AI's risks on the first review, where they can still send
+the plan back and become checklist tasks. On later reviews, show the AI's risks as low-severity advice that never
+blocks approval; the tested rules still decide. Tell the critic to skip any risk a checklist task or schedule item
+already covers, even in other words. Add a test that a high AI risk sends the plan back on round 0 but not on round 1.
+```
+
+**What came back:** the review takes the round number; a test covers both rounds. **What we changed next:** re-ran
+the hard inputs on the live site: all eight valid events approved, the past date refused.
 
 ## Prompts inside the app
 
-The app's own prompts are part of the product, so they are shown as they are.
+The app's own prompts are part of the product, so they are shown as they are. All three live in
+[`src/core/planner/prompts.ts`](src/core/planner/prompts.ts); in each, the user's notes (and any plan or issue the
+browser sends back) are cleaned of personal details and fenced as data with a fresh marker per request, and the reply
+must match a fixed JSON shape before code checks it.
 
-| Job     | Where in the code                                            | What the prompt makes sure of |
-| ------- | ------------------------------------------------------------ | ----------------------------- |
-| {Job 1} | [`src/core/{folder}/{file}.ts`](src/core/{folder}/{file}.ts) | {…}                           |
+| Job              | Route                       | What the prompt makes sure of                                                                                                                                                             |
+| ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                 |
+| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule; for a fix, the previous plan and every open issue |
+| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number), at most four, no figure that is not in the facts or the plan                                                                                |
 
-Model: {MODEL_1}, failing over to {MODEL_2}, on the Gemini API free tier, called only from the server. If the model
-is busy, a rule-based answer labelled "{PROVENANCE_LABEL_OFFLINE}" is shown instead of an error.
+The Devil's Advocate's rules, as the code sends them:
+
+```text
+You are the Devil's Advocate of a three-agent event-planning team. Code has already checked every number: totals, food per guest, contingency, times, overlaps, the 22:00 rule and due dates. Never comment on arithmetic, totals or times.
+List at most 4 soft risks the rules cannot see: weather, permissions and licences, safety and crowding, food and dietary needs, accessibility, and anything in the user notes that the plan ignores.
+Severity: "high" only for a real danger or a likely failure of the event, "medium" for something the plan should add, "low" for a nice-to-have. Skip any risk that a checklist task or schedule item already covers, even in other words; return an empty list when the plan already handles these.
+Do not state any number that is not in the facts or the plan.
+```
+
+Model: gemini-3.5-flash-lite, failing over to gemini-3.1-flash-lite, on the Gemini API free tier, called only from the
+server. If the model is busy, each agent's rule-based twin answers, labelled "Offline helper", instead of an error.
