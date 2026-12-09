@@ -3,7 +3,8 @@
  *
  * Responsibility: show the Workhorse's final plan and the Devil's Advocate's last verdict in four
  * labelled sections, and move focus to the plan heading when a new plan arrives, so keyboard and
- * screen-reader users land on it. Boundary: composition only; each section is its own component
+ * screen-reader users land on it. Sections come in pairs that sit side by side on a wide plan
+ * (plan.css). Boundary: composition only; each section is its own component
  * and every number comes from plan-math.ts.
  */
 import { type ReactElement, useEffect, useId, useRef } from 'react';
@@ -54,18 +55,22 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
         </p>
       </header>
       <PlanActions result={result} onNotice={onNotice} />
-      <Card title="Schedule" headingLevel={3}>
-        <ScheduleTable plan={plan} />
-      </Card>
-      <Card title="Budget split" headingLevel={3}>
-        <BudgetSplit event={event} plan={plan} />
-      </Card>
-      <Card title="Checklist" headingLevel={3}>
-        <ChecklistSection event={event} plan={plan} today={today} />
-      </Card>
-      <Card title="Checked" headingLevel={3}>
-        <CheckedSection review={review} />
-      </Card>
+      <div className="plan__pair">
+        <Card title="Schedule" headingLevel={3}>
+          <ScheduleTable plan={plan} />
+        </Card>
+        <Card title="Budget split" headingLevel={3}>
+          <BudgetSplit event={event} plan={plan} />
+        </Card>
+      </div>
+      <div className="plan__pair">
+        <Card title="Checklist" headingLevel={3}>
+          <ChecklistSection event={event} plan={plan} today={today} />
+        </Card>
+        <Card title="Checked" headingLevel={3}>
+          <CheckedSection review={review} />
+        </Card>
+      </div>
     </article>
   );
 }

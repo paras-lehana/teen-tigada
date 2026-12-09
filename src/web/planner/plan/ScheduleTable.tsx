@@ -2,7 +2,8 @@
  * The event-day schedule as a timeline table: time, what happens, who.
  *
  * Responsibility: one row per block in time order, with the time as the row header so a screen
- * reader says it with each cell. Boundary: display only; the three columns are short enough to
+ * reader says it with each cell; plan.css draws the timeline (time chips, line and dots) on the
+ * same table. Boundary: display only; the three columns are short enough to
  * wrap inside a 390 px screen, so the table never needs a scroll region.
  */
 import type { ReactElement } from 'react';
@@ -28,7 +29,9 @@ export function ScheduleTable({ plan }: ScheduleTableProps): ReactElement {
         {sortedSchedule(plan).map((item, index) => (
           <tr key={`${item.start}:${String(index)}`}>
             <th scope="row" className="table__time">
-              {item.start}–{item.end}
+              <span className="time-chip">
+                {item.start}–{item.end}
+              </span>
             </th>
             <td>{item.title}</td>
             <td>{item.owner}</td>

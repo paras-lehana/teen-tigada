@@ -26,20 +26,20 @@ export function CheckedSection({ review }: CheckedSectionProps): ReactElement {
           : ': the team could not settle everything, so the problems below are still open.'}
       </p>
       {needsYou.length === 0 ? null : (
-        <div>
+        <div className="checked-group checked-group--decide">
           <h4 className="group-title">Needs your decision</h4>
           <p>Only you can change the budget, the date or the guest count. Here is what to do.</p>
           <IssueList issues={needsYou} />
         </div>
       )}
       {stillOpen.length === 0 ? null : (
-        <div>
+        <div className="checked-group checked-group--open">
           <h4 className="group-title">Still open</h4>
           <IssueList issues={stillOpen} />
         </div>
       )}
       {worthChecking.length === 0 ? null : (
-        <div>
+        <div className="checked-group checked-group--worth">
           <h4 className="group-title">Worth checking</h4>
           <p>Advice from the last review. It does not block the plan.</p>
           <IssueList issues={worthChecking} />

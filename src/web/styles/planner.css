@@ -80,6 +80,24 @@
 .choice:has(input:checked) {
   padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px);
   border: 2px solid var(--color-accent);
+  background: light-dark(#fff4e6, #2c2116);
+}
+
+/* The form's sample buttons read as quick-pick chips. */
+.planner__form .button-row .button {
+  border-width: 1px;
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.planner__form .button-row .button:hover {
+  border-color: var(--color-accent);
+  background: light-dark(#fff4e6, #2c2116);
+}
+
+.planner__form .card h2,
+.planner__team h2 {
+  font-size: var(--text-2xl);
 }
 
 @media print {

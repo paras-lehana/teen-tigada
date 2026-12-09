@@ -1,0 +1,322 @@
+/**
+ * The team room's transcript timeline, verdict stamps, disclosure pill, empty state and issues.
+ *
+ * Responsibility: a thread with a ringed node per turn and a bubble bordered in the agent's
+ * colour (set in team.css); the Advocate's "sent back", "stopped" and "approved" moments land as
+ * rubber stamps that repeat the visible sentence (aria-hidden, word drawn from data-stamp). The
+ * issue styles are shared with the plan's checked section. Boundary: reads tokens.css only;
+ * animation is switched off under reduced motion by tokens.css.
+ */
+/* Transcript: a timeline thread, a ringed node per turn and a bubble bordered in its colour. */
+.transcript {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.transcript:empty {
+  display: none;
+}
+
+.transcript::before {
+  position: absolute;
+  inset-block: 1.25rem;
+  inset-inline-start: calc(1.25rem - 1px);
+  width: 2px;
+  background: linear-gradient(var(--marigold), var(--color-rule));
+  content: '';
+}
+
+.turn {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  animation: turn-in 360ms var(--ease-out) both;
+}
+
+.turn .turn__node {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.turn__body {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-inline-start: 4px solid var(--agent-color);
+  border-radius: var(--radius-field);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.turn__body > * + * {
+  margin-top: var(--space-2);
+}
+
+.turn__body p {
+  margin-bottom: 0;
+}
+
+.turn__summary {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+/* Verdicts: a red "sent back" moment, a green approval; the stamp repeats the sentence. */
+.turn--sent-back,
+.turn--stopped {
+  --moment: var(--color-danger);
+  --moment-soft: var(--color-danger-soft);
+}
+
+.turn--approved {
+  --moment: var(--color-success);
+  --moment-soft: var(--color-success-soft);
+}
+
+.turn--sent-back .turn__body,
+.turn--stopped .turn__body,
+.turn--approved .turn__body {
+  padding-top: var(--space-5);
+  border-color: var(--moment);
+  border-inline-start-width: 4px;
+  background: linear-gradient(120deg, var(--moment-soft), var(--color-bg) 75%);
+}
+
+.stamp {
+  position: absolute;
+  inset-block-start: -0.9rem;
+  inset-inline-end: var(--space-3);
+  padding: 0 var(--space-2);
+  border: 3px double var(--moment);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--moment);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  animation: stamp-in 450ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.stamp::after {
+  content: attr(data-stamp);
+}
+
+.stamp--approved {
+  transform: rotate(5deg);
+}
+
+/* The provenance badge stays readable but quieter inside a turn, and wraps on a phone. */
+.turn .badge {
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-color: var(--color-rule);
+  border-radius: var(--radius-field);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The disclosure as a pill toggle with a chevron that turns when open. */
+.turn .why {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.turn .why summary {
+  gap: var(--space-2);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.turn .why summary::-webkit-details-marker {
+  display: none;
+}
+
+.turn .why summary::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--duration) var(--ease-out);
+  content: '';
+}
+
+.turn .why summary:hover {
+  border-color: var(--agent-color);
+  background: var(--agent-soft);
+}
+
+.turn .why[open] summary {
+  margin-bottom: var(--space-3);
+}
+
+.turn .why[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.turn details ol {
+  padding-left: var(--space-5);
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-14deg);
+  }
+}
+
+/* Empty state: three faint agent dots joined by a dashed triangle (aria-hidden decoration). */
+.team-room .empty-state {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border: 1px solid var(--color-rule);
+  background:
+    radial-gradient(
+      circle at 50% 25%,
+      color-mix(in srgb, var(--marigold) 16%, transparent),
+      transparent 60%
+    ),
+    var(--color-bg);
+}
+
+.team-room .empty-state > * {
+  margin: 0;
+}
+
+.team-room .empty-state strong {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.team-empty-art {
+  position: relative;
+  order: -1;
+  width: 6rem;
+  height: 5.2rem;
+  margin-bottom: var(--space-4);
+  border-bottom: 2px dashed var(--color-border);
+}
+
+.team-empty-art::before,
+.team-empty-art::after {
+  position: absolute;
+  bottom: -2px;
+  width: 100%;
+  border-top: 2px dashed var(--color-border);
+  transform-origin: 0 0;
+  transform: rotate(-60deg);
+  content: '';
+}
+
+.team-empty-art::after {
+  right: 0;
+  transform-origin: 100% 0;
+  transform: rotate(60deg);
+}
+
+.team-empty-art__dot {
+  position: absolute;
+  bottom: -0.6rem;
+  left: -0.55rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--agent-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--agent-color) 18%, transparent);
+  opacity: 0.75;
+  animation: drift 3.2s ease-in-out infinite;
+}
+
+.team-empty-art__dot--mastermind {
+  top: -0.55rem;
+  left: calc(50% - 0.55rem);
+}
+
+.team-empty-art__dot--workhorse {
+  animation-delay: 0.5s;
+}
+
+.team-empty-art__dot--advocate {
+  right: -0.55rem;
+  left: auto;
+  animation-delay: 1s;
+}
+
+@keyframes drift {
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* Issues (also used by the plan's checked section) */
+.issue-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.issue {
+  padding: var(--space-3);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+}
+
+.issue--high {
+  border-left-color: var(--color-danger);
+}
+
+.issue p {
+  margin: 0;
+}
+
+.issue p + p {
+  margin-top: var(--space-2);
+}
+
+.issue__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tag--rule {
+  color: var(--color-link);
+}
+
+.tag--model {
+  color: var(--color-ai);
+}

@@ -50,7 +50,8 @@ export function ChecklistSection({ event, plan, today }: ChecklistSectionProps):
                   />
                   <span className="choice__task">{task.task}</span>
                   <span className="choice__meta">
-                    Due {formatDay(due, false)} · {task.owner} · {BUDGET_LINE_NAMES[task.category]}
+                    <span className="choice__due">Due {formatDay(due, false)}</span> · {task.owner}{' '}
+                    · {BUDGET_LINE_NAMES[task.category]}
                   </span>
                 </label>
               </li>

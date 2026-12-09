@@ -3,8 +3,9 @@
  *
  * Responsibility: show the Mastermind, the Workhorse and the Devil's Advocate side by side with
  * the working one highlighted, a busy state (with the slow-model hint) while a call is out, the
- * transcript, and a failure with a retry that keeps the turns so far. Boundary: display only;
- * the run and its state come from use-trio.ts.
+ * transcript, and a failure with a retry that keeps the turns so far. Before a run, the empty
+ * state carries a decorative triangle of the three agents' dots (aria-hidden, drawn by team.css).
+ * Boundary: display only; the run and its state come from use-trio.ts.
  */
 import { type ReactElement, useId } from 'react';
 import { EmptyState } from '../../components/EmptyState.js';
@@ -35,13 +36,20 @@ export function TeamRoom({ state, onRetry }: TeamRoomProps): ReactElement {
   return (
     <section className="card team-room stack" aria-labelledby={headingId}>
       <h2 id={headingId}>Your team</h2>
-      <ul className="agent-row plain-list" role="list">
-        {AGENT_IDS.map((agent) => (
-          <AgentCard key={agent} agent={agent} status={statusOf(agent, state)} />
-        ))}
-      </ul>
+      <div className="agent-row-wrap">
+        <ul className="agent-row plain-list" role="list">
+          {AGENT_IDS.map((agent) => (
+            <AgentCard key={agent} agent={agent} status={statusOf(agent, state)} />
+          ))}
+        </ul>
+      </div>
       {state.status === 'idle' ? (
         <EmptyState title="The team is waiting for your event.">
+          <span className="team-empty-art" aria-hidden="true">
+            {AGENT_IDS.map((agent) => (
+              <span key={agent} className={`team-empty-art__dot team-empty-art__dot--${agent}`} />
+            ))}
+          </span>
           <p>Fill in the form or try a sample, then press Plan my event.</p>
         </EmptyState>
       ) : null}

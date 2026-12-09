@@ -1,7 +1,8 @@
 /**
- * The site header: brand link, main navigation and the theme toggle.
+ * The site header: brand mark and link, main navigation, the theme toggle and the toran.
  *
- * Responsibility: the banner landmark on every page. NavLink marks the current page with
+ * Responsibility: the banner landmark on every page, with the three-dot brand mark (one dot per
+ * agent) and the marigold garland strip under it (both decoration, aria-hidden). NavLink marks the current page with
  * aria-current, so it is announced and underlined, not only coloured. Boundary: add a page by
  * adding a row to NAV_ITEMS and a route in App.tsx.
  */
@@ -20,6 +21,14 @@ export function Header(): ReactElement {
     <header className="site-header">
       <div className="site-header__inner container">
         <Link to="/" className="brand">
+          <svg className="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+            <line x1="16" y1="6" x2="6" y2="25" />
+            <line x1="6" y1="25" x2="26" y2="25" />
+            <line x1="26" y1="25" x2="16" y2="6" />
+            <circle className="brand__dot--mastermind" cx="16" cy="6" r="5" />
+            <circle className="brand__dot--workhorse" cx="6" cy="25" r="5" />
+            <circle className="brand__dot--advocate" cx="26" cy="25" r="5" />
+          </svg>
           {PRODUCT.name}
         </Link>
         <nav className="site-nav" aria-label="Main">
@@ -35,6 +44,7 @@ export function Header(): ReactElement {
         </nav>
         <ThemeToggle />
       </div>
+      <div className="toran" aria-hidden="true" />
     </header>
   );
 }

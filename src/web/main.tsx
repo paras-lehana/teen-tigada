@@ -13,6 +13,7 @@ import { applyTheme, initialTheme } from './lib/theme.js';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/hero.css';
 import './styles/feedback.css';
 import './styles/planner.css';
 import './styles/team.css';

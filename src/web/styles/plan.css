@@ -1,26 +1,70 @@
 /**
- * The finished plan: header, actions, schedule table, budget bars, checklist and the verdict.
+ * The finished plan as a printable event sheet: an invitation-ticket header, a pill toolbar, a
+ * timeline schedule, a stacked budget bar, a dated checklist and the Devil's Advocate's verdict.
  *
- * Responsibility: phone-first layout at 390 px (no sideways scroll: tables wrap, the budget is a
- * list), 44 px targets and a budget bar drawn from SVG attributes. Boundary: reads tokens.css
- * only; print rules that hide the form and the team room are in planner.css.
+ * Responsibility: phone-first at 390 px (no sideways scroll), 44 px targets, bars drawn from SVG
+ * attributes (never inline styles), one colour per budget category; colour is decoration and
+ * words carry every fact. A wide plan (container query) sets its section pairs side by side.
+ * Boundary: reads tokens.css only; print rules that hide the form and team room are planner.css's.
  */
-.plan__head h2 {
-  margin-bottom: var(--space-2);
+.plan {
+  container: plan / inline-size;
+  --plan-soft: light-dark(#fff1d6, #3a2a17);
+  --stub: 4.75rem;
+  --cut: calc(100% - var(--stub));
+  --hole: transparent 0.7rem, #000 0.72rem;
 }
 
-.plan__facts,
-.verdict-line {
-  margin: 0;
+/* Header: an invitation ticket, a marigold garland on top and a perforated stub for the verdict. */
+.plan__head {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-5) 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle, var(--marigold) 42%, transparent 46%) 0 0 / 1rem 0.75rem repeat-x,
+    var(--color-surface);
+  mask:
+    radial-gradient(circle at 0 var(--cut), var(--hole)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% var(--cut), var(--hole)) right / 51% 100% no-repeat;
+}
+
+.plan__head h2 {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: var(--leading-tight);
 }
 
 .plan__facts {
+  margin: 0;
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
+/* The stub: a dashed perforation, a seal ring, then the verdict in words. */
 .verdict-line {
-  margin-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--stub);
+  margin: var(--space-3) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) var(--space-5);
+  background: repeating-linear-gradient(90deg, var(--color-border) 0 6px, transparent 6px 12px)
+    top / 100% 1px no-repeat;
   font-weight: 600;
+}
+
+.verdict-line::before {
+  content: '';
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 5px double currentcolor;
+  border-radius: 50%;
 }
 
 .verdict-line--approved {
@@ -31,17 +75,63 @@
   color: var(--color-danger);
 }
 
+/* Toolbar: pill buttons with icons; Copy wears the marigold (#1d1208 on it: 4.99:1 or more). */
 .plan-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
+.plan-actions .button--primary {
+  border-color: transparent;
+  background: var(--gradient-marigold);
+  color: #1d1208;
+  box-shadow: var(--shadow-card);
+}
+
+.plan-actions .button--primary:hover {
+  box-shadow: var(--glow-accent);
+}
+
+.action-icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 a.button {
   text-decoration: none;
 }
 
-/* Schedule */
+.plan__pair {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@container plan (min-width: 52rem) {
+  .plan__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.plan .card h3,
+.group-title,
+.checklist__group legend {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.plan .card h3 {
+  font-size: var(--text-xl);
+}
+
+/* Schedule: still a table for screen readers, drawn as a timeline (time chip, line, dot). */
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -50,28 +140,160 @@ a.button {
 .table th,
 .table td {
   padding: var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--color-rule);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
 }
 
 .table thead th {
+  border-bottom: 1px solid var(--color-rule);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
 .table__time {
-  font-variant-numeric: tabular-nums;
+  padding-left: 0;
   white-space: nowrap;
 }
 
-/* Budget split */
+.time-chip,
+.choice__due {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-soft);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody td:first-of-type {
+  position: relative;
+  padding-left: 2.25rem;
+  background: linear-gradient(var(--marigold), var(--marigold)) 0.85rem 0 / 2px 100% no-repeat;
+  font-weight: 600;
+}
+
+.table tbody td:first-of-type::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-3) + 0.4rem);
+  left: 0.525rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--marigold-deep);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.table tbody td:last-child,
+.budget__note,
+.choice__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Phone: each row becomes a stacked entry (time chip, then what and who) on the same line. */
+@media (max-width: 40rem) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) 0 var(--space-3) 2.25rem;
+    background: linear-gradient(var(--marigold), var(--marigold)) 0.85rem 0 / 2px 100% no-repeat;
+  }
+
+  .table th,
+  .table td {
+    display: block;
+    padding: 0;
+    overflow-wrap: normal;
+  }
+
+  .table tbody td:first-of-type {
+    position: static;
+    padding-left: 0;
+    background: none;
+  }
+
+  .table tbody td:first-of-type::before {
+    top: calc(var(--space-2) + 0.35rem);
+  }
+}
+
+/* Budget split: one colour per category on the stacked bar, the swatch and the slim bar. */
+.budget-color--venue {
+  --cat: light-dark(#6b3fb8, #c4a8ff);
+}
+.budget-color--food {
+  --cat: light-dark(#d9620b, #ff8a1f);
+}
+.budget-color--decor {
+  --cat: light-dark(#c2306f, #ff8fbf);
+}
+.budget-color--entertainment {
+  --cat: light-dark(#12808a, #5fd0d8);
+}
+.budget-color--logistics {
+  --cat: light-dark(#3f8a3a, #6cc067);
+}
+.budget-color--printing_gifts {
+  --cat: light-dark(#b8860b, #f2c94c);
+}
+.budget-color--contingency {
+  --cat: light-dark(#6f6680, #a69cb5);
+}
+
+.stack-bar,
+.bar {
+  display: block;
+  width: 100%;
+  height: 1.25rem;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  print-color-adjust: exact;
+}
+
+.bar {
+  height: 0.375rem;
+}
+
+.bar__track {
+  fill: var(--color-rule);
+}
+
+.stack-bar__seg,
+.bar__fill,
+.budget__name::before {
+  fill: var(--cat, var(--color-accent));
+  background: var(--cat, var(--color-accent));
+}
+
+.stack-bar__seg {
+  stroke: var(--color-surface);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.budget,
+.checklist__group {
+  min-width: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
 .budget {
   display: grid;
   gap: var(--space-4);
-  margin-inline: 0;
-  margin-bottom: 0;
 }
 
 .budget__head {
@@ -83,65 +305,76 @@ a.button {
 }
 
 .budget__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-weight: 600;
 }
 
+.budget__name::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
 .budget__amount {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-.bar {
-  display: block;
-  width: 100%;
-  height: 0.5rem;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.bar__track {
-  fill: var(--color-rule);
-}
-
-.bar__fill {
-  fill: var(--color-accent);
 }
 
 .budget__note {
   margin: var(--space-1) 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
+/* Total and per guest: the stat a host quotes, on a marigold-edged slip. */
 .budget__total {
   margin-inline: 0;
   margin-bottom: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 5px solid var(--marigold);
+  border-radius: var(--radius-field);
+  background: var(--plan-soft);
 }
 
-/* Checklist */
+.budget__total strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+/* Checklist: groups by when, a round tick mark (the real checkbox) and a due-date chip. */
 .checklist__count {
   margin: 0;
   color: var(--color-text-muted);
 }
 
 .checklist__group {
-  min-width: 0;
-  margin-inline: 0;
-  margin-bottom: 0;
   padding: 0;
   border: 0;
 }
 
 .checklist__group legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
   margin-bottom: var(--space-2);
   padding: 0;
   font-weight: 700;
+}
+
+.checklist__group legend::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--gradient-marigold);
 }
 
 .checklist__group li + li {
   margin-top: var(--space-2);
 }
 
-/* A task: the checkbox spans two rows beside the task and its due line. */
 .choice--task {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -150,9 +383,27 @@ a.button {
   border-color: var(--color-rule);
 }
 
-.choice--task input {
+/* Round, with a filled centre when ticked; the task is also struck through (not colour alone). */
+.choice.choice--task input {
   grid-row: 1 / span 2;
-  margin-top: 0.15rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  appearance: none;
+}
+
+.choice.choice--task input:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
+}
+
+.choice--task:has(input:checked) .choice__task {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 
 .choice__task,
@@ -160,23 +411,25 @@ a.button {
   grid-column: 2;
 }
 
-.choice__meta {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+.choice__due {
+  padding-block: 0;
+  font-size: 0.8125rem;
 }
 
-/* Checked */
+@media (forced-colors: active) {
+  .choice.choice--task input {
+    appearance: auto;
+  }
+}
+
+/* Checked: the verdict, then a marigold callout, red-edged open problems and calm advice. */
 .verdict {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 4px solid currentcolor;
+  border-left: 5px solid var(--color-success);
   border-radius: var(--radius-field);
-  color: var(--color-text);
-}
-
-.verdict--approved {
-  border-left-color: var(--color-success);
   background: var(--color-success-soft);
+  color: var(--color-text);
 }
 
 .verdict--open {
@@ -186,5 +439,59 @@ a.button {
 
 .group-title {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-base);
+}
+
+.checked-group {
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.checked-group--decide {
+  border: 2px solid var(--marigold);
+  background: var(--plan-soft);
+  box-shadow: var(--glow-accent);
+}
+
+.checked-group--open {
+  border-left: 6px solid var(--color-danger);
+}
+
+.checked-group--worth {
+  background: var(--color-bg-alt);
+}
+
+.checked-group .issue {
+  border-left-width: 5px;
+  background: var(--color-surface);
+}
+
+.checked-group .issue--medium {
+  border-left-color: var(--marigold-deep);
+}
+
+.checked-group .issue--low {
+  border-left-color: var(--leaf);
+}
+
+.checked-group .issue--high .tag:first-child {
+  color: var(--color-danger);
+}
+
+@media print {
+  .plan__head {
+    mask: none;
+  }
+
+  .plan__pair {
+    display: block;
+  }
+
+  .plan__pair > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .checked-group--decide {
+    box-shadow: none;
+  }
 }

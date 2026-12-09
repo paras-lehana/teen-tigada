@@ -1,9 +1,11 @@
 /**
  * One agent's card in the team room: portrait, name, job and what it is doing now.
  *
- * Responsibility: show waiting, working or done in words first (the state sentence), with a
- * highlighted border and animated dots for "working" as the extra cue; the animation stops under
- * prefers-reduced-motion (tokens.css). Boundary: display only; the state comes from the run.
+ * Responsibility: show waiting, working or done in words first (the status pill), with the
+ * agent's colour band, a ringed portrait and, for "working", a breathing glow, a ripple round the
+ * portrait and a shimmer bar as the extra cues; the animation stops under prefers-reduced-motion
+ * (tokens.css). `data-status` mirrors the state for styling. Boundary: display only; the state
+ * comes from the run.
  */
 import type { ReactElement } from 'react';
 import { AgentAvatar } from './AgentAvatar.js';
@@ -27,23 +29,18 @@ export function AgentCard({ agent, status }: AgentCardProps): ReactElement {
   return (
     <li
       className={`agent-card agent-card--${agent} agent-card--${status}`}
+      data-status={status}
       aria-current={status === 'working' ? 'step' : undefined}
     >
-      <AgentAvatar agent={agent} />
+      <span className="agent-card__portrait">
+        <AgentAvatar agent={agent} />
+      </span>
       <div className="agent-card__text">
         <h3 className="agent-card__name">{profile.name}</h3>
         <p className="agent-card__role">{profile.role}</p>
-        <p className="agent-card__status">
-          {AGENT_STATUS_WORDS[status]}
-          {status === 'working' ? (
-            <span className="dots" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          ) : null}
-        </p>
+        <p className="agent-card__status">{AGENT_STATUS_WORDS[status]}</p>
       </div>
+      {status === 'working' ? <span className="agent-card__shimmer" aria-hidden="true" /> : null}
     </li>
   );
 }

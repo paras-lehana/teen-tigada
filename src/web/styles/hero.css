@@ -1,0 +1,288 @@
+/**
+ * The festive layer: the marigold toran under the header, the brand mark, and the home hero with
+ * its drawing of the three agents.
+ *
+ * Responsibility: the site's one loud moment (the plan's spark running round the triangle while
+ * each agent's ring glows in turn) and the motifs taken from an Indian event: a doorway garland
+ * and a rubber "checked" stamp. Phone first: copy, then the drawing; side by side from 60rem.
+ * Boundary: reads tokens.css only; decoration is aria-hidden in the markup, and every animation
+ * stops under prefers-reduced-motion (tokens.css).
+ */
+
+/* The toran: marigolds and mango leaves on a string, drawn with gradients (no image request). */
+.toran {
+  height: 18px;
+  background:
+    radial-gradient(circle at 50% 9px, var(--marigold) 0 6px, transparent 6.5px) 0 0 / 30px 18px
+      repeat-x,
+    radial-gradient(ellipse 4px 7px at 50% 9px, var(--leaf) 0 96%, transparent) 15px 0 / 30px 18px
+      repeat-x,
+    linear-gradient(var(--marigold-deep), var(--marigold-deep)) 0 2px / 100% 2px no-repeat;
+}
+
+@media (min-width: 48rem) {
+  .toran {
+    height: 22px;
+    background-size:
+      34px 22px,
+      34px 22px,
+      100% 2px;
+  }
+}
+
+/* The brand mark: three linked dots, one per agent. */
+.brand__mark {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-right: var(--space-2);
+}
+
+.brand__mark line {
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+
+.brand__dot--mastermind {
+  fill: var(--agent-mastermind);
+}
+
+.brand__dot--workhorse {
+  fill: var(--agent-workhorse);
+}
+
+.brand__dot--advocate {
+  fill: var(--agent-advocate);
+}
+
+/* The hero */
+.hero {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-5);
+  border-radius: calc(var(--radius-card) + 6px);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--agent-mastermind-soft) 0%, transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, light-dark(#fdebd0, #2a1e14) 0%, transparent 65%),
+    var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.hero > * {
+  min-width: 0;
+}
+
+.hero__eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+/* The highlighted words: a marigold brush stroke under them, drawn by a gradient. */
+.hero__mark {
+  background: linear-gradient(
+      transparent 62%,
+      light-dark(rgb(242 154 18 / 45%), rgb(255 176 46 / 35%)) 62%
+    )
+    no-repeat;
+}
+
+.hero__proofs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.hero__proof {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* A tick drawn in CSS: decoration beside words that already say it. */
+.hero__proof::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.8rem;
+  border: solid var(--agent-workhorse);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.hero__art {
+  justify-self: center;
+  width: min(100%, 19rem);
+}
+
+@media (min-width: 60rem) {
+  .hero {
+    grid-template-columns: 1.55fr 1fr;
+    padding: var(--space-7) var(--space-7) var(--space-6);
+  }
+
+  .hero__art {
+    width: min(100%, 26rem);
+  }
+}
+
+/* The drawing */
+.trio-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trio-art__halo {
+  fill: light-dark(rgb(242 154 18 / 8%), rgb(255 176 46 / 7%));
+}
+
+.trio-art__edge {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+}
+
+.trio-art__run {
+  fill: none;
+  stroke: var(--marigold-deep);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+  animation: trio-run 6s linear infinite;
+}
+
+.trio-art__disc {
+  fill: var(--color-surface);
+}
+
+.trio-art__ring {
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trio-glow 6s ease-in-out infinite;
+}
+
+.trio-art__glyph {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trio-art__dot {
+  fill: var(--color-text);
+}
+
+.trio-art__node--mastermind .trio-art__ring {
+  fill: var(--agent-mastermind-soft);
+  stroke: var(--agent-mastermind);
+}
+
+.trio-art__node--workhorse .trio-art__ring {
+  fill: var(--agent-workhorse-soft);
+  stroke: var(--agent-workhorse);
+  animation-delay: 2s;
+}
+
+.trio-art__node--advocate .trio-art__ring {
+  fill: var(--agent-advocate-soft);
+  stroke: var(--agent-advocate);
+  animation-delay: 4s;
+}
+
+.trio-art__horns {
+  fill: var(--agent-advocate);
+}
+
+.trio-art__label {
+  fill: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.trio-art__chip rect {
+  fill: var(--color-surface);
+  stroke: var(--color-rule);
+}
+
+.trio-art__chip text {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.trio-art__stamp rect {
+  fill: none;
+  stroke: var(--agent-workhorse);
+  stroke-width: 3;
+}
+
+.trio-art__stamp text {
+  fill: var(--agent-workhorse);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+
+.trio-art__stamp {
+  animation: trio-stamp 6s ease-out infinite;
+}
+
+@keyframes trio-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Each ring swells while the spark passes its corner (the delays above set the turn). */
+@keyframes trio-glow {
+  0% {
+    transform: scale(1.14);
+  }
+
+  18%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The stamp lands once per loop, after the Devil's Advocate's turn. */
+@keyframes trio-stamp {
+  0%,
+  68% {
+    opacity: 0.25;
+  }
+
+  76%,
+  100% {
+    opacity: 1;
+  }
+}

@@ -1,36 +1,50 @@
 /**
- * The team room: agent cards, the working state, the transcript and the issue lists.
+ * The team room: agent colours, portraits and the agent cards (the transcript, the empty state
+ * and the issue lists are in team-transcript.css, imported here so the page still loads one file).
  *
- * Responsibility: show who is working with a highlighted card and animated dots (words say the
- * same thing), each turn with its portrait and badge, and problems with risk and source tags that
- * are words, never colour alone. Boundary: reads tokens.css only; animation is switched off under
- * reduced motion by tokens.css.
+ * Responsibility: each agent carries its own colour (a band, a ringed portrait and the timeline
+ * nodes); the working agent breathes, ripples and shimmers and a finished one settles. Every state
+ * is also said in words (the status pill), never colour or motion alone; text stays in
+ * --color-text/--color-text-muted. Boundary: reads tokens.css only; animation is switched off
+ * under reduced motion by tokens.css.
  */
+@import url('./team-transcript.css');
+
 .agent-card--mastermind,
-.turn--mastermind {
-  --agent-color: var(--color-ai);
+.turn--mastermind,
+.team-empty-art__dot--mastermind {
+  --agent-color: var(--agent-mastermind);
+  --agent-soft: var(--agent-mastermind-soft);
 }
 
 .agent-card--workhorse,
-.turn--workhorse {
-  --agent-color: var(--color-success);
+.turn--workhorse,
+.team-empty-art__dot--workhorse {
+  --agent-color: var(--agent-workhorse);
+  --agent-soft: var(--agent-workhorse-soft);
 }
 
 .agent-card--advocate,
-.turn--advocate {
-  --agent-color: var(--color-danger);
+.turn--advocate,
+.team-empty-art__dot--advocate {
+  --agent-color: var(--agent-advocate);
+  --agent-soft: var(--agent-advocate-soft);
 }
 
 /* Portraits: drawn with SVG attributes plus these classes, in the agent's own colour. */
 .avatar {
-  flex: none;
-  width: 3rem;
-  height: 3rem;
+  display: block;
+  width: 82%;
+  height: 82%;
   color: var(--agent-color);
 }
 
+.avatar__disc,
+.avatar__eye {
+  fill: var(--agent-soft);
+}
+
 .avatar__disc {
-  fill: var(--color-bg-alt);
   stroke: currentcolor;
   stroke-width: 1.5;
 }
@@ -47,26 +61,56 @@
   stroke-linejoin: round;
 }
 
-.avatar__eye {
-  fill: var(--color-bg-alt);
+/* The ringed disc a portrait sits in, on a card and on the timeline. */
+.agent-card__portrait,
+.turn__node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--agent-soft);
+  box-shadow:
+    0 0 0 2px var(--agent-color),
+    0 0 0 5px var(--color-surface);
+}
+
+/* Agent cards: stacked rows on a phone, three columns once the room is wide enough. */
+.agent-row-wrap {
+  container-type: inline-size;
 }
 
 .agent-row {
   display: grid;
   gap: var(--space-3);
-  margin-inline: 0;
-  margin-bottom: 0;
+  margin: 0;
 }
 
 .agent-card {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
   align-items: center;
-  padding: var(--space-3);
-  border: 2px solid var(--color-rule);
-  border-radius: var(--radius-field);
-  background: var(--color-bg);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+/* The agent's colour band: the left edge on a phone, the top edge in the wide row. */
+.agent-card::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 6px;
+  background: var(--agent-color);
+  content: '';
 }
 
 .agent-card h3,
@@ -74,164 +118,154 @@
   margin: 0;
 }
 
-.agent-card__name {
-  font-size: var(--text-base);
-}
-
-.agent-card__role {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.agent-card__status {
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-/* The working agent: a coloured frame and a breathing glow, besides the "Working now" words. */
-.agent-card--working {
-  border-color: var(--agent-color);
-  background: var(--color-surface);
-  animation: glow 1.6s ease-in-out infinite;
-}
-
-@keyframes glow {
-  50% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--agent-color) 22%, transparent);
-  }
-}
-
-.dots {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: var(--space-2);
-}
-
-.dots span {
-  width: 6px;
-  height: 6px;
+.agent-card__portrait::after {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--agent-color);
   border-radius: 50%;
-  background: currentcolor;
-  animation: blink 1.2s ease-in-out infinite both;
+  opacity: 0;
+  content: '';
 }
 
-.dots span:nth-child(2) {
-  animation-delay: 0.2s;
+.agent-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
 }
 
-.dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes blink {
-  0%,
-  80%,
-  100% {
-    opacity: 0.25;
-  }
-
-  40% {
-    opacity: 1;
-  }
-}
-
-/* Transcript */
-.transcript {
-  display: grid;
-  gap: var(--space-4);
-  margin-inline: 0;
-  margin-bottom: 0;
-}
-
-.transcript:empty {
-  display: none;
-}
-
-.turn {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-rule);
-  animation: rise var(--duration) var(--ease-out);
-}
-
-.turn .avatar {
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.turn__body {
-  min-width: 0;
-}
-
-.turn__body > * + * {
-  margin-top: var(--space-2);
-}
-
-.turn__body p {
-  margin-bottom: 0;
-}
-
-/* A badge inside a turn wraps instead of pushing past a 390 px screen. */
-.turn .badge {
-  max-width: 100%;
-  border-radius: var(--radius-field);
-  overflow-wrap: anywhere;
-}
-
-.turn details ol {
-  padding-left: var(--space-5);
-}
-
-/* Issues */
-.issue-list {
-  display: grid;
-  gap: var(--space-3);
-  margin-inline: 0;
-  margin-bottom: 0;
-}
-
-.issue {
-  padding: var(--space-3);
-  border-left: 4px solid var(--color-border);
-  border-radius: var(--radius-field);
-  background: var(--color-bg-alt);
-}
-
-.issue--high {
-  border-left-color: var(--color-danger);
-}
-
-.issue p {
-  margin: 0;
-}
-
-.issue p + p {
-  margin-top: var(--space-2);
-}
-
-.issue__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.tag {
-  display: inline-block;
-  padding: 2px var(--space-2);
-  border: 1px solid currentcolor;
-  border-radius: var(--radius-pill);
+.agent-card .agent-card__role {
+  margin-block: var(--space-1) var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+}
+
+/* The status pill: words first; the mark before them is a hollow dot, a filled dot or a tick. */
+.agent-card__status {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 2px var(--space-3) 2px var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
-.tag--rule {
-  color: var(--color-link);
+.agent-card__status::before {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--agent-color);
+  border-radius: 50%;
+  content: '';
 }
 
-.tag--model {
-  color: var(--color-ai);
+.agent-card--waiting .agent-card__portrait {
+  opacity: 0.7;
+}
+
+.agent-card--done {
+  background: linear-gradient(160deg, var(--agent-soft), var(--color-surface) 70%);
+}
+
+.agent-card--done .agent-card__status::before {
+  width: 0.35rem;
+  height: 0.65rem;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* Working: lifted, a breathing glow, a ripple round the portrait and a shimmer bar. */
+.agent-card--working {
+  background: linear-gradient(160deg, var(--agent-soft), var(--color-surface) 80%);
+  box-shadow:
+    0 0 0 2px var(--agent-color),
+    var(--shadow-lift);
+  transform: translateY(-2px);
+  animation: breathe 2s ease-in-out infinite;
+}
+
+.agent-card--working .agent-card__status {
+  border-color: var(--agent-color);
+  background: var(--agent-soft);
+}
+
+.agent-card--working .agent-card__status::before {
+  background: var(--agent-color);
+}
+
+.agent-card--working .agent-card__portrait::after {
+  animation: ripple 1.8s var(--ease-out) infinite;
+}
+
+.agent-card__shimmer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--agent-color) 25%, transparent);
+}
+
+.agent-card__shimmer::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s ease-in-out infinite;
+  content: '';
+}
+
+@keyframes breathe {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--agent-color),
+      0 0 0 9px color-mix(in srgb, var(--agent-color) 20%, transparent),
+      var(--shadow-lift);
+  }
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.8;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@container (min-width: 30rem) {
+  .agent-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .agent-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    padding: var(--space-5) var(--space-3) var(--space-4);
+    text-align: center;
+  }
+
+  .agent-card::before {
+    inset: 0 0 auto;
+    width: auto;
+    height: 6px;
+  }
+
+  .agent-card__portrait {
+    width: 4rem;
+    height: 4rem;
+  }
 }

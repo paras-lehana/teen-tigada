@@ -45,17 +45,42 @@
   cursor: pointer;
   transition:
     background-color var(--duration) var(--ease-out),
-    color var(--duration) var(--ease-out);
+    color var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.button:active {
+  transform: translateY(1px) scale(0.98);
 }
 
 .button--primary {
+  position: relative;
+  overflow: hidden;
+  padding-inline: var(--space-6);
   background: var(--color-accent);
   color: var(--color-on-accent);
+  box-shadow: 0 10px 24px -12px var(--marigold-deep);
+}
+
+/* The sheen: a soft light sweeps across the primary button on hover (decoration only). */
+.button--primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 28%) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out);
 }
 
 .button--primary:hover {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
+  box-shadow: 0 14px 30px -12px var(--marigold-deep);
+}
+
+.button--primary:hover::after {
+  transform: translateX(120%);
 }
 
 .button--secondary:hover {
@@ -138,6 +163,17 @@
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
+  transition:
+    border-color var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.field__control:hover {
+  border-color: var(--color-text-muted);
+}
+
+.field__control:focus-visible {
+  box-shadow: var(--glow-accent);
 }
 
 textarea.field__control {
@@ -151,11 +187,24 @@ textarea.field__control {
 
 /* Cards */
 .card {
+  position: relative;
   padding: var(--space-5);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+}
+
+/* Section cards open with a short marigold rule, like the edge of an invitation. */
+section.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--space-5);
+  width: 3.5rem;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: var(--gradient-marigold);
 }
 
 .card > :last-child {
