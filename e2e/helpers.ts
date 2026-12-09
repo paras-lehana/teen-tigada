@@ -14,14 +14,19 @@ import { expect, test as base, type Locator, type Page } from '@playwright/test'
 export const ROUTES = { home: '/', about: '/about', missing: '/no-such-page' } as const;
 
 /**
- * The page contract (delete-or-adapt with the example job at 09:45). Each value is the
- * accessible name the web shell gives the element, so a rename in the UI is one edit here.
+ * The page contract: each value is the accessible name the planner's page gives the element, so
+ * a rename in the UI is one edit here.
  */
 export const UI = {
   skipLink: /skip to/i,
   sampleGroup: /try a sample/i,
-  input: /text to summari[sz]e/i,
-  submit: /^summari[sz]e/i,
+  eventType: /^event type$/i,
+  eventDate: /^event date$/i,
+  budget: /^budget in/i,
+  guests: /^number of guests$/i,
+  venueIndoor: /^indoor$/i,
+  submit: /^plan my event$/i,
+  planHeading: /^your event plan$/i,
   notFoundHeading: /not found/i,
   homeLink: /home/i,
 } as const;
@@ -30,9 +35,10 @@ export const UI = {
 const PROVENANCE_SELECTOR = '.badge--gemini, .badge--offline';
 
 /**
- * The server tries each model in turn, each up to LLM_TIMEOUT_MS, before the offline twin answers.
- * Rule: models x LLM_TIMEOUT_MS + 10 s <= this wait (2 x 25 s + 10 s = 60 s by default); raise
- * both together. Offline answers arrive in milliseconds.
+ * How long a run of the three agents may take before the plan heading shows. Each agent call can
+ * take 5 to 25 s with a model (it then falls back to its offline twin), so a live run is slower
+ * than a local one; raise this with the server's LLM_TIMEOUT_MS if live runs need it. Offline
+ * answers arrive in milliseconds.
  */
 export const AI_WAIT_MS = 60_000;
 
@@ -104,12 +110,12 @@ export async function settle(page: Page): Promise<void> {
   );
 }
 
-/** The example job's text field. */
-export function inputField(page: Page): Locator {
-  return page.getByLabel(UI.input);
+/** The form's first field: empty when the page opens. */
+export function eventTypeField(page: Page): Locator {
+  return page.getByLabel(UI.eventType);
 }
 
-/** The example job's submit button. */
+/** The "Plan my event" button. */
 export function submitButton(page: Page): Locator {
   return page.getByRole('button', { name: UI.submit });
 }
@@ -119,7 +125,12 @@ export function firstSample(page: Page): Locator {
   return page.getByRole('group', { name: UI.sampleGroup }).getByRole('button').first();
 }
 
-/** The provenance badge of the answer on screen. */
+/** The heading of the finished plan, which takes focus when the plan appears. */
+export function planHeading(page: Page): Locator {
+  return page.getByRole('heading', { name: UI.planHeading });
+}
+
+/** The first provenance badge in the team's transcript. */
 export function provenance(page: Page): Locator {
   return page.locator(PROVENANCE_SELECTOR).first();
 }
@@ -139,8 +150,8 @@ export async function tabTo(page: Page, target: Locator): Promise<void> {
 }
 
 /**
- * Opens the home page, fills the form from the first sample, submits it and waits for the
- * answer's provenance badge.
+ * Opens the home page, fills the form from the first sample, plans it and waits for the plan
+ * heading; returns the first provenance badge of the transcript.
  * @example
  * await runSample(page);
  */
@@ -148,7 +159,6 @@ export async function runSample(page: Page): Promise<Locator> {
   await page.goto(ROUTES.home);
   await firstSample(page).click();
   await submitButton(page).click();
-  const badge = provenance(page);
-  await expect(badge).toBeVisible({ timeout: AI_WAIT_MS });
-  return badge;
+  await expect(planHeading(page)).toBeVisible({ timeout: AI_WAIT_MS });
+  return provenance(page);
 }

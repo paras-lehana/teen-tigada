@@ -1,0 +1,71 @@
+/**
+ * The finished plan: facts, actions, then Schedule, Budget split, Checklist and Checked.
+ *
+ * Responsibility: show the Workhorse's final plan and the Devil's Advocate's last verdict in four
+ * labelled sections, and move focus to the plan heading when a new plan arrives, so keyboard and
+ * screen-reader users land on it. Boundary: composition only; each section is its own component
+ * and every number comes from plan-math.ts.
+ */
+import { type ReactElement, useEffect, useId, useRef } from 'react';
+import { formatInr } from '../../../core/format.js';
+import { Card } from '../../components/Card.js';
+import { formatDay } from '../../lib/day-format.js';
+import { BudgetSplit } from './BudgetSplit.js';
+import { CheckedSection } from './CheckedSection.js';
+import { ChecklistSection } from './ChecklistSection.js';
+import { EVENT_TYPE_LABELS, VENUE_LABELS } from '../labels.js';
+import type { TrioResult } from '../orchestrate.js';
+import { PlanActions } from './PlanActions.js';
+import { ScheduleTable } from './ScheduleTable.js';
+
+export interface PlanViewProps {
+  readonly result: TrioResult;
+  readonly onNotice: (words: string) => void;
+}
+
+export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
+  const headingId = useId();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { event, plan, review, today } = result;
+
+  const facts = [
+    EVENT_TYPE_LABELS[event.eventType],
+    formatDay(event.date),
+    VENUE_LABELS[event.venue],
+    `${String(event.guests)} guests`,
+    formatInr(event.budget),
+  ].join(' · ');
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, [result]);
+
+  return (
+    <article className="plan stack result" aria-labelledby={headingId}>
+      <header className="plan__head">
+        <h2 id={headingId} ref={heading} tabIndex={-1}>
+          Your event plan
+        </h2>
+        <p className="plan__facts">{facts}</p>
+        <p className={`verdict-line verdict-line--${review.verdict}`}>
+          {review.verdict === 'approved'
+            ? 'Verified by the Devil’s Advocate: approved.'
+            : 'Checked by the Devil’s Advocate: some problems are still open.'}
+        </p>
+      </header>
+      <PlanActions result={result} onNotice={onNotice} />
+      <Card title="Schedule" headingLevel={3}>
+        <ScheduleTable plan={plan} />
+      </Card>
+      <Card title="Budget split" headingLevel={3}>
+        <BudgetSplit event={event} plan={plan} />
+      </Card>
+      <Card title="Checklist" headingLevel={3}>
+        <ChecklistSection event={event} plan={plan} today={today} />
+      </Card>
+      <Card title="Checked" headingLevel={3}>
+        <CheckedSection review={review} />
+      </Card>
+    </article>
+  );
+}

@@ -1,24 +1,17 @@
 /**
- * Shared web test helpers: fetch stubs, JSON replies, routed rendering and answers derived from
- * core, so tests read as behaviour rather than plumbing.
+ * Shared web test helpers: fetch stubs, JSON replies and routed rendering, so tests read as
+ * behaviour rather than plumbing.
  *
- * Responsibility: fixtures are built from the code under test (core's offline twin and the
- * response schema), never typed out by hand, so a contract change breaks them loudly.
+ * Responsibility: the fetch mock every web test drives, the checked-reply builder and the router
+ * wrapper; planner fixtures (built through core's response schemas) are in planner-helpers.tsx.
  * Boundary: helpers only; no assertions.
  */
 import type { ReactElement } from 'react';
 import { type RenderResult, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { type Mock, vi } from 'vitest';
-import { summariseOffline } from '../../core/example/summarise.js';
-import {
-  type HealthResponse,
-  type Provenance,
-  type SummariseResponse,
-  summariseResponseSchema,
-} from '../../core/schemas/index.js';
+import type { HealthResponse, Provenance } from '../../core/schemas/index.js';
 import { App } from '../App.js';
-import { SAMPLES, type Sample } from '../example/samples.js';
 
 const HTTP_OK = 200;
 
@@ -33,31 +26,6 @@ export const HEALTH_REPLY: HealthResponse = {
   version: '0.1.0',
   ai: { configured: true, models: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'] },
 };
-
-/** The first sample, which every journey uses. */
-export function firstSample(): Sample {
-  const sample = SAMPLES[0];
-  if (sample === undefined) throw new Error('the example ships no samples');
-  return sample;
-}
-
-/** The answer the server builds for the first sample with the offline twin. */
-export function offlineAnswer(): SummariseResponse {
-  return summariseResponseSchema.parse({
-    summary: summariseOffline(firstSample().text),
-    provenance: { source: 'offline' },
-    redactions: [],
-  });
-}
-
-/** The same summary as if Gemini wrote it, with one phone number hidden on the way. */
-export function geminiAnswer(): SummariseResponse {
-  return {
-    ...offlineAnswer(),
-    provenance: GEMINI_PROVENANCE,
-    redactions: [{ type: 'phone', count: 1 }],
-  };
-}
 
 /**
  * A JSON Response exactly as the server would send it.

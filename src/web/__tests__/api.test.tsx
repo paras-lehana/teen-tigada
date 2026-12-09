@@ -4,7 +4,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { healthResponseSchema } from '../../core/schemas/index.js';
-import { summarise } from '../example/api.js';
 import {
   API_PATHS,
   NETWORK_ERROR_MESSAGE,
@@ -13,7 +12,15 @@ import {
   fetchHealth,
   getJson,
 } from '../lib/api.js';
-import { HEALTH_REPLY, jsonResponse, offlineAnswer, sentBody, stubFetch } from './helpers.js';
+import { TRIO_PATHS, askAdvocate, askMastermind, askWorkhorse } from '../planner/api.js';
+import { HEALTH_REPLY, jsonResponse, sentBody, stubFetch } from './helpers.js';
+import {
+  advocateReply,
+  eventFixture,
+  mastermindReply,
+  planFixture,
+  workhorseReply,
+} from './planner-helpers.js';
 
 describe('getJson and fetchHealth', () => {
   it('returns a reply that matches the contract', async () => {
@@ -63,18 +70,31 @@ describe('getJson and fetchHealth', () => {
   });
 });
 
-describe('postJson through the example client', () => {
+describe('postJson through the three agent clients', () => {
   it('POSTs JSON to the relative route and returns the checked answer', async () => {
-    const answer = offlineAnswer();
+    const answer = mastermindReply();
     const fetchMock = stubFetch(jsonResponse(answer));
-    expect(await summarise({ text: 'Rent is due on the 5th.' })).toEqual({
-      ok: true,
-      value: answer,
-    });
+    expect(await askMastermind({ event: eventFixture() })).toEqual({ ok: true, value: answer });
     const [path, init] = fetchMock.mock.calls[0] ?? [];
-    expect(path).toBe('/api/example/summarise');
+    expect(path).toBe(TRIO_PATHS.mastermind);
     expect(init?.method).toBe('POST');
     expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
-    expect(sentBody(fetchMock)).toEqual({ text: 'Rent is due on the 5th.' });
+    expect(sentBody(fetchMock)).toEqual({ event: eventFixture() });
+  });
+
+  it('checks each route against its own contract', async () => {
+    const steps = mastermindReply().steps;
+    const plan = planFixture();
+    stubFetch(jsonResponse(workhorseReply()), jsonResponse(advocateReply('approved')));
+    expect(await askWorkhorse({ event: eventFixture(), steps })).toMatchObject({ ok: true });
+    expect(await askAdvocate({ event: eventFixture(), plan })).toMatchObject({ ok: true });
+  });
+
+  it('refuses an answer from the wrong agent as unreadable', async () => {
+    stubFetch(jsonResponse(advocateReply('approved')));
+    expect(await askWorkhorse({ event: eventFixture(), steps: mastermindReply().steps })).toEqual({
+      ok: false,
+      error: { code: 'INTERNAL', message: UNREADABLE_RESPONSE_MESSAGE, status: 200 },
+    });
   });
 });

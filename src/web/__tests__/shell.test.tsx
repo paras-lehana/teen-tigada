@@ -73,7 +73,7 @@ describe('404 page', () => {
     expect(document.title).toBe(`Page not found · ${PRODUCT.name}`);
 
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: /home page/ }));
-    expect(screen.getByLabelText('Text to summarise')).toBeInTheDocument();
+    expect(screen.getByLabelText('Event type')).toBeInTheDocument();
   });
 });
 

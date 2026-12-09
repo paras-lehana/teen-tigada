@@ -1,0 +1,190 @@
+/**
+ * The finished plan: header, actions, schedule table, budget bars, checklist and the verdict.
+ *
+ * Responsibility: phone-first layout at 390 px (no sideways scroll: tables wrap, the budget is a
+ * list), 44 px targets and a budget bar drawn from SVG attributes. Boundary: reads tokens.css
+ * only; print rules that hide the form and the team room are in planner.css.
+ */
+.plan__head h2 {
+  margin-bottom: var(--space-2);
+}
+
+.plan__facts,
+.verdict-line {
+  margin: 0;
+}
+
+.plan__facts {
+  color: var(--color-text-muted);
+}
+
+.verdict-line {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+
+.verdict-line--approved {
+  color: var(--color-success);
+}
+
+.verdict-line--send_back {
+  color: var(--color-danger);
+}
+
+.plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+a.button {
+  text-decoration: none;
+}
+
+/* Schedule */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.table__time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Budget split */
+.budget {
+  display: grid;
+  gap: var(--space-4);
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+.budget__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+
+.budget__name {
+  font-weight: 600;
+}
+
+.budget__amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bar__track {
+  fill: var(--color-rule);
+}
+
+.bar__fill {
+  fill: var(--color-accent);
+}
+
+.budget__note {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.budget__total {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+/* Checklist */
+.checklist__count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.checklist__group {
+  min-width: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checklist__group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+}
+
+.checklist__group li + li {
+  margin-top: var(--space-2);
+}
+
+/* A task: the checkbox spans two rows beside the task and its due line. */
+.choice--task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: start;
+  border-color: var(--color-rule);
+}
+
+.choice--task input {
+  grid-row: 1 / span 2;
+  margin-top: 0.15rem;
+}
+
+.choice__task,
+.choice__meta {
+  grid-column: 2;
+}
+
+.choice__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Checked */
+.verdict {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid currentcolor;
+  border-radius: var(--radius-field);
+  color: var(--color-text);
+}
+
+.verdict--approved {
+  border-left-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.verdict--open {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.group-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}

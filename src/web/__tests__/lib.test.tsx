@@ -1,15 +1,9 @@
 /**
  * The web's small libraries: theme storage (including blocked storage), India's date, the badge
- * and privacy words, the example's input check, and the two hooks.
+ * and privacy words, and the two hooks.
  */
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_SUMMARISE_INPUT_CHARS } from '../../core/schemas/index.js';
-import {
-  EMPTY_INPUT_MESSAGE,
-  LONG_INPUT_MESSAGE,
-  summariseInputError,
-} from '../example/use-summarise.js';
 import { indiaNow, indiaToday } from '../lib/india-time.js';
 import { NOTHING_HIDDEN, redactionSentence } from '../lib/privacy-words.js';
 import { formatSeconds, provenanceWords } from '../lib/provenance.js';
@@ -81,15 +75,6 @@ describe('words', () => {
     ],
   ])('says what was hidden for %j', (redactions, words) => {
     expect(redactionSentence(redactions)).toBe(words);
-  });
-
-  it.each([
-    ['', EMPTY_INPUT_MESSAGE],
-    ['   \n ', EMPTY_INPUT_MESSAGE],
-    ['x'.repeat(MAX_SUMMARISE_INPUT_CHARS + 1), LONG_INPUT_MESSAGE],
-    ['Rent is due on the 5th.', undefined],
-  ])('checks the example input %#', (text, problem) => {
-    expect(summariseInputError(text)).toBe(problem);
   });
 });
 

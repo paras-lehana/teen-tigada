@@ -14,6 +14,9 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/feedback.css';
+import './styles/planner.css';
+import './styles/team.css';
+import './styles/plan.css';
 
 applyTheme(initialTheme());
 

@@ -1,0 +1,101 @@
+/**
+ * Planner layout and the event form.
+ *
+ * Responsibility: the page grid (form and team room side by side on a wide screen, stacked on a
+ * phone, the plan full width below), paired fields, the indoor/outdoor and checkbox choices at
+ * 44 px, and the print rules that leave only the plan on paper. Boundary: reads tokens.css only;
+ * the team room is team.css and the plan is plan.css.
+ */
+.planner {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+/* Grid items may shrink below their content, so a long word never forces sideways scrolling. */
+.planner > * {
+  min-width: 0;
+}
+
+@media (min-width: 60rem) {
+  .planner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .planner__plan {
+    grid-column: 1 / -1;
+  }
+}
+
+.field-pair {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: start;
+}
+
+/* Choices: radios and checkboxes inside a labelled box, the whole box is the target. A group
+   keeps no top margin reset: inside a .stack it keeps the stack's gap above it. */
+.choice-group {
+  min-width: 0;
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-group legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.choice-group__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* The chosen option gets a thicker border as well as the filled radio (not colour alone). */
+.choice:has(input:checked) {
+  padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px);
+  border: 2px solid var(--color-accent);
+}
+
+@media print {
+  .no-print,
+  .site-header,
+  .site-footer,
+  .skip-link {
+    display: none !important;
+  }
+
+  .planner {
+    display: block;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
