@@ -13,7 +13,7 @@ import { formatDay } from '../../lib/day-format.js';
 import { groupChecklist } from './checklist-groups.js';
 import { BUDGET_LINE_NAMES, EVENT_TYPE_LABELS, VENUE_LABELS } from '../labels.js';
 import type { TrioResult } from '../orchestrate.js';
-import { budgetSummary, reviewBuckets, sortedSchedule } from './plan-math.js';
+import { budgetSummary, reviewBuckets, sortedSchedule } from './plan-view-model.js';
 
 function issueLines(issues: readonly ReviewIssue[]): readonly string[] {
   return issues.map((issue) => `- ${issue.message} Fix: ${issue.fix}`);

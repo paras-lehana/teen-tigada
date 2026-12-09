@@ -4,12 +4,12 @@
  * Responsibility: call relative `/api` paths on the same origin, check every reply against
  * core's zod contract, and turn every failure (no network, an error status, an off-contract
  * body) into an ApiError whose message a reader can act on. Boundary: the only module in the
- * web app that calls `fetch`; feature clients (src/web/example/api.ts) build on `getJson` and
+ * web app that calls `fetch`; feature clients (the planner's api.ts) build on `getJson` and
  * `postJson` and never parse a reply themselves.
  */
 import type { z } from 'zod';
 import type { ErrorCode } from '../../core/errors.js';
-import type { Result } from '../../core/result.js';
+import { type Result, err } from '../../core/result.js';
 import {
   errorResponseSchema,
   type HealthResponse,
@@ -41,7 +41,7 @@ export const UNREADABLE_RESPONSE_MESSAGE =
 const JSON_HEADERS = { Accept: 'application/json' } as const;
 
 function failure(code: ErrorCode, message: string, status: number): ApiResult<never> {
-  return { ok: false, error: { code, message, status } };
+  return err({ code, message, status });
 }
 
 /** Sends one request and reads the reply as `schema`, or as the server's error envelope. */
@@ -87,7 +87,7 @@ export function getJson<S extends z.ZodType>(
 /**
  * POST a JSON body to a same-origin path and validate the reply.
  * @example
- * const answer = await postJson('/api/example/summarise', summariseResponseSchema, { text });
+ * const steps = await postJson('/api/trio/mastermind', mastermindResponseSchema, { event });
  */
 export function postJson<S extends z.ZodType>(
   path: string,

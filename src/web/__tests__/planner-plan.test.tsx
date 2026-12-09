@@ -11,8 +11,15 @@ import { addDaysIso } from '../../core/dates.js';
 import { formatDay } from '../lib/day-format.js';
 import { COPIED_WORDS, COPY_FAILED_WORDS, DOWNLOADED_WORDS } from '../planner/plan/PlanActions.js';
 import { PlanView } from '../planner/plan/PlanView.js';
+import { budgetSummary } from '../planner/plan/plan-view-model.js';
 import { renderAt } from './helpers.js';
-import { decisionIssue, eventFixture, issueFixture, resultFixture } from './planner-helpers.js';
+import {
+  decisionIssue,
+  eventFixture,
+  issueFixture,
+  planFixture,
+  resultFixture,
+} from './planner-helpers.js';
 
 function showPlan(result = resultFixture(), onNotice: (words: string) => void = vi.fn()) {
   return { onNotice, view: renderAt(<PlanView result={result} onNotice={onNotice} />) };
@@ -49,7 +56,18 @@ describe('plan view: content', () => {
       rect.getAttribute('width'),
     );
     expect(widths).toEqual(['30', '60', '10']);
+    const starts = [...view.container.querySelectorAll('rect.stack-bar__seg')].map((rect) =>
+      rect.getAttribute('x'),
+    );
+    expect(starts).toEqual(['0', '30', '90']);
     expect(view.container.querySelector('[style]')).toBeNull();
+  });
+
+  it('starts each budget line where the shares before it end, in list order', () => {
+    const { lines } = budgetSummary(planFixture(), eventFixture().guests);
+    expect(lines.map((entry) => entry.share)).toEqual([0.3, 0.6, 0.1]);
+    // The same float additions, in the same order, as the bar always drew (0.3 + 0.6 is not 0.9).
+    expect(lines.map((entry) => entry.offset)).toEqual([0, 0.3, 0.3 + 0.6]);
   });
 
   it('derives every due date from the event date and groups tasks by how soon', async () => {

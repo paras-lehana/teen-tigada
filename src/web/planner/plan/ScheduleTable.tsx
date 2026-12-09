@@ -8,7 +8,7 @@
  */
 import type { ReactElement } from 'react';
 import type { EventPlan } from '../../../core/schemas/index.js';
-import { sortedSchedule } from './plan-math.js';
+import { sortedSchedule } from './plan-view-model.js';
 
 export interface ScheduleTableProps {
   readonly plan: EventPlan;

@@ -13,7 +13,7 @@ import {
 } from '../../../core/integrations/google-links.js';
 import { EVENT_TYPE_LABELS } from '../labels.js';
 import type { TrioResult } from '../orchestrate.js';
-import { scheduleSpan, sortedSchedule } from './plan-math.js';
+import { scheduleSpan, sortedSchedule } from './plan-view-model.js';
 import { shareSummary } from './plan-text.js';
 
 /**

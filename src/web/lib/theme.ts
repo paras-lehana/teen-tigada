@@ -10,7 +10,7 @@ import { PRODUCT } from '../../core/product.js';
 
 export type Theme = 'light' | 'dark';
 
-/** Namespaced by the product slug, so two kit-built apps on one origin never share a key. */
+/** Namespaced by the product slug, so another app on the same origin never shares the key. */
 export const THEME_STORAGE_KEY = `${PRODUCT.slug}:theme`;
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 

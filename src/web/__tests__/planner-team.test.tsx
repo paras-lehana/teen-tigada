@@ -9,13 +9,25 @@ import { describe, expect, it } from 'vitest';
 import type { ChecklistItem } from '../../core/schemas/index.js';
 import { indiaToday } from '../lib/india-time.js';
 import { groupChecklist } from '../planner/plan/checklist-groups.js';
-import { jsonResponse, renderApp, stubFetch } from './helpers.js';
+import { Transcript } from '../planner/team/Transcript.js';
 import {
+  type ReviewOutcome,
+  type Turn,
+  advocateTurn,
+  mastermindTurn,
+  workhorseTurn,
+} from '../planner/turns.js';
+import { jsonResponse, renderApp, renderAt, stubFetch } from './helpers.js';
+import {
+  advocateReply,
   approvePath,
+  decisionIssue,
   eventFixture,
+  issueFixture,
   mastermindReply,
   planFixture,
   sendBackPath,
+  workhorseReply,
 } from './planner-helpers.js';
 
 const SUBMIT = 'Plan my event';
@@ -96,6 +108,34 @@ describe('team room', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByRole('heading', { name: 'Your event plan' })).toHaveFocus();
     expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe('review moments in the transcript', () => {
+  const cases: [ReviewOutcome, string, Turn][] = [
+    ['approved', 'Approved', advocateTurn(advocateReply('approved'), 0, false)],
+    ['sent-back', 'Sent back', advocateTurn(advocateReply('send_back', [issueFixture()]), 0, true)],
+    ['stopped', 'Stopped', advocateTurn(advocateReply('send_back', [decisionIssue()]), 2, false)],
+  ];
+
+  it.each(cases)('marks a %s review with its class and stamp', (outcome, word, review) => {
+    expect(review.details).toMatchObject({ kind: 'review', outcome });
+    const view = renderAt(
+      <Transcript
+        turns={[mastermindTurn(mastermindReply()), workhorseTurn(workhorseReply(), 0, []), review]}
+      />,
+    );
+    const turns = [...view.container.querySelectorAll('li.turn')];
+    expect(turns.map((turn) => turn.className)).toEqual([
+      'turn turn--mastermind',
+      'turn turn--workhorse',
+      `turn turn--advocate turn--${outcome}`,
+    ]);
+    const stamps = [...view.container.querySelectorAll('.stamp')];
+    expect(stamps).toHaveLength(1);
+    expect(stamps[0]).toHaveClass(`stamp--${outcome}`);
+    expect(stamps[0]).toHaveAttribute('data-stamp', word);
+    expect(stamps[0]).toHaveAttribute('aria-hidden', 'true');
   });
 });
 

@@ -1,7 +1,7 @@
 /**
  * The words of a provenance badge: who wrote an AI-backed answer.
  *
- * Responsibility: turn core's Provenance into one honest line, "Summarised with Gemini ·
+ * Responsibility: turn core's Provenance into one honest line, "Checked with Gemini ·
  * gemini-3.5-flash-lite · 1.2 s" or "Offline helper · <reason>". Boundary: words only; the
  * badge component owns the markup and the server measures the latency.
  */
@@ -28,11 +28,11 @@ export function formatSeconds(ms: number): string {
 }
 
 /**
- * The badge's words. `verb` names the job ("Summarised"); `offlineReason` replaces the default.
+ * The badge's words. `verb` names the job ("Checked"); `offlineReason` replaces the default.
  * @example
- * provenanceWords({ source: 'gemini', model: 'gemini-3.5-flash-lite', latencyMs: 1240 }, 'Summarised');
- * // 'Summarised with Gemini · gemini-3.5-flash-lite · 1.2 s'
- * provenanceWords({ source: 'offline' }, 'Summarised'); // 'Offline helper · the AI model was not available'
+ * provenanceWords({ source: 'gemini', model: 'gemini-3.5-flash-lite', latencyMs: 1240 }, 'Checked');
+ * // 'Checked with Gemini · gemini-3.5-flash-lite · 1.2 s'
+ * provenanceWords({ source: 'offline' }, 'Checked'); // 'Offline helper · the AI model was not available'
  */
 export function provenanceWords(
   provenance: Provenance,

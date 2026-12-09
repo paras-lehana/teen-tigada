@@ -7,19 +7,17 @@
  * word is drawn by CSS from `data-stamp` and the stamp is aria-hidden, because the summary
  * sentence already says the same thing (and text queries for "Approved" stay unique). The list
  * is a polite live region that is in the page from the first render, so each new turn is
- * announced without moving focus. Boundary: display only; the turns and their sentences come from turns.ts.
+ * announced without moving focus. Boundary: display only; the turns, their sentences and each
+ * review's outcome come from turns.ts.
  */
 import type { ReactElement } from 'react';
 import { ProvenanceBadge } from '../../components/ProvenanceBadge.js';
 import { AgentAvatar } from './AgentAvatar.js';
 import { AGENTS } from '../labels.js';
 import { TurnDetails } from './TurnDetails.js';
-import type { Turn } from '../turns.js';
+import type { ReviewOutcome, Turn } from '../turns.js';
 
-/** A review's outcome, read from the sentence turns.ts wrote for it. */
-type Moment = 'sent-back' | 'approved' | 'stopped';
-
-const STAMP_WORDS: Readonly<Record<Moment, string>> = {
+const STAMP_WORDS: Readonly<Record<ReviewOutcome, string>> = {
   'sent-back': 'Sent back',
   approved: 'Approved',
   stopped: 'Stopped',
@@ -30,12 +28,8 @@ const STAMP_WORDS: Readonly<Record<Moment, string>> = {
  * @example
  * momentOf(advocateTurn(response, 0, true)); // 'sent-back'
  */
-function momentOf(turn: Turn): Moment | undefined {
-  if (turn.details.kind !== 'review') return undefined;
-  const name = AGENTS.advocate.name;
-  if (turn.summary.startsWith(`${name} approved`)) return 'approved';
-  if (turn.summary.endsWith('sent the plan back')) return 'sent-back';
-  return turn.summary.startsWith(`${name} stopped`) ? 'stopped' : undefined;
+function momentOf(turn: Turn): ReviewOutcome | undefined {
+  return turn.details.kind === 'review' ? turn.details.outcome : undefined;
 }
 
 export interface TranscriptProps {

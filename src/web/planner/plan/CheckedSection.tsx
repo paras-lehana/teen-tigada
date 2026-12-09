@@ -3,12 +3,13 @@
  *
  * Responsibility: say plainly whether the plan was approved, list "Needs your decision" (issues
  * only the reader can settle, with the advice to act on), the advice left on an approved plan
- * and, when the fix rounds ran out, the problems still open. Boundary: display only; the split of issues is plan-math.ts's.
+ * and, when the fix rounds ran out, the problems still open. Boundary: display only; the split of
+ * issues is plan-view-model.ts's.
  */
 import type { ReactElement } from 'react';
 import type { Review } from '../../../core/schemas/index.js';
 import { IssueList } from '../IssueList.js';
-import { reviewBuckets } from './plan-math.js';
+import { reviewBuckets } from './plan-view-model.js';
 
 export interface CheckedSectionProps {
   readonly review: Review;

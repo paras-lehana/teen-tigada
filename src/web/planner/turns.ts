@@ -3,8 +3,9 @@
  *
  * Responsibility: turn each agent's reply into a `Turn` (who, which fix round, a one-line summary,
  * the detail behind a disclosure and the provenance), so the page can show what happened in plain
- * words. Boundary: pure functions; the order of the turns and the requests belong to
- * orchestrate.ts, and the markup to Transcript.tsx.
+ * words; a review's detail carries its outcome as data, so the markup never reads the sentence.
+ * Boundary: pure functions; the order of the turns and the requests belong to orchestrate.ts,
+ * and the markup to Transcript.tsx.
  */
 import type {
   AdvocateResponse,
@@ -12,16 +13,27 @@ import type {
   MastermindResponse,
   PlanStep,
   Provenance,
+  Review,
   ReviewIssue,
   WorkhorseResponse,
 } from '../../core/schemas/index.js';
 import { AGENTS, type AgentId } from './labels.js';
 
+/**
+ * How a review ended: the plan approved, sent back to the Workhorse for a fix, or stopped with
+ * problems still open (nothing left the Workhorse can fix, or the fix rounds ran out).
+ */
+export type ReviewOutcome = 'approved' | 'sent-back' | 'stopped';
+
 /** What a turn can open up to show. */
 export type TurnDetails =
   | { readonly kind: 'steps'; readonly goal: string; readonly steps: readonly PlanStep[] }
   | { readonly kind: 'plan'; readonly plan: EventPlan; readonly fixed: readonly ReviewIssue[] }
-  | { readonly kind: 'review'; readonly issues: readonly ReviewIssue[] };
+  | {
+      readonly kind: 'review';
+      readonly outcome: ReviewOutcome;
+      readonly issues: readonly ReviewIssue[];
+    };
 
 export interface Turn {
   /** Unique within a run, so a list can key on it. */
@@ -88,18 +100,32 @@ export function workhorseTurn(
   };
 }
 
-/** The sentence for a review: approved, sent back for a fix, or finished with open problems. */
-function reviewSummary(response: AdvocateResponse, round: number, willFix: boolean): string {
+/**
+ * How a review ended. `willFix` says whether the plan goes back to the Workhorse.
+ * @example
+ * reviewOutcome({ verdict: 'send_back', issues }, true); // 'sent-back'
+ */
+function reviewOutcome(review: Review, willFix: boolean): ReviewOutcome {
+  if (review.verdict === 'approved') return 'approved';
+  return willFix ? 'sent-back' : 'stopped';
+}
+
+/** The sentence for a review's outcome. */
+function reviewSummary(outcome: ReviewOutcome, review: Review, round: number): string {
   const name = AGENTS.advocate.name;
-  const { verdict, issues } = response.review;
-  if (verdict === 'approved') {
-    return issues.length === 0
-      ? `${name} approved the plan`
-      : `${name} approved the plan and left ${countOf(issues.length, 'note')} for you`;
+  const { issues } = review;
+  switch (outcome) {
+    case 'approved':
+      return issues.length === 0
+        ? `${name} approved the plan`
+        : `${name} approved the plan and left ${countOf(issues.length, 'note')} for you`;
+    case 'sent-back':
+      return `${name} found ${countOf(issues.length, 'problem')} and sent the plan back`;
+    case 'stopped': {
+      const rounds = round === 0 ? '' : ` after ${countOf(round, 'fix round')}`;
+      return `${name} stopped with ${countOf(issues.length, 'open problem')}${rounds}`;
+    }
   }
-  if (willFix) return `${name} found ${countOf(issues.length, 'problem')} and sent the plan back`;
-  const rounds = round === 0 ? '' : ` after ${countOf(round, 'fix round')}`;
-  return `${name} stopped with ${countOf(issues.length, 'open problem')}${rounds}`;
 }
 
 /**
@@ -108,12 +134,14 @@ function reviewSummary(response: AdvocateResponse, round: number, willFix: boole
  * advocateTurn(response, 0, true).summary; // "Devil's Advocate found 3 problems and sent the plan back"
  */
 export function advocateTurn(response: AdvocateResponse, round: number, willFix: boolean): Turn {
+  const { review } = response;
+  const outcome = reviewOutcome(review, willFix);
   return {
     id: turnId('advocate', round),
     agent: 'advocate',
     round,
-    summary: reviewSummary(response, round, willFix),
-    details: { kind: 'review', issues: response.review.issues },
+    summary: reviewSummary(outcome, review, round),
+    details: { kind: 'review', outcome, issues: review.issues },
     provenance: response.provenance,
   };
 }

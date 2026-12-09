@@ -4,7 +4,7 @@
  * Responsibility: a disclosure ("See the steps", "See what changed", "See the problems") with the
  * Mastermind's goal and steps, the Workhorse's counts and the problems it fixed, or the Advocate's
  * problems. A turn with nothing to open (an approval with no notes) shows no disclosure.
- * Boundary: display only; the content comes from transcript.ts.
+ * Boundary: display only; the content comes from turns.ts.
  */
 import type { ReactElement } from 'react';
 import { AREA_LABELS } from '../labels.js';

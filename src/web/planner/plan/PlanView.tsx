@@ -5,7 +5,7 @@
  * labelled sections, and move focus to the plan heading when a new plan arrives, so keyboard and
  * screen-reader users land on it. Sections come in pairs that sit side by side on a wide plan
  * (plan.css). Boundary: composition only; each section is its own component
- * and every number comes from plan-math.ts.
+ * and every number comes from plan-view-model.ts.
  */
 import { type ReactElement, useEffect, useId, useRef } from 'react';
 import { formatInr } from '../../../core/format.js';

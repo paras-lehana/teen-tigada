@@ -3,10 +3,11 @@
  * or print.
  *
  * Responsibility: five pill actions at 44 px, each with a small decorative icon (hidden from
- * screen readers, so the words stay the accessible name); Copy is the primary one. Copy and Download use the plan's plain text; the
- * calendar and WhatsApp actions are ordinary links that open in a new tab; Print uses the print
- * stylesheet. The outcome of Copy is announced through the page's live region. Boundary: the
- * text and the links are plan-text.ts's and plan-links.ts's; nothing is sent anywhere by this file.
+ * screen readers, so the words stay the accessible name); Copy is the primary one. Copy and
+ * Download use the plan's plain text; the calendar and WhatsApp actions are ordinary links that
+ * open in a new tab; Print uses the print stylesheet. The outcome of Copy is announced through
+ * the page's live region. Boundary: the text and the links are plan-text.ts's and plan-links.ts's;
+ * nothing is sent anywhere by this file.
  */
 import type { ReactElement } from 'react';
 import { PRODUCT } from '../../../core/product.js';

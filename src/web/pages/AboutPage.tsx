@@ -8,7 +8,7 @@
  */
 import type { ReactElement } from 'react';
 import { PRODUCT } from '../../core/product.js';
-import { MAX_FIX_ROUNDS } from '../../core/schemas/planner.js';
+import { MAX_FIX_ROUNDS } from '../../core/schemas/index.js';
 import { AiSetupNote } from '../components/AiSetupNote.js';
 import { Card } from '../components/Card.js';
 import { usePageTitle } from '../lib/use-page-title.js';

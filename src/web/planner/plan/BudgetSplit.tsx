@@ -4,14 +4,15 @@
  *
  * Responsibility: show where the money goes in words and numbers first (amount and percentage),
  * with the bars as SVG `<rect x width>` attributes as the quick-read extra (decorative, hidden from
- * screen readers), never an inline style. Each category keeps one colour (plan.css). Boundary: display only; the arithmetic is plan-math.ts's and the rounding is core's
- * format.ts.
+ * screen readers), never an inline style. Each category keeps one colour (plan.css).
+ * Boundary: display only; the arithmetic (shares and offsets) is plan-view-model.ts's and the
+ * rounding is core's format.ts.
  */
 import type { ReactElement } from 'react';
 import { formatInr, formatPercent, roundTo } from '../../../core/format.js';
 import type { EventDetails, EventPlan } from '../../../core/schemas/index.js';
 import { BUDGET_LINE_NAMES } from '../labels.js';
-import { type BudgetShare, budgetSummary } from './plan-math.js';
+import { type BudgetShare, budgetSummary } from './plan-view-model.js';
 
 /** The bar is drawn on a 0 to 100 scale, so a share's width is its percentage. */
 const BAR_SCALE = 100;
@@ -50,14 +51,11 @@ function StackBar({ lines }: { readonly lines: readonly BudgetShare[] }): ReactE
       focusable="false"
     >
       <rect className="bar__track" x="0" y="0" width={BAR_SCALE} height={STACK_HEIGHT} />
-      {lines.map(({ line, share }, index) => (
+      {lines.map(({ line, share, offset }) => (
         <rect
           key={line.category}
           className={`stack-bar__seg budget-color--${line.category}`}
-          x={roundTo(
-            lines.slice(0, index).reduce((sum, item) => sum + item.share, 0) * BAR_SCALE,
-            2,
-          )}
+          x={roundTo(offset * BAR_SCALE, 2)}
           y="0"
           width={roundTo(share * BAR_SCALE, 2)}
           height={STACK_HEIGHT}

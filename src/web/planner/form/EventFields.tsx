@@ -5,7 +5,7 @@
  * targets, and the date's `min` set to today in India. Boundary: the values, the checks and the
  * submit are EventForm's and form-model.ts's; this file only draws the fields.
  */
-import type { ReactElement } from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
 import { formatInr } from '../../../core/format.js';
 import {
   EVENT_TYPES,
@@ -19,6 +19,8 @@ import type { FieldErrors, FieldName, FormValues } from './form-model.js';
 import { VenueChoice } from './VenueChoice.js';
 
 const BUDGET_HINT = `${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}`;
+
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export interface EventFieldsProps {
   readonly values: FormValues;
@@ -37,17 +39,18 @@ export function EventFields({
   idOf,
   onChange,
 }: EventFieldsProps): ReactElement {
+  /** One change handler per field: a control hands over its change event, VenueChoice its value. */
+  function bind(name: keyof FormValues): (input: string | ChangeEvent<Control>) => void {
+    return (input) => {
+      onChange(name, typeof input === 'string' ? input : input.target.value);
+    };
+  }
+
   return (
     <>
       <Field id={idOf('eventType')} label="Event type" error={errors.eventType}>
         {(control) => (
-          <select
-            {...control}
-            value={values.eventType}
-            onChange={(event) => {
-              onChange('eventType', event.target.value);
-            }}
-          >
+          <select {...control} value={values.eventType} onChange={bind('eventType')}>
             <option value="">Choose the kind of event</option>
             {EVENT_TYPES.map((type) => (
               <option key={type} value={type}>
@@ -65,22 +68,13 @@ export function EventFields({
               type="date"
               min={today}
               value={values.date}
-              onChange={(event) => {
-                onChange('date', event.target.value);
-              }}
+              onChange={bind('date')}
             />
           )}
         </Field>
         <Field id={idOf('startTime')} label="Start time (optional)" error={errors.startTime}>
           {(control) => (
-            <input
-              {...control}
-              type="time"
-              value={values.startTime}
-              onChange={(event) => {
-                onChange('startTime', event.target.value);
-              }}
-            />
+            <input {...control} type="time" value={values.startTime} onChange={bind('startTime')} />
           )}
         </Field>
       </div>
@@ -93,9 +87,7 @@ export function EventFields({
               inputMode="numeric"
               autoComplete="off"
               value={values.budget}
-              onChange={(event) => {
-                onChange('budget', event.target.value);
-              }}
+              onChange={bind('budget')}
             />
           )}
         </Field>
@@ -107,20 +99,12 @@ export function EventFields({
               inputMode="numeric"
               autoComplete="off"
               value={values.guests}
-              onChange={(event) => {
-                onChange('guests', event.target.value);
-              }}
+              onChange={bind('guests')}
             />
           )}
         </Field>
       </div>
-      <VenueChoice
-        name={idOf('venue')}
-        value={values.venue}
-        onChange={(value) => {
-          onChange('venue', value);
-        }}
-      />
+      <VenueChoice name={idOf('venue')} value={values.venue} onChange={bind('venue')} />
       <Field
         id={idOf('notes')}
         label="Notes (optional)"
@@ -133,9 +117,7 @@ export function EventFields({
             rows={3}
             maxLength={MAX_NOTES_CHARS}
             value={values.notes}
-            onChange={(event) => {
-              onChange('notes', event.target.value);
-            }}
+            onChange={bind('notes')}
           />
         )}
       </Field>
