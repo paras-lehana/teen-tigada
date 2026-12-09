@@ -1,13 +1,14 @@
 /**
- * The method page: what the product does, what the AI does and what code decides, who wrote each
- * answer, privacy, and the live AI set-up.
+ * The method page: what the three agents do, what the Devil's Advocate checks with code and what
+ * it asks the AI, who wrote each answer, privacy, and the live AI set-up.
  *
- * Responsibility: the honest "how it works" a judge and a user read once. Boundary: generic
- * shell words that are true of the kit; at 09:45 the product's own method (its sources, its rules,
- * its boundary sentence) replaces them. Never state a number that was not measured.
+ * Responsibility: the honest "how it works" a first-time visitor reads once. Boundary: words
+ * only; every rule named here is one `src/core/planner/` tests, and the number of fix rounds comes
+ * from the contract, never retyped.
  */
 import type { ReactElement } from 'react';
 import { PRODUCT } from '../../core/product.js';
+import { MAX_FIX_ROUNDS } from '../../core/schemas/planner.js';
 import { AiSetupNote } from '../components/AiSetupNote.js';
 import { Card } from '../components/Card.js';
 import { usePageTitle } from '../lib/use-page-title.js';
@@ -18,25 +19,59 @@ export function AboutPage(): ReactElement {
     <div className="stack reading">
       <h1>How {PRODUCT.name} works</h1>
       <p className="lead">{PRODUCT.pitch}</p>
+      <p>
+        The name comes from the saying “teen tigada, kaam bigada”: three people spoil the work. Here
+        three agents check each other, so the plan comes out right.
+      </p>
 
-      <Card title="The AI proposes, code decides">
+      <Card title="The three agents">
         <ul>
-          <li>The AI reads messy text and drafts an answer in a fixed shape.</li>
           <li>
-            Code checks that shape, its lengths and every number it states against what you typed,
-            before you see anything.
+            <strong>Mastermind</strong> breaks the job into steps for the schedule, the budget split
+            and the checklist, and assigns them.
           </li>
           <li>
-            Anything the app calculates (numbers, dates, rules) is worked out by code, not the AI.
+            <strong>Workhorse</strong> completes each step: the event-day schedule, a budget split
+            in whole rupees and a checklist with a due date for every task.
+          </li>
+          <li>
+            <strong>Devil’s Advocate</strong> checks the work and sends it back to be fixed, up to{' '}
+            {MAX_FIX_ROUNDS} times, then approves it or shows what is still open.
           </li>
         </ul>
       </Card>
 
+      <Card title="What the Devil’s Advocate checks">
+        <h3>Checked by code, every time</h3>
+        <ul>
+          <li>The budget lines add up to exactly your budget, with at least 5% kept spare.</li>
+          <li>Enough money for food for every guest, for this kind of event.</li>
+          <li>No timings that clash, run out of order or end before they start.</li>
+          <li>No task that is already too late for your date, and a task for every funded line.</li>
+          <li>
+            No loudspeakers in the open after 10 PM: India’s Noise Pollution (Regulation and
+            Control) Rules, 2000 do not allow them between 10 PM and 6 AM.
+          </li>
+        </ul>
+        <h3>Reviewed by the AI</h3>
+        <ul>
+          <li>Risks the rules cannot see: weather, permissions, safety, food and your notes.</li>
+          <li>
+            Its risks can send the plan back on the first review; after that they are shown as
+            advice, and the tested rules decide.
+          </li>
+        </ul>
+        <p>
+          Problems only you can solve, such as a budget too small for the guests or a date too
+          close, are shown as “Needs your decision”.
+        </p>
+      </Card>
+
       <Card title="Who wrote each answer">
         <p>
-          Every answer carries a badge. “with Gemini” names the model and how long it took. “Offline
-          helper” means fixed rules wrote it, because the AI was unavailable or its draft failed a
-          check. The app never stops working when the AI does.
+          Every turn carries a badge. “with Gemini” names the model and how long it took. “Offline
+          helper” means fixed rules answered, because the AI was unavailable or its draft failed a
+          check. The planner never stops working when the AI does.
         </p>
       </Card>
 
@@ -44,10 +79,9 @@ export function AboutPage(): ReactElement {
         <ul>
           <li>No account and no sign-in.</li>
           <li>
-            Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) are hidden
-            before any text reaches the AI.
+            Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) in your notes
+            are hidden before any text reaches the AI.
           </li>
-          <li>Each answer’s “Why this?” panel lists what was hidden.</li>
         </ul>
       </Card>
 
@@ -55,7 +89,7 @@ export function AboutPage(): ReactElement {
         <AiSetupNote />
       </Card>
 
-      <p>Information, not advice: check anything important with a qualified person.</p>
+      <p>Information, not advice: confirm venue rules, permissions and prices locally.</p>
     </div>
   );
 }
