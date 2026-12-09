@@ -10,10 +10,7 @@ import {
   type BudgetCategory,
   type EventDetails,
   type EventPlan,
-  type IssueFixer,
-  type IssueSeverity,
   MAX_PLAN_TEXT_CHARS,
-  type PlanArea,
   type ReviewIssue,
 } from '../schemas/planner.js';
 import { clipText } from '../text.js';
@@ -38,15 +35,11 @@ export interface RuleContext extends PlanContext {
 /** One tested rule: an issue when the plan breaks it, otherwise nothing. */
 export type Rule = (context: RuleContext) => ReviewIssue | undefined;
 
-export interface IssueSpec {
-  /** Stable, so the web and the fix prompt can refer to the same finding across rounds. */
-  readonly id: string;
-  readonly area: PlanArea;
-  readonly severity: IssueSeverity;
-  readonly fixBy: IssueFixer;
-  readonly message: string;
-  readonly fix: string;
-}
+/**
+ * A finding before it becomes an issue: everything but the source. The id stays stable, so the
+ * web and the fix prompt can refer to the same finding across rounds.
+ */
+export type IssueSpec = Readonly<Omit<ReviewIssue, 'source'>>;
 
 /**
  * A rule's finding as a review issue.

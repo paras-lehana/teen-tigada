@@ -12,16 +12,19 @@ import { formatInr, formatPercent } from '../format.js';
 import { wrapUntrusted } from '../genai/prompt-boundary.js';
 import { type Prompt, buildPrompt, factsBlock } from '../genai/prompt.js';
 import { redactPii } from '../privacy/redact.js';
-import { MINUTES_PER_HOUR } from '../schemas/common.js';
+import { MINUTES_PER_HOUR, clockOf } from '../schemas/common.js';
 import {
   BUDGET_CATEGORIES,
   type EventDetails,
   type EventPlan,
   MAX_CHECKLIST_ITEMS,
+  MAX_MODEL_RISKS,
   MAX_PLAN_TEXT_CHARS,
   MAX_SCHEDULE_ITEMS,
+  MAX_SHORT_LABEL_CHARS,
   MAX_STEPS,
   type MastermindOutput,
+  PLAN_AREAS,
   type ReviewIssue,
   eventPlanSchema,
   mastermindOutputSchema,
@@ -31,11 +34,16 @@ import { EVENT_PROFILES } from './event-types.js';
 import {
   MAX_EVENT_MINUTES,
   MIN_CONTINGENCY_SHARE,
+  QUIET_HOURS_END,
+  QUIET_HOURS_START,
   daysLeft,
   eventStart,
   foodFloorTotal,
   minContingency,
 } from './plan-math.js';
+
+const QUIET_FROM = clockOf(QUIET_HOURS_START);
+const QUIET_UNTIL = clockOf(QUIET_HOURS_END);
 
 /** What every agent is told: the event and India's date today (the server's clock). */
 export interface PlannerInput {
@@ -58,7 +66,7 @@ export interface AdvocateInput extends PlannerInput {
 
 const MASTERMIND_RULES: readonly string[] = [
   'You are the Mastermind of a three-agent event-planning team. Break the planning into steps for the Workhorse, who does the detailed work.',
-  `Write 3 to ${MAX_STEPS} steps covering all three areas: at least one step each with area "schedule", "budget" and "checklist". Give each step a unique id such as "step-1".`,
+  `Write ${PLAN_AREAS.length} to ${MAX_STEPS} steps covering all three areas: at least one step each with area "schedule", "budget" and "checklist". Give each step a unique id such as "step-1".`,
   'Each step says in one line what the Workhorse must do, using the event facts and the user notes. Do not write the plan yourself.',
 ];
 
@@ -68,7 +76,7 @@ const WORKHORSE_RULES: readonly string[] = [
   'Budget: whole rupees only. The lines must add up to exactly the total budget. Use each category at most once. Keep the food and contingency minimums given in the guidance.',
   `Checklist: at most ${MAX_CHECKLIST_ITEMS} tasks, each with an owner and "daysBefore" (0 means on the event day), never more than the days left. Every budget line that has money needs at least one task.`,
   'You may work out amounts and times from the facts; every other number must come from the facts.',
-  `Keep titles and owners under 60 characters and notes and tasks under ${MAX_PLAN_TEXT_CHARS}.`,
+  `Keep titles and owners under ${MAX_SHORT_LABEL_CHARS} characters and notes and tasks under ${MAX_PLAN_TEXT_CHARS}.`,
 ];
 
 const FIX_RULES: readonly string[] = [
@@ -77,8 +85,8 @@ const FIX_RULES: readonly string[] = [
 ];
 
 const ADVOCATE_RULES: readonly string[] = [
-  "You are the Devil's Advocate of a three-agent event-planning team. Code has already checked every number: totals, food per guest, contingency, times, overlaps, the 22:00 rule and due dates. Never comment on arithmetic, totals or times.",
-  'List at most 4 soft risks the rules cannot see: weather, permissions and licences, safety and crowding, food and dietary needs, accessibility, and anything in the user notes that the plan ignores.',
+  `You are the Devil's Advocate of a three-agent event-planning team. Code has already checked every number: totals, food per guest, contingency, times, overlaps, the ${QUIET_FROM} rule and due dates. Never comment on arithmetic, totals or times.`,
+  `List at most ${MAX_MODEL_RISKS} soft risks the rules cannot see: weather, permissions and licences, safety and crowding, food and dietary needs, accessibility, and anything in the user notes that the plan ignores.`,
   'Severity: "high" only for a real danger or a likely failure of the event, "medium" for something the plan should add, "low" for a nice-to-have. Skip any risk that a checklist task or schedule item already covers, even in other words; return an empty list when the plan already handles these.',
   'Do not state any number that is not in the facts or the plan.',
 ];
@@ -109,7 +117,7 @@ function guidance({ event }: PlannerInput): string {
     `Usual budget weights: ${weights.join(', ')}.`,
     ...(event.venue === 'outdoor'
       ? [
-          "Outdoor venue: India's Noise Pollution Rules, 2000 bar loudspeakers in the open from 22:00 to 06:00, so every block must start at or after 06:00 and end by 22:00.",
+          `Outdoor venue: India's Noise Pollution Rules, 2000 bar loudspeakers in the open from ${QUIET_FROM} to ${QUIET_UNTIL}, so every block must start at or after ${QUIET_UNTIL} and end by ${QUIET_FROM}.`,
         ]
       : []),
   ]);
@@ -131,7 +139,7 @@ function stepLines(steps: MastermindOutput): string {
  */
 export function mastermindPrompt(input: PlannerInput, nonce: string): Prompt {
   const user = `Event facts:\n${eventFacts(input)}\n\n${notesBlock(input, nonce)}`;
-  return buildPrompt(MASTERMIND_RULES, user, mastermindOutputSchema, 'en');
+  return buildPrompt(MASTERMIND_RULES, user, mastermindOutputSchema);
 }
 
 /**
@@ -151,7 +159,7 @@ export function workhorsePrompt(
     notesBlock(input, nonce),
   ];
   if (!('previous' in input)) {
-    return buildPrompt(WORKHORSE_RULES, parts.join('\n\n'), eventPlanSchema, 'en');
+    return buildPrompt(WORKHORSE_RULES, parts.join('\n\n'), eventPlanSchema);
   }
   const issues = input.issues.map(
     (i) => `[${i.id}] (${i.area}, ${i.severity}) ${i.message} Fix: ${i.fix}`,
@@ -160,7 +168,7 @@ export function workhorsePrompt(
     `Previous plan:\n${fence('PLAN', JSON.stringify(input.previous), nonce)}`,
     `Issues to fix:\n${fence('ISSUES', issues.join('\n') || 'None listed: recheck every rule.', nonce)}`,
   );
-  return buildPrompt([...WORKHORSE_RULES, ...FIX_RULES], parts.join('\n\n'), eventPlanSchema, 'en');
+  return buildPrompt([...WORKHORSE_RULES, ...FIX_RULES], parts.join('\n\n'), eventPlanSchema);
 }
 
 /**
@@ -174,5 +182,5 @@ export function advocatePrompt(input: AdvocateInput, nonce: string): Prompt {
     `Plan to review:\n${fence('PLAN', JSON.stringify(input.plan), nonce)}`,
     notesBlock(input, nonce),
   ].join('\n\n');
-  return buildPrompt(ADVOCATE_RULES, user, modelRisksSchema, 'en');
+  return buildPrompt(ADVOCATE_RULES, user, modelRisksSchema);
 }

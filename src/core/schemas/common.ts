@@ -1,5 +1,5 @@
 /**
- * Shared schema primitives: ids, dates, clock times, labels, languages and user-typed text.
+ * Shared schema primitives: ids, dates, clock times, display lines and user-typed text.
  *
  * Responsibility: the small zod building blocks every contract reuses, so a date or a free-text
  * field is validated and cleaned the same way in requests, responses and model outputs.
@@ -9,36 +9,10 @@ import { z } from 'zod';
 import { twoDigits } from '../dates.js';
 import { redactPii } from '../privacy/redact.js';
 import { sanitizeUserText } from '../text.js';
-import {
-  MAX_ATTACHMENTS,
-  MAX_ATTACHMENT_CHARS,
-  MAX_ID_CHARS,
-  MAX_LABEL_CHARS,
-  MAX_LINE_CHARS,
-  MAX_MODEL_ID_CHARS,
-} from './limits.js';
+import { MAX_ID_CHARS, MAX_LINE_CHARS, MAX_MODEL_ID_CHARS } from './limits.js';
 
 const ISO_DATE_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const HHMM_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-/** A base64 data URL of a photo (JPEG, PNG, WebP) or a PDF: the types Gemini reads inline. */
-const ATTACHMENT_DATA_URL =
-  /^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+/]+={0,2})$/;
-/**
- * Each accepted type's first bytes (its magic bytes) as they read in base64, at their offset in
- * the base64 text, so a renamed file cannot pass as a photo or a PDF.
- */
-const MAGIC_PREFIXES: ReadonlyMap<string, readonly (readonly [number, string])[]> = new Map([
-  ['image/jpeg', [[0, '/9j/']]], // FF D8 FF
-  ['image/png', [[0, 'iVBORw0KGgo']]], // 89 'PNG' 0D 0A 1A 0A
-  [
-    'image/webp',
-    [
-      [0, 'UklG'],
-      [12, 'RUJQ'],
-    ],
-  ], // 'RIFF', then 'EBP' of 'WEBP' at bytes 9-11
-  ['application/pdf', [[0, 'JVBERi0']]], // '%PDF-'
-]);
 
 export const HOURS_PER_DAY = 24;
 export const MINUTES_PER_HOUR = 60;
@@ -91,45 +65,8 @@ export function clockOf(minutes: number): string {
   return `${twoDigits(Math.floor(wrapped / MINUTES_PER_HOUR))}:${twoDigits(wrapped % MINUTES_PER_HOUR)}`;
 }
 
-/**
- * True when a value is a base64 data URL of an accepted type whose first bytes match that type.
- * @example
- * attachmentMatchesType('data:application/pdf;base64,JVBERi0xLjQ='); // true
- * attachmentMatchesType('data:application/pdf;base64,PGh0bWw+'); // false: HTML renamed
- */
-export function attachmentMatchesType(value: string): boolean {
-  const match = ATTACHMENT_DATA_URL.exec(value);
-  const signature = MAGIC_PREFIXES.get(match?.[1] ?? '');
-  const data = match?.[2] ?? '';
-  return signature?.every(([at, chars]) => data.startsWith(chars, at)) ?? false;
-}
-
-/**
- * Photos or PDFs a request carries for the model to read, as base64 data URLs (the browser makes
- * them with FileReader, after shrinking a photo). Anything else, or too many, is refused.
- * @example
- * attachmentsSchema.safeParse(['data:image/jpeg;base64,/9j/4AAQ']).success; // true
- * attachmentsSchema.safeParse(['data:image/jpeg;base64,iVBORw0KGgo']).success; // false: a PNG
- */
-export const attachmentsSchema = z
-  .array(
-    z
-      .string()
-      .max(MAX_ATTACHMENT_CHARS)
-      .refine(attachmentMatchesType, { error: 'Attach a JPEG, PNG or WebP photo, or a PDF.' }),
-  )
-  .max(MAX_ATTACHMENTS, { error: `Attach at most ${String(MAX_ATTACHMENTS)} files.` });
-
-/** A short title: a name, a heading, a button label. */
-export const labelSchema = z.string().trim().min(1).max(MAX_LABEL_CHARS);
-
 /** One line of display text. */
 export const lineSchema = z.string().trim().min(1).max(MAX_LINE_CHARS);
-
-/** Languages the app writes in. */
-export const LANGUAGES = ['en', 'hi'] as const;
-export type Language = (typeof LANGUAGES)[number];
-export const languageSchema = z.enum(LANGUAGES);
 
 /**
  * What a user-typed field carries onwards: hidden and reordering characters go first (so a

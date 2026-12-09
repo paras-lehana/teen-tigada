@@ -4,12 +4,13 @@
  * Responsibility: the offline soft risks (monsoon rain outdoors, permissions for a large crowd,
  * lighting after dark), the code-side guard on the model's risks (a risk that states a figure the
  * event and plan do not contain is dropped: arithmetic belongs to the rules), and the merge of
- * rule issues (first) with soft risks into one review with its verdict. Boundary: pure; soft
- * risks never send a plan back on their own unless the model rates them high or medium.
+ * rule issues (first) with soft risks into one review with its verdict. Boundary: pure. The
+ * offline soft risks never send a plan back; the model's risks do only on the first review, and
+ * only when rated high or medium.
  */
 import { figuresGrounded } from '../genai/faithfulness.js';
 import { ok, type Result } from '../result.js';
-import { clockOf, minutesOfDay } from '../schemas/common.js';
+import { MINUTES_PER_HOUR, clockOf, minutesOfDay } from '../schemas/common.js';
 import {
   type EventDetails,
   type EventPlan,
@@ -28,10 +29,7 @@ const MONSOON_MONTHS: ReadonlySet<number> = new Set([6, 7, 8, 9]);
 /** Above this many guests, local police and fire offices usually expect to be told. */
 const LARGE_CROWD_GUESTS = 200;
 /** Roughly sunset across India in any season: later outdoor blocks need lights. */
-const DUSK_MINUTES = 18 * 60;
-/** The month digits in YYYY-MM-DD. */
-const MONTH_START = 5;
-const MONTH_END = 7;
+const DUSK_MINUTES = 18 * MINUTES_PER_HOUR;
 /** Figures the review prompt itself states, so a risk may quote the quiet hours. */
 const QUIET_HOUR_FIGURES: readonly string[] = [
   clockOf(QUIET_HOURS_START),
@@ -41,6 +39,12 @@ const QUIET_HOUR_FIGURES: readonly string[] = [
   'Rules, 2000',
 ];
 
+/** The month (1 to 12) of a YYYY-MM-DD date. */
+function monthOf(isoDate: string): number {
+  const [, month = ''] = isoDate.split('-');
+  return Number(month);
+}
+
 /**
  * Soft risks the rules can see without a model, from the event alone. None is the Workhorse's to
  * fix at high or medium severity, so they inform the user without looping the trio.
@@ -49,7 +53,7 @@ const QUIET_HOUR_FIGURES: readonly string[] = [
  */
 export function softRisksOffline(event: EventDetails): ReviewIssue[] {
   const outdoor = event.venue === 'outdoor';
-  const month = Number(event.date.slice(MONTH_START, MONTH_END));
+  const month = monthOf(event.date);
   const ends = minutesOfDay(eventStart(event)) + EVENT_PROFILES[event.eventType].durationMinutes;
   const risks: ReviewIssue[] = [];
   if (outdoor && MONSOON_MONTHS.has(month)) {

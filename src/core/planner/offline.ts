@@ -9,6 +9,7 @@
  * is passed in. A feasible event's offline draft passes every Workhorse rule.
  */
 import { formatInr, formatPercent } from '../format.js';
+import { clockOf } from '../schemas/common.js';
 import {
   type ChecklistItem,
   type EventDetails,
@@ -23,6 +24,7 @@ import { balanceBudget, budgetLines, coverFunded, fitChecklist } from './builder
 import { EVENT_PROFILES } from './event-types.js';
 import {
   MIN_CONTINGENCY_SHARE,
+  QUIET_HOURS_START,
   daysLeft,
   eventStart,
   foodFloorTotal,
@@ -59,7 +61,7 @@ export function mastermindOffline(event: EventDetails, today: string): Mastermin
     {
       area: 'schedule',
       title: 'Build the event-day schedule',
-      text: `Start at ${eventStart(event)}, keep blocks in order with no overlaps${outdoor ? ', and end by 22:00 for the outdoor loudspeaker rule' : ''}.`,
+      text: `Start at ${eventStart(event)}, keep blocks in order with no overlaps${outdoor ? `, and end by ${clockOf(QUIET_HOURS_START)} for the outdoor loudspeaker rule` : ''}.`,
     },
     {
       area: 'budget',

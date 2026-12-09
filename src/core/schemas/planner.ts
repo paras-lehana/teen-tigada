@@ -64,17 +64,21 @@ export const MAX_GUESTS = 5_000;
 export const MAX_NOTES_CHARS = 500;
 /** One short line of plan text (a task, a note, an issue). Kept short so a plan fits a 32 kB body. */
 export const MAX_PLAN_TEXT_CHARS = 160;
+/** A step title, a schedule block's title or an owner: a few words. */
+export const MAX_SHORT_LABEL_CHARS = 60;
 export const MAX_STEPS = 6;
 export const MAX_SCHEDULE_ITEMS = 16;
 export const MAX_CHECKLIST_ITEMS = 24;
 export const MAX_REVIEW_ISSUES = 12;
+/** Soft risks the model may add to one review; the rule issues come first and are never cut. */
+export const MAX_MODEL_RISKS = 4;
 /** How far ahead a checklist task can be due. */
 export const MAX_DAYS_BEFORE = 365;
 /** Fix rounds after the first review; the trio then stops and shows what is still open. */
 export const MAX_FIX_ROUNDS = 2;
 
 const planText = z.string().trim().min(1).max(MAX_PLAN_TEXT_CHARS);
-const shortLabel = z.string().trim().min(1).max(60);
+const shortLabel = z.string().trim().min(1).max(MAX_SHORT_LABEL_CHARS);
 
 /** What the user enters. `today` is never sent: the server reads India's date itself. */
 export const eventDetailsSchema = z.strictObject({
@@ -152,25 +156,21 @@ export const reviewIssueSchema = z.object({
 });
 export type ReviewIssue = z.infer<typeof reviewIssueSchema>;
 
+/** The issues of one review, as the review shows them and the fix round receives them. */
+export const reviewIssuesSchema = z.array(reviewIssueSchema).max(MAX_REVIEW_ISSUES);
+
 /** Devil's Advocate: approve, or send the plan back with the issues to fix. */
 export const reviewSchema = z.object({
   verdict: z.enum(REVIEW_VERDICTS),
-  issues: z.array(reviewIssueSchema).max(MAX_REVIEW_ISSUES),
+  issues: reviewIssuesSchema,
 });
 export type Review = z.infer<typeof reviewSchema>;
 
 /** What the model may add to a review: soft risks only (the rules own every number). */
 export const modelRisksSchema = z.object({
   risks: z
-    .array(
-      z.object({
-        area: z.enum(PLAN_AREAS),
-        severity: z.enum(ISSUE_SEVERITIES),
-        message: planText,
-        fix: planText,
-      }),
-    )
-    .max(4),
+    .array(reviewIssueSchema.pick({ area: true, severity: true, message: true, fix: true }))
+    .max(MAX_MODEL_RISKS),
 });
 export type ModelRisks = z.infer<typeof modelRisksSchema>;
 
@@ -190,7 +190,7 @@ export const workhorseRequestSchema = z.strictObject({
   event: eventDetailsSchema,
   steps: mastermindOutputSchema,
   previous: eventPlanSchema.optional(),
-  issues: z.array(reviewIssueSchema).max(MAX_REVIEW_ISSUES).optional(),
+  issues: reviewIssuesSchema.optional(),
 });
 export type WorkhorseRequest = z.infer<typeof workhorseRequestSchema>;
 export const workhorseResponseSchema = z.strictObject({

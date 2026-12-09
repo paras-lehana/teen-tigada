@@ -45,7 +45,7 @@ function stripRecord(value: Record<string, unknown>): Record<string, unknown> {
 /**
  * The JSON Schema to embed in a model request for a zod contract.
  * @example
- * JSON.stringify(toModelJsonSchema(summaryOutputSchema)).includes('maxItems'); // false
+ * JSON.stringify(toModelJsonSchema(modelRisksSchema)).includes('maxItems'); // false
  */
 export function toModelJsonSchema(schema: z.ZodType): Record<string, unknown> {
   return stripRecord(z.toJSONSchema(schema, { unrepresentable: 'any' }));
