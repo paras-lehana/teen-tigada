@@ -1,11 +1,10 @@
 /**
  * The web's small libraries: theme storage (including blocked storage), India's date, the badge
- * and privacy words, and the two hooks.
+ * words, and the two hooks.
  */
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { indiaNow, indiaToday } from '../lib/india-time.js';
-import { NOTHING_HIDDEN, redactionSentence } from '../lib/privacy-words.js';
 import { formatSeconds, provenanceWords } from '../lib/provenance.js';
 import { THEME_STORAGE_KEY, chooseTheme, initialTheme, readStoredTheme } from '../lib/theme.js';
 import { useLatestRequest } from '../lib/use-latest-request.js';
@@ -61,20 +60,6 @@ describe('words', () => {
     expect(provenanceWords({ source: 'offline' }, 'Drafted', 'no key')).toBe(
       'Offline helper · no key',
     );
-  });
-
-  it.each([
-    [[], NOTHING_HIDDEN],
-    [[{ type: 'email' as const, count: 1 }], 'Hidden before the AI saw the text: 1 email address.'],
-    [
-      [
-        { type: 'phone' as const, count: 2 },
-        { type: 'aadhaar' as const, count: 1 },
-      ],
-      'Hidden before the AI saw the text: 2 phone numbers, 1 Aadhaar number.',
-    ],
-  ])('says what was hidden for %j', (redactions, words) => {
-    expect(redactionSentence(redactions)).toBe(words);
   });
 });
 

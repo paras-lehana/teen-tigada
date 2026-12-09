@@ -1,23 +1,14 @@
 /**
  * API contracts: the shapes that cross the HTTP boundary.
  *
- * Responsibility: one zod schema per contract (health, provenance, the error envelope and the
- * example job), shared by the server's validation, the web's API client and the model-output
- * check. Boundary: shapes only; no behaviour beyond the field clean-up in `userTextFieldSchema`.
+ * Responsibility: one zod schema per contract (health, provenance and the error envelope),
+ * shared by the server's validation, the web's API client and the model-output
+ * check. Boundary: shapes only. The planner's own contracts live in `planner.ts`.
  */
 import { z } from 'zod';
 import { ERROR_CODES } from '../errors.js';
-import { languageSchema, lineSchema, modelIdSchema, userTextFieldSchema } from './common.js';
-import {
-  MAX_LATENCY_MS,
-  MAX_MODELS,
-  MAX_SUMMARISE_INPUT_CHARS,
-  MAX_SUMMARY_HEADLINE_CHARS,
-  MAX_SUMMARY_POINT_CHARS,
-  MAX_SUMMARY_POINTS,
-  MAX_VERSION_CHARS,
-} from './limits.js';
-import { REDACTION_TYPES, redactionCountSchema } from './privacy.js';
+import { lineSchema, modelIdSchema } from './common.js';
+import { MAX_LATENCY_MS, MAX_MODELS, MAX_VERSION_CHARS } from './limits.js';
 
 /** Semantic version, as package.json, the README and `/api/health` must all print it. */
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -53,34 +44,3 @@ export const publicErrorSchema = z.strictObject({
 });
 export const errorResponseSchema = z.strictObject({ error: publicErrorSchema });
 export type ErrorResponse = z.infer<typeof errorResponseSchema>;
-
-// Example job "summarise" (delete or adapt at 09:45, with src/core/example/).
-
-/** POST /api/example/summarise body. */
-export const summariseRequestSchema = z.strictObject({
-  text: userTextFieldSchema(MAX_SUMMARISE_INPUT_CHARS),
-  language: languageSchema.default('en'),
-});
-export type SummariseRequest = z.infer<typeof summariseRequestSchema>;
-export type SummariseRequestInput = z.input<typeof summariseRequestSchema>;
-
-/**
- * What the model is asked to return (and what the offline twin returns). Non-strict on purpose:
- * an extra key from the model is dropped instead of failing the whole answer.
- */
-export const summaryOutputSchema = z.object({
-  headline: z.string().trim().min(1).max(MAX_SUMMARY_HEADLINE_CHARS),
-  points: z
-    .array(z.string().trim().min(1).max(MAX_SUMMARY_POINT_CHARS))
-    .min(1)
-    .max(MAX_SUMMARY_POINTS),
-});
-export type SummaryOutput = z.infer<typeof summaryOutputSchema>;
-
-/** POST /api/example/summarise response. */
-export const summariseResponseSchema = z.strictObject({
-  summary: summaryOutputSchema,
-  provenance: provenanceSchema,
-  redactions: z.array(redactionCountSchema).max(REDACTION_TYPES.length),
-});
-export type SummariseResponse = z.infer<typeof summariseResponseSchema>;

@@ -2,30 +2,16 @@
  * Tests for schemas/api.ts and schemas/privacy.ts: the shapes that cross the HTTP boundary.
  *
  * Responsibility: the health shape, provenance for both sources, the error envelope for every
- * code (built with the real error helpers, not retyped), the example request's default language
- * and strictness, the model-output shape dropping extra keys, and the redaction counts.
+ * code (built with the real error helpers, not retyped) and the redaction counts.
  * Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES, appError, toPublicError } from '../errors.js';
-import {
-  errorResponseSchema,
-  healthResponseSchema,
-  provenanceSchema,
-  summariseRequestSchema,
-  summariseResponseSchema,
-  summaryOutputSchema,
-} from '../schemas/api.js';
-import {
-  MAX_LATENCY_MS,
-  MAX_MODELS,
-  MAX_SUMMARISE_INPUT_CHARS,
-  MAX_SUMMARY_POINTS,
-} from '../schemas/limits.js';
+import { errorResponseSchema, healthResponseSchema, provenanceSchema } from '../schemas/api.js';
+import { MAX_LATENCY_MS, MAX_MODELS } from '../schemas/limits.js';
 import { REDACTION_TYPES, redactionCountSchema } from '../schemas/privacy.js';
 
 const HEALTH = { status: 'ok', version: '0.1.0', ai: { configured: true, models: ['m1'] } };
-const SUMMARY = { headline: 'Three invoices are due', points: ['Pay 3 invoices by Friday'] };
 
 describe('healthResponseSchema', () => {
   it.each([
@@ -67,39 +53,6 @@ describe('errorResponseSchema', () => {
     expect(
       errorResponseSchema.safeParse({ error: appError('INTERNAL', undefined, 'x') }).success,
     ).toBe(false);
-  });
-});
-
-describe('example contracts', () => {
-  it('defaults the language to English and cleans the text', () => {
-    expect(summariseRequestSchema.parse({ text: ' Call 9876543210 ' })).toEqual({
-      text: 'Call [PHONE]',
-      language: 'en',
-    });
-  });
-
-  it.each([
-    ['an extra key', { text: 'x', debug: true }],
-    ['text past the cap', { text: 'x'.repeat(MAX_SUMMARISE_INPUT_CHARS + 1) }],
-    ['an unknown language', { text: 'x', language: 'fr' }],
-  ])('rejects a request with %s', (_name, body) =>
-    expect(summariseRequestSchema.safeParse(body).success).toBe(false),
-  );
-
-  it('drops extra model keys, and bounds the number of points', () => {
-    expect(summaryOutputSchema.parse({ ...SUMMARY, mood: 'calm' })).toEqual(SUMMARY);
-    expect(summaryOutputSchema.safeParse({ ...SUMMARY, points: [] }).success).toBe(false);
-    const many = Array(MAX_SUMMARY_POINTS + 1).fill('point');
-    expect(summaryOutputSchema.safeParse({ ...SUMMARY, points: many }).success).toBe(false);
-  });
-
-  it('accepts a full response with provenance and redaction counts', () => {
-    const body = {
-      summary: SUMMARY,
-      provenance: { source: 'offline' },
-      redactions: [{ type: 'phone', count: 1 }],
-    };
-    expect(summariseResponseSchema.parse(body)).toEqual(body);
   });
 });
 

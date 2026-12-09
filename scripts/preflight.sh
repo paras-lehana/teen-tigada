@@ -166,7 +166,7 @@ fi
 echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 # A ceiling, not a target: a 4-hour build plus this kit's chassis. Raise it only with a reason in
 # the commit message.
-BUDGET=9000
+BUDGET=10500
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"

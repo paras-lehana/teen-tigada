@@ -28,7 +28,6 @@ import { createRequestLog } from './middleware/request-log.js';
 import { jsonBody } from './middleware/json-body.js';
 import { requireJson } from './middleware/require-json.js';
 import { requireSameOrigin } from './middleware/same-origin.js';
-import { registerExampleRoutes } from './routes/example.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
 import { registerTrioRoutes } from './routes/trio.js';
 import { registerStaticWeb } from './static-web.js';
@@ -120,7 +119,6 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   registerHealthRoute(api, healthReport(config, llm));
   // Spend quota only for this site's own pages, and at most AI_REQUESTS_PER_MINUTE per client.
   const aiGuards: readonly RequestHandler[] = [limiter(AI_REQUESTS_PER_MINUTE), requireSameOrigin];
-  registerExampleRoutes(api, { runner, aiGuards });
   registerTrioRoutes(api, { runner, aiGuards, now });
   api.use(notFound);
   app.use('/api', api);

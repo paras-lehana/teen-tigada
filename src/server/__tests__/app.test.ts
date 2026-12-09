@@ -14,7 +14,7 @@ import { AI_REQUESTS_PER_MINUTE } from '../app.js';
 import { SHELL_CACHE } from '../static-web.js';
 import { AI_ENV, SECRETS, START_MS, TEST_MODELS, makeApp, webBuild } from './helpers.js';
 
-const SUMMARISE = '/api/example/summarise';
+const MASTERMIND = '/api/trio/mastermind';
 /** Just over the 32 kB JSON limit. */
 const OVERSIZE_CHARS = 40 * 1024;
 
@@ -99,13 +99,13 @@ describe('the JSON envelope for unknown paths and bad bodies', () => {
     ['a missing file', () => request(app).get('/missing.png'), 404, 'NOT_FOUND'],
     [
       'a body that is not JSON',
-      () => request(app).post(SUMMARISE).set('Content-Type', 'text/plain').send('hello'),
+      () => request(app).post(MASTERMIND).set('Content-Type', 'text/plain').send('hello'),
       415,
       'UNSUPPORTED_MEDIA_TYPE',
     ],
     [
       'malformed JSON',
-      () => request(app).post(SUMMARISE).set('Content-Type', 'application/json').send('{"text":'),
+      () => request(app).post(MASTERMIND).set('Content-Type', 'application/json').send('{"text":'),
       400,
       'VALIDATION_FAILED',
     ],
@@ -113,7 +113,7 @@ describe('the JSON envelope for unknown paths and bad bodies', () => {
       'an oversized body',
       () =>
         request(app)
-          .post(SUMMARISE)
+          .post(MASTERMIND)
           .send({ text: 'a'.repeat(OVERSIZE_CHARS) }),
       413,
       'PAYLOAD_TOO_LARGE',
@@ -174,7 +174,6 @@ const TRIO_EVENT = eventDetailsSchema.parse({
  * every AI route the same guards (`aiGuards`), and this table proves each route spreads them.
  */
 const AI_ROUTES: readonly (readonly [string, object])[] = [
-  [SUMMARISE, { text: 'One short line to summarise.' }],
   ['/api/trio/mastermind', { event: TRIO_EVENT }],
   ['/api/trio/workhorse', { event: TRIO_EVENT, steps: mastermindOffline(TRIO_EVENT, TRIO_TODAY) }],
   ['/api/trio/advocate', { event: TRIO_EVENT, plan: workhorseOffline(TRIO_EVENT, TRIO_TODAY) }],
@@ -193,7 +192,7 @@ describe.each(AI_ROUTES)('AI route %s', (path, body) => {
 describe('AI rate limit', () => {
   it('refuses the request past the per-minute budget with Retry-After, then refills', async () => {
     const { app, clock } = makeApp();
-    const send = () => request(app).post(SUMMARISE).send({ text: 'One short line to summarise.' });
+    const send = () => request(app).post(MASTERMIND).send({ event: TRIO_EVENT });
     for (let i = 0; i < AI_REQUESTS_PER_MINUTE; i += 1) expect((await send()).status).toBe(200);
     const limited = await send();
     expect(limited.status).toBe(429);
@@ -207,9 +206,11 @@ describe('AI rate limit', () => {
 describe('request log', () => {
   it('logs one line per request with the route pattern, never the body or the keys', async () => {
     const { app, logs } = makeApp({ env: AI_ENV });
-    await request(app).post(SUMMARISE).send({ text: 'Private words that must stay out of logs.' });
+    await request(app)
+      .post(MASTERMIND)
+      .send({ event: { ...TRIO_EVENT, notes: 'Private words that must stay out of logs.' } });
     const line = logs.lines.find((entry) => entry.includes('"message":"request"'));
-    expect(line).toContain(`"route":"${SUMMARISE}"`);
+    expect(line).toContain(`"route":"${MASTERMIND}"`);
     const all = logs.lines.join('\n');
     for (const secret of [...Object.values(SECRETS), 'Private words']) {
       expect(all).not.toContain(secret);

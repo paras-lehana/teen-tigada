@@ -33,17 +33,3 @@ export const MAX_LINK_TITLE_CHARS = 120;
 export const MAX_ATTACHMENT_CHARS = 1_400_000;
 /** One request reads a few pages or photos at most; more belongs in separate requests. */
 export const MAX_ATTACHMENTS = 3;
-
-// Example job "summarise" (delete or adapt at 09:45, with the example contracts in api.ts).
-
-/**
- * About 600 words: a long email or a page of notes. It keeps the whole prompt far below the
- * gateway's 30,000-character message cap and inside one free-tier request.
- */
-export const MAX_SUMMARISE_INPUT_CHARS = 4_000;
-/** The headline is one line on a phone. */
-export const MAX_SUMMARY_HEADLINE_CHARS = 120;
-/** Key points a reader takes in at a glance. */
-export const MAX_SUMMARY_POINTS = 5;
-/** One key point is one or two short sentences. */
-export const MAX_SUMMARY_POINT_CHARS = 240;

@@ -9,7 +9,16 @@ the README version line, this file and `/api/health` always agree (a test checks
 
 ### Added
 
-- {First release: one line per user-visible feature, in user words, written at the docs step.}
+- Event form: event type, date, budget in rupees, guests, indoor or outdoor, start time and notes;
+  opens empty, three samples fill it without running.
+- Three agents in turns you can watch: Mastermind splits the work, Workhorse drafts the schedule,
+  budget split and checklist, Devil's Advocate checks and sends the plan back (at most two rounds).
+- Devil's Advocate checks with tested rules (exact budget total, contingency, food money per guest,
+  clashing or out-of-order timings, tasks already too late, funded lines without a task, the 10 PM
+  outdoor loudspeaker rule) and asks Gemini only for soft risks; problems only you can solve are
+  shown as "Needs your decision".
+- The plan: schedule timeline, budget split with shares and cost per guest, checklist with real due
+  dates; copy, download, Google Calendar, WhatsApp and print.
 - Labelled offline mode: every AI feature has a deterministic twin, so the app works with no keys.
 - Quality gate: strict type-check, zero-warning lint, formatting, duplicate-code check, tests with
   coverage floors, production build, and browser journeys with accessibility scans on desktop and
