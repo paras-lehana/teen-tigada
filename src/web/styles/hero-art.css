@@ -1,0 +1,146 @@
+/**
+ * The home hero's drawing (TrioArt): a spark running round the triangle, glowing rings, a stamp.
+ *
+ * Responsibility: the drawing and its loops. Boundary: reads tokens.css only; decoration is
+ * aria-hidden in the markup, and every animation stops under prefers-reduced-motion (tokens.css).
+ */
+/* The drawing */
+.trio-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.trio-art__halo {
+  fill: light-dark(rgb(242 154 18 / 8%), rgb(255 176 46 / 7%));
+}
+
+.trio-art__edge {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 2;
+  stroke-dasharray: 6 8;
+}
+
+.trio-art__run {
+  fill: none;
+  stroke: var(--marigold-deep);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 9 91;
+  animation: trio-run 6s linear infinite;
+}
+
+.trio-art__disc {
+  fill: var(--color-surface);
+}
+
+.trio-art__ring {
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trio-glow 6s ease-in-out infinite;
+}
+
+.trio-art__glyph {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trio-art__dot {
+  fill: var(--color-text);
+}
+
+.trio-art__node--mastermind .trio-art__ring {
+  fill: var(--agent-mastermind-soft);
+  stroke: var(--agent-mastermind);
+}
+
+.trio-art__node--workhorse .trio-art__ring {
+  fill: var(--agent-workhorse-soft);
+  stroke: var(--agent-workhorse);
+  animation-delay: 2s;
+}
+
+.trio-art__node--advocate .trio-art__ring {
+  fill: var(--agent-advocate-soft);
+  stroke: var(--agent-advocate);
+  animation-delay: 4s;
+}
+
+.trio-art__horns {
+  fill: var(--agent-advocate);
+}
+
+.trio-art__label {
+  fill: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.trio-art__chip rect {
+  fill: var(--color-surface);
+  stroke: var(--color-rule);
+}
+
+.trio-art__chip text {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.trio-art__stamp rect {
+  fill: none;
+  stroke: var(--agent-workhorse);
+  stroke-width: 3;
+}
+
+.trio-art__stamp text {
+  fill: var(--agent-workhorse);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+}
+
+.trio-art__stamp {
+  animation: trio-stamp 6s ease-out infinite;
+}
+
+@keyframes trio-run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Each ring swells while the spark passes its corner (the delays above set the turn). */
+@keyframes trio-glow {
+  0% {
+    transform: scale(1.14);
+  }
+
+  18%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* The stamp lands once per loop, after the Devil's Advocate's turn. */
+@keyframes trio-stamp {
+  0%,
+  68% {
+    opacity: 0.25;
+  }
+
+  76%,
+  100% {
+    opacity: 1;
+  }
+}

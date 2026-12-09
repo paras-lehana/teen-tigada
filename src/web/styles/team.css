@@ -1,15 +1,11 @@
 /**
- * The team room: agent colours, portraits and the agent cards (the transcript, the empty state
- * and the issue lists are in team-transcript.css, imported here so the page still loads one file).
+ * The team room: agent colours, portraits and the agent cards (the status pill and the working
+ * state are in team-status.css; the transcript, empty state and issues have their own files).
  *
  * Responsibility: each agent carries its own colour (a band, a ringed portrait and the timeline
- * nodes); the working agent breathes, ripples and shimmers and a finished one settles. Every state
- * is also said in words (the status pill), never colour or motion alone; text stays in
- * --color-text/--color-text-muted. Boundary: reads tokens.css only; animation is switched off
- * under reduced motion by tokens.css.
+ * nodes); text stays in --color-text/--color-text-muted. Boundary: reads tokens.css only; main.tsx
+ * loads it after the transcript, empty-state and issue styles, so it wins ties with them.
  */
-@import url('./team-transcript.css');
-
 .agent-card--mastermind,
 .turn--mastermind,
 .team-empty-art__dot--mastermind {
@@ -138,134 +134,4 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-tight);
-}
-
-/* The status pill: words first; the mark before them is a hollow dot, a filled dot or a tick. */
-.agent-card__status {
-  display: inline-flex;
-  gap: var(--space-2);
-  align-items: center;
-  padding: 2px var(--space-3) 2px var(--space-2);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.agent-card__status::before {
-  width: 0.6rem;
-  height: 0.6rem;
-  border: 2px solid var(--agent-color);
-  border-radius: 50%;
-  content: '';
-}
-
-.agent-card--waiting .agent-card__portrait {
-  opacity: 0.7;
-}
-
-.agent-card--done {
-  background: linear-gradient(160deg, var(--agent-soft), var(--color-surface) 70%);
-}
-
-.agent-card--done .agent-card__status::before {
-  width: 0.35rem;
-  height: 0.65rem;
-  border-width: 0 2px 2px 0;
-  border-radius: 0;
-  transform: translateY(-1px) rotate(45deg);
-}
-
-/* Working: lifted, a breathing glow, a ripple round the portrait and a shimmer bar. */
-.agent-card--working {
-  background: linear-gradient(160deg, var(--agent-soft), var(--color-surface) 80%);
-  box-shadow:
-    0 0 0 2px var(--agent-color),
-    var(--shadow-lift);
-  transform: translateY(-2px);
-  animation: breathe 2s ease-in-out infinite;
-}
-
-.agent-card--working .agent-card__status {
-  border-color: var(--agent-color);
-  background: var(--agent-soft);
-}
-
-.agent-card--working .agent-card__status::before {
-  background: var(--agent-color);
-}
-
-.agent-card--working .agent-card__portrait::after {
-  animation: ripple 1.8s var(--ease-out) infinite;
-}
-
-.agent-card__shimmer {
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--agent-color) 25%, transparent);
-}
-
-.agent-card__shimmer::after {
-  position: absolute;
-  inset: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
-  transform: translateX(-100%);
-  animation: shimmer 1.4s ease-in-out infinite;
-  content: '';
-}
-
-@keyframes breathe {
-  50% {
-    box-shadow:
-      0 0 0 2px var(--agent-color),
-      0 0 0 9px color-mix(in srgb, var(--agent-color) 20%, transparent),
-      var(--shadow-lift);
-  }
-}
-
-@keyframes ripple {
-  from {
-    opacity: 0.8;
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(1.35);
-  }
-}
-
-@keyframes shimmer {
-  to {
-    transform: translateX(260%);
-  }
-}
-
-@container (min-width: 30rem) {
-  .agent-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .agent-card {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-items: center;
-    padding: var(--space-5) var(--space-3) var(--space-4);
-    text-align: center;
-  }
-
-  .agent-card::before {
-    inset: 0 0 auto;
-    width: auto;
-    height: 6px;
-  }
-
-  .agent-card__portrait {
-    width: 4rem;
-    height: 4rem;
-  }
 }

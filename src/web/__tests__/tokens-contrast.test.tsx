@@ -1,7 +1,8 @@
 /**
  * Every text and control colour pair in tokens.css meets WCAG contrast in both themes (text
- * 4.5:1, borders and the focus ring 3:1), measured from the stylesheet itself, so a token edit
- * that breaks contrast (or the table in its header comment) fails here.
+ * 4.5:1; borders, the focus ring and the budget colours on a card 3:1), measured from the
+ * stylesheet itself, so a token edit that breaks contrast (or the table in its header comment)
+ * fails here.
  *
  * Needs the web project in vitest.config.ts to process this one stylesheet
  * (`css: { include: [/styles[\\/]tokens\.css/] }`); otherwise Vitest blanks CSS imports.
@@ -21,6 +22,15 @@ const TEXT_MIN = 4.5;
 const NON_TEXT_MIN = 3;
 const THEMES: readonly Theme[] = ['light', 'dark'];
 const SURFACES = ['color-bg', 'color-bg-alt', 'color-surface'];
+const BUDGET = [
+  'venue',
+  'food',
+  'decor',
+  'entertainment',
+  'logistics',
+  'printing-gifts',
+  'contingency',
+];
 const TEXT = [
   'color-text',
   'color-text-muted',
@@ -48,11 +58,18 @@ const PAIRS: readonly Pair[] = [
     bg: 'color-ai-soft',
     min: TEXT_MIN,
   })),
+  ...['marigold', 'marigold-deep'].map((bg) => ({ fg: 'color-on-marigold', bg, min: TEXT_MIN })),
+  ...['marigold-soft', 'color-accent-soft'].flatMap((bg) =>
+    ['color-text', 'color-text-muted'].map((fg) => ({ fg, bg, min: TEXT_MIN })),
+  ),
+  ...BUDGET.map((name) => ({ fg: `budget-${name}`, bg: 'color-surface', min: NON_TEXT_MIN })),
 ];
 
 const ROOT_BLOCK = /:root \{([\s\S]*?)\n\}/;
 const DECLARATION = /--([a-z0-9-]+):\s*([^;]+);/g;
 const LIGHT_DARK = /^light-dark\((#[0-9a-f]{6}),\s*(#[0-9a-f]{6})\)$/i;
+/** A colour that is the same in both themes, written as a plain hex value. */
+const BOTH_THEMES = /^#[0-9a-f]{6}$/i;
 const HEX_RADIX = 16;
 const CHANNEL_MAX = 255;
 /** WCAG 2.x relative luminance: the sRGB transfer function and the channel weights. */
@@ -65,7 +82,7 @@ const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const FLARE = 0.05;
 const CHANNEL_SHIFTS = [16, 8, 0] as const;
 
-/** Every `light-dark()` colour token, as its value in one theme. */
+/** Every `light-dark()` or plain hex colour token, as its value in one theme. */
 function tokens(theme: Theme): ReadonlyMap<string, string> {
   const block = ROOT_BLOCK.exec(tokensCss)?.[1];
   if (block === undefined) {
@@ -73,9 +90,11 @@ function tokens(theme: Theme): ReadonlyMap<string, string> {
   }
   const found = new Map<string, string>();
   for (const [, name = '', raw = ''] of block.matchAll(DECLARATION)) {
-    const pair = LIGHT_DARK.exec(raw.trim());
+    const trimmed = raw.trim();
+    const pair = LIGHT_DARK.exec(trimmed);
     const value = theme === 'light' ? pair?.[1] : pair?.[2];
     if (value !== undefined) found.set(name, value);
+    else if (BOTH_THEMES.test(trimmed)) found.set(name, trimmed);
   }
   return found;
 }

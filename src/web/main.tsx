@@ -14,10 +14,18 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/hero.css';
+import './styles/hero-art.css';
 import './styles/feedback.css';
 import './styles/planner.css';
+import './styles/team-transcript.css';
+import './styles/team-empty.css';
+import './styles/issues.css';
 import './styles/team.css';
+import './styles/team-status.css';
 import './styles/plan.css';
+import './styles/plan-schedule.css';
+import './styles/plan-budget.css';
+import './styles/plan-checks.css';
 
 applyTheme(initialTheme());
 

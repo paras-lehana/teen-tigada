@@ -80,7 +80,7 @@
 .choice:has(input:checked) {
   padding: calc(var(--space-2) - 1px) calc(var(--space-4) - 1px);
   border: 2px solid var(--color-accent);
-  background: light-dark(#fff4e6, #2c2116);
+  background: var(--color-accent-soft);
 }
 
 /* The form's sample buttons read as quick-pick chips. */
@@ -92,7 +92,7 @@
 
 .planner__form .button-row .button:hover {
   border-color: var(--color-accent);
-  background: light-dark(#fff4e6, #2c2116);
+  background: var(--color-accent-soft);
 }
 
 .planner__form .card h2,

@@ -3,8 +3,9 @@
  * by dark, and one marigold for action, taken from the garlands of an Indian event.
  *
  * Responsibility: every colour, type, spacing, radius and motion constant. Each colour role is
- * declared once as `light-dark(light, dark)`; the system theme applies until the header toggle
- * sets `data-theme` on <html>. Boundary: values only; the stylesheets use them, and
+ * declared once as `light-dark(light, dark)`, or as one value when both themes share it; a few
+ * one-off decorative washes and masks keep their literals where they are drawn. The system theme
+ * applies until the header toggle sets `data-theme` on <html>. Boundary: values only; the stylesheets use them, and
  * __tests__/tokens-contrast.test.tsx re-measures every pair below on each run.
  *
  * Contrast table (WCAG 2.x ratio, light / dark; text needs 4.5:1, borders and focus 3:1).
@@ -19,6 +20,12 @@
  *   on-accent   on accent 5.67 / 10.07   on accent-hover 7.99 / 11.92
  *   border (3:1) on bg 4.22 / 4.60 on bg-alt 3.78 / 4.27 on surface 4.54 / 3.97
  *   focus (3:1) on bg 6.50 / 10.90 on bg-alt 5.81 / 10.11 on surface 6.99 / 9.40
+ *   on-marigold on marigold 8.23 / 10.07   on marigold-deep 4.99 / 7.80
+ *   text        on marigold-soft 14.94 / 12.18   on accent-soft 15.36 / 13.89
+ *   muted       on marigold-soft 6.76 / 7.74     on accent-soft 6.95 / 8.82
+ *   budget (3:1) on surface: venue 6.93 / 7.94, food 3.68 / 6.81, decor 5.32 / 7.59,
+ *     entertainment 4.69 / 8.79, logistics 4.28 / 7.16, printing-gifts 3.25 / 10.11,
+ *     contingency 5.40 / 6.15
  */
 :root {
   color-scheme: light dark;
@@ -35,6 +42,8 @@
   --color-accent: light-dark(#b5400a, #ffb02e);
   --color-accent-hover: light-dark(#8f3208, #ffc766);
   --color-on-accent: light-dark(#ffffff, #1d1208);
+  /* A chosen option and a hovered sample chip: a pale wash behind accent-bordered controls. */
+  --color-accent-soft: light-dark(#fff4e6, #2c2116);
   /* Status: errors, success, and AI-written content (the provenance badge). */
   --color-danger: light-dark(#a3261b, #f39a8e);
   --color-danger-soft: light-dark(#fbe9e6, #3a1e20);
@@ -63,6 +72,19 @@
   --leaf: light-dark(#3f8a3a, #6cc067);
   --gradient-marigold: linear-gradient(135deg, var(--marigold) 0%, var(--marigold-deep) 100%);
   --glow-accent: 0 0 0 6px light-dark(rgb(242 154 18 / 22%), rgb(255 176 46 / 22%));
+  /* The plan's paper slip (time chips, the budget total, the decide-first group). */
+  --marigold-soft: light-dark(#fff1d6, #3a2a17);
+  /* Text on the marigold gradient in both themes; on-accent's light value (white) fails there. */
+  --color-on-marigold: #1d1208;
+
+  /* One colour per budget category (bars and swatches; the words carry the amounts). */
+  --budget-venue: light-dark(#6b3fb8, #c4a8ff);
+  --budget-food: light-dark(#d9620b, #ff8a1f);
+  --budget-decor: light-dark(#c2306f, #ff8fbf);
+  --budget-entertainment: light-dark(#12808a, #5fd0d8);
+  --budget-logistics: light-dark(#3f8a3a, #6cc067);
+  --budget-printing-gifts: light-dark(#b8860b, #f2c94c);
+  --budget-contingency: light-dark(#6f6680, #a69cb5);
 
   /* System fonts only: no web-font request. Headings use an invitation-card serif. */
   --font-sans: system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;

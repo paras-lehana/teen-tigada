@@ -15,18 +15,6 @@
   font-size: var(--text-lg);
 }
 
-.work-area {
-  display: grid;
-  gap: var(--space-5);
-  align-items: start;
-}
-
-@media (min-width: 60rem) {
-  .work-area {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 /* Buttons */
 .button {
   display: inline-flex;

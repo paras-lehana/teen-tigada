@@ -1,0 +1,158 @@
+/**
+ * The plan's checklist (round ticks, due-date chips), its checked section and its print rules.
+ *
+ * Responsibility: a ticked task is struck through as well as filled (not colour alone).
+ * Boundary: reads tokens.css, --plan-soft (plan.css) and issues.css; loads after plan-budget.css.
+ */
+/* Checklist: groups by when, a round tick mark (the real checkbox) and a due-date chip. */
+.checklist__count {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.checklist__group {
+  padding: 0;
+  border: 0;
+}
+
+.checklist__group legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: 700;
+}
+
+.checklist__group legend::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--gradient-marigold);
+}
+
+.checklist__group li + li {
+  margin-top: var(--space-2);
+}
+
+.choice--task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: start;
+  border-color: var(--color-rule);
+}
+
+/* Round, with a filled centre when ticked; the task is also struck through (not colour alone). */
+.choice.choice--task input {
+  grid-row: 1 / span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.1rem 0 0;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  appearance: none;
+}
+
+.choice.choice--task input:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: inset 0 0 0 3px var(--color-surface);
+}
+
+.choice--task:has(input:checked) .choice__task {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.choice__task,
+.choice__meta {
+  grid-column: 2;
+}
+
+.choice__due {
+  padding-block: 0;
+  font-size: 0.8125rem;
+}
+
+@media (forced-colors: active) {
+  .choice.choice--task input {
+    appearance: auto;
+  }
+}
+
+/* Checked: the verdict, then a marigold callout, red-edged open problems and calm advice. */
+.verdict {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 5px solid var(--color-success);
+  border-radius: var(--radius-field);
+  background: var(--color-success-soft);
+  color: var(--color-text);
+}
+
+.verdict--open {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.group-title {
+  margin: 0 0 var(--space-2);
+}
+
+.checked-group {
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.checked-group--decide {
+  border: 2px solid var(--marigold);
+  background: var(--plan-soft);
+  box-shadow: var(--glow-accent);
+}
+
+.checked-group--open {
+  border-left: 6px solid var(--color-danger);
+}
+
+.checked-group--worth {
+  background: var(--color-bg-alt);
+}
+
+.checked-group .issue {
+  border-left-width: 5px;
+  background: var(--color-surface);
+}
+
+.checked-group .issue--medium {
+  border-left-color: var(--marigold-deep);
+}
+
+.checked-group .issue--low {
+  border-left-color: var(--leaf);
+}
+
+.checked-group .issue--high .tag:first-child {
+  color: var(--color-danger);
+}
+
+@media print {
+  .plan__head {
+    mask: none;
+  }
+
+  .plan__pair {
+    display: block;
+  }
+
+  .plan__pair > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .checked-group--decide {
+    box-shadow: none;
+  }
+}

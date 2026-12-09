@@ -1,0 +1,92 @@
+/**
+ * The team room's empty state: three faint agent dots joined by a dashed triangle.
+ *
+ * Responsibility: the decoration only (aria-hidden in the markup); the words say the same thing.
+ * Boundary: reads tokens.css only; loads after team-transcript.css.
+ */
+/* Empty state: three faint agent dots joined by a dashed triangle (aria-hidden decoration). */
+.team-room .empty-state {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border: 1px solid var(--color-rule);
+  background:
+    radial-gradient(
+      circle at 50% 25%,
+      color-mix(in srgb, var(--marigold) 16%, transparent),
+      transparent 60%
+    ),
+    var(--color-bg);
+}
+
+.team-room .empty-state > * {
+  margin: 0;
+}
+
+.team-room .empty-state strong {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.team-empty-art {
+  position: relative;
+  order: -1;
+  width: 6rem;
+  height: 5.2rem;
+  margin-bottom: var(--space-4);
+  border-bottom: 2px dashed var(--color-border);
+}
+
+.team-empty-art::before,
+.team-empty-art::after {
+  position: absolute;
+  bottom: -2px;
+  width: 100%;
+  border-top: 2px dashed var(--color-border);
+  transform-origin: 0 0;
+  transform: rotate(-60deg);
+  content: '';
+}
+
+.team-empty-art::after {
+  right: 0;
+  transform-origin: 100% 0;
+  transform: rotate(60deg);
+}
+
+.team-empty-art__dot {
+  position: absolute;
+  bottom: -0.6rem;
+  left: -0.55rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--agent-color);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--agent-color) 18%, transparent);
+  opacity: 0.75;
+  animation: drift 3.2s ease-in-out infinite;
+}
+
+.team-empty-art__dot--mastermind {
+  top: -0.55rem;
+  left: calc(50% - 0.55rem);
+}
+
+.team-empty-art__dot--workhorse {
+  animation-delay: 0.5s;
+}
+
+.team-empty-art__dot--advocate {
+  right: -0.55rem;
+  left: auto;
+  animation-delay: 1s;
+}
+
+@keyframes drift {
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}

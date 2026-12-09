@@ -1,0 +1,104 @@
+/**
+ * The plan's schedule: a table for screen readers drawn as a timeline (time chip, line, dot).
+ *
+ * Responsibility: the timeline, and on a phone a stacked entry per row with no sideways scroll.
+ * Boundary: reads tokens.css and the --plan-soft set on .plan (plan.css); loads after plan.css.
+ */
+/* Schedule: still a table for screen readers, drawn as a timeline (time chip, line, dot). */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.table__time {
+  padding-left: 0;
+  white-space: nowrap;
+}
+
+.time-chip,
+.choice__due {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-soft);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody td:first-of-type {
+  position: relative;
+  padding-left: 2.25rem;
+  background: linear-gradient(var(--marigold), var(--marigold)) 0.85rem 0 / 2px 100% no-repeat;
+  font-weight: 600;
+}
+
+.table tbody td:first-of-type::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-3) + 0.4rem);
+  left: 0.525rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--marigold-deep);
+  box-shadow: 0 0 0 3px var(--color-surface);
+}
+
+.table tbody td:last-child,
+.budget__note,
+.choice__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Phone: each row becomes a stacked entry (time chip, then what and who) on the same line. */
+@media (max-width: 40rem) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) 0 var(--space-3) 2.25rem;
+    background: linear-gradient(var(--marigold), var(--marigold)) 0.85rem 0 / 2px 100% no-repeat;
+  }
+
+  .table th,
+  .table td {
+    display: block;
+    padding: 0;
+    overflow-wrap: normal;
+  }
+
+  .table tbody td:first-of-type {
+    position: static;
+    padding-left: 0;
+    background: none;
+  }
+
+  .table tbody td:first-of-type::before {
+    top: calc(var(--space-2) + 0.35rem);
+  }
+}
