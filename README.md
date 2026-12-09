@@ -119,9 +119,9 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-663 automated tests (159 for this product's own code; the rest cover the starter kit's chassis) and
+664 automated tests (160 for this product's own code; the rest cover the starter kit's chassis) and
 32 browser checks with accessibility scans at 1440×900 and 390×844, light and dark. Coverage of `src/core`:
-100% lines, 98.5% branches (from the run at 11:06 IST).
+100% lines, 98.5% branches (from the run at 11:27 IST).
 
 ```bash
 npm test
