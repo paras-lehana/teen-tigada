@@ -26,11 +26,9 @@ type Replies = Readonly<Record<string, () => Promise<TransportReply>>>;
 function setup(replies: Replies, options: { dailyLimit?: number; timeoutMs?: number } = {}) {
   const clock = fakeClock();
   const calls: string[] = [];
-  const sent: ModelCall[] = [];
   const budget = createDailyBudget({ dailyLimit: options.dailyLimit ?? 100, now: clock.now });
   const transport = (call: ModelCall): Promise<TransportReply> => {
     calls.push(call.model);
-    sent.push(call);
     const reply = replies[call.model];
     return reply === undefined ? Promise.reject(new Error('network down')) : reply();
   };
@@ -41,7 +39,7 @@ function setup(replies: Replies, options: { dailyLimit?: number; timeoutMs?: num
     now: clock.now,
     budget,
   });
-  return { llm, calls, sent, budget, clock };
+  return { llm, calls, budget, clock };
 }
 
 const req = (cacheKey: string, extra: Partial<JsonRequest<{ answer: string }>> = {}) => ({
@@ -80,16 +78,6 @@ describe('createLlmClient failover', () => {
     const result = await llm.generateJson(req('k'));
     expect(result.ok && result.value).toMatchObject({ value: { answer: 'yes' }, model: 'm2' });
     expect(calls).toEqual(['m1', 'm2']);
-  });
-
-  it('passes attachments to the model call, and none when the request has none', async () => {
-    const { llm, sent } = setup({ m1: answer(GOOD) });
-    await llm.generateJson(req('with', { attachments: ['data:image/png;base64,iVBO'] }));
-    await llm.generateJson(req('without'));
-    expect(sent.map((call) => call.attachments)).toEqual([
-      ['data:image/png;base64,iVBO'],
-      undefined,
-    ]);
   });
 
   it('stops at a key problem no other model can fix', async () => {

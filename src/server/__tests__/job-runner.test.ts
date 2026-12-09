@@ -1,7 +1,7 @@
 /**
  * The generic job runner with a tiny test job: model answers pass the guard with provenance,
  * a rejected or missing answer falls back to the offline twin with a logged reason, a fresh nonce
- * reaches the prompt, the input is the cache key, and a job's attachments reach the model call.
+ * reaches the prompt, and the input is the cache key.
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -68,16 +68,6 @@ describe('createJobRunner', () => {
     });
     expect(seen[0]?.user).toBe('n0nce:hi');
     expect(seen[0]?.cacheKey).toBe('echo\n{"text":"hi"}');
-  });
-
-  it('sends the attachments of a job with the prompt, and none for a text-only job', async () => {
-    const photo = 'data:image/jpeg;base64,AAAA';
-    const { llm, seen } = scriptedLlm(ok({ value: { echo: 'hi' }, model: 'm1', cached: false }));
-    const runner = createJobRunner({ llm, newNonce: () => 'n', logger: collectLogs().logger });
-    await runner.run({ ...echoJob, attachments: () => [photo] }, { text: 'hi' });
-    await runner.run({ ...echoJob, attachments: () => [] }, { text: 'hi' });
-    await runner.run(echoJob, { text: 'hi' });
-    expect(seen.map((request) => request.attachments)).toEqual([[photo], undefined, undefined]);
   });
 
   it('omits the latency for a cached answer', async () => {

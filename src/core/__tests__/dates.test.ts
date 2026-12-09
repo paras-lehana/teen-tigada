@@ -1,12 +1,20 @@
 /**
  * Tests for dates.ts: calendar arithmetic and zoned clock reads without a clock.
  *
- * Responsibility: date arithmetic across month, year and leap-day ends, two-digit padding, and
- * the date and clock an instant shows in India and elsewhere. Instants are pinned with Date.UTC,
+ * Responsibility: date arithmetic across month, year and leap-day ends, the past-date rule,
+ * two-digit padding, and the date and clock an instant shows in India and elsewhere. Instants are pinned with Date.UTC,
  * never read from a clock. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
-import { INDIA_TIME_ZONE, addDaysIso, localDate, twoDigits, zonedParts } from '../dates.js';
+import {
+  INDIA_TIME_ZONE,
+  PAST_DATE_MESSAGE,
+  addDaysIso,
+  isPastDate,
+  localDate,
+  twoDigits,
+  zonedParts,
+} from '../dates.js';
 
 describe('addDaysIso', () => {
   it.each([
@@ -22,6 +30,22 @@ describe('addDaysIso', () => {
 
   it('throws for a string that is not a date', () => {
     expect(() => addDaysIso('not-a-date', 1)).toThrow(RangeError);
+  });
+});
+
+describe('isPastDate', () => {
+  it.each([
+    ['2026-12-08', '2026-12-09', true],
+    ['2025-12-31', '2026-01-01', true],
+    ['2026-12-09', '2026-12-09', false],
+    ['2026-12-10', '2026-12-09', false],
+    ['2027-01-01', '2026-12-31', false],
+  ])('%s before %s is %s', (date, today, expected) =>
+    expect(isPastDate(date, today)).toBe(expected),
+  );
+
+  it('has one plain message for a past date', () => {
+    expect(PAST_DATE_MESSAGE).toBe('Pick today or a later date.');
   });
 });
 

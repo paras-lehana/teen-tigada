@@ -19,7 +19,7 @@ import { AI_ENV, SECRETS } from './helpers.js';
 
 /** A folder with its own package.json, so the manifest the loader reads is known. */
 function packageRoot(manifest: string): string {
-  const dir = mkdtempSync(join(tmpdir(), 'kit-pkg-'));
+  const dir = mkdtempSync(join(tmpdir(), 'teen-tigada-pkg-'));
   writeFileSync(join(dir, 'package.json'), manifest);
   return dir;
 }
@@ -41,7 +41,9 @@ describe('loadConfig defaults', () => {
   });
 
   it('uses safe stand-ins when the manifest is missing or has no version', () => {
-    expect(loadConfig({}, mkdtempSync(join(tmpdir(), 'kit-empty-'))).appVersion).toBe('0.0.0');
+    expect(loadConfig({}, mkdtempSync(join(tmpdir(), 'teen-tigada-empty-'))).appVersion).toBe(
+      '0.0.0',
+    );
     expect(loadConfig({}, packageRoot('{"name":"x"}')).appName).toBe('app');
   });
 

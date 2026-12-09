@@ -1,7 +1,7 @@
 /**
  * The small, pure middleware decisions as tables: the cross-site check, the thrown-value mapping
  * of the error handler (and its log line), validation messages that never echo input, the socket
- * limits, the per-route JSON body caps and the logger's line shape.
+ * limits and the logger's line shape.
  */
 import express from 'express';
 import request from 'supertest';
@@ -10,7 +10,6 @@ import { z } from 'zod';
 import { serverLimits } from '../http/server-limits.js';
 import { createJsonLogger } from '../logger.js';
 import { createErrorHandler, toAppError } from '../middleware/error-handler.js';
-import { jsonBody } from '../middleware/json-body.js';
 import { isCrossSite } from '../middleware/same-origin.js';
 import { describeIssues } from '../middleware/validate.js';
 import { collectLogs } from './helpers.js';
@@ -95,30 +94,6 @@ describe('serverLimits', () => {
     expect(serverLimits({ modelTimeoutMs: 1_000, models: 0 }).requestTimeout).toBe(
       one.requestTimeout,
     );
-  });
-});
-
-describe('jsonBody', () => {
-  const app = express();
-  app.use(jsonBody({ small: '1kb', large: '8kb', largePaths: new Set(['/photo']) }));
-  app.post(['/photo', '/text'], (req, res) => {
-    res.json({ received: JSON.stringify(req.body).length });
-  });
-  app.use(createErrorHandler(collectLogs().logger));
-  const body = { data: 'a'.repeat(4_000) };
-
-  it('gives a listed route the large cap and reads its body once', async () => {
-    const res = await request(app).post('/photo').send(body);
-    expect(res.status).toBe(200);
-    expect(res.body.received).toBe(JSON.stringify(body).length);
-  });
-
-  it('refuses the same body with 413 on every other route, and still parses small ones', async () => {
-    const big = await request(app).post('/text').send(body);
-    expect(big.status).toBe(413);
-    expect(big.body.error.code).toBe('PAYLOAD_TOO_LARGE');
-    const small = await request(app).post('/text').send({ data: 'a' });
-    expect(small.body.received).toBe(JSON.stringify({ data: 'a' }).length);
   });
 });
 

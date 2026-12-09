@@ -48,12 +48,6 @@ export function fakeClock(start = START_MS): FakeClock {
   };
 }
 
-/** One part of a multi-part user message: text, or a photo or PDF as a data URL. */
-const contentPartSchema = z.union([
-  z.object({ type: z.literal('text'), text: z.string() }),
-  z.object({ type: z.literal('image_url'), image_url: z.object({ url: z.string() }) }),
-]);
-
 /** The part of a `/byok` request body the tests read. */
 const gatewayBodySchema = z.object({
   model: z.string(),
@@ -61,9 +55,7 @@ const gatewayBodySchema = z.object({
   base_url: z.string(),
   api_key: z.string(),
   json_mode: z.boolean(),
-  messages: z.array(
-    z.object({ role: z.string(), content: z.union([z.string(), z.array(contentPartSchema)]) }),
-  ),
+  messages: z.array(z.object({ role: z.string(), content: z.string() })),
   reasoning_effort: z.string().optional(),
 });
 export type GatewayBody = z.infer<typeof gatewayBodySchema>;
@@ -122,7 +114,7 @@ export function collectLogs(now: () => number = () => START_MS): LogSink {
 
 /** A temporary web build: index.html and one fingerprinted asset. */
 export function webBuild(): { readonly dir: string; readonly html: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'kit-web-'));
+  const dir = mkdtempSync(join(tmpdir(), 'teen-tigada-web-'));
   mkdirSync(join(dir, 'assets'));
   const html = '<!doctype html><title>Test shell</title><div id="root"></div>';
   writeFileSync(join(dir, 'index.html'), html);
@@ -136,7 +128,9 @@ export function makeConfig(
   webDistDir = '',
 ): ServerConfig {
   const config = loadConfig({ ...env, WEB_DIST_DIR: webDistDir });
-  return webDistDir === '' ? { ...config, webDistDir: join(tmpdir(), 'kit-no-web-build') } : config;
+  return webDistDir === ''
+    ? { ...config, webDistDir: join(tmpdir(), 'teen-tigada-no-web-build') }
+    : config;
 }
 
 export interface TestApp {

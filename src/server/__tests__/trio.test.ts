@@ -6,7 +6,7 @@
  */
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { INDIA_TIME_ZONE, addDaysIso, localDate } from '../../core/dates.js';
+import { INDIA_TIME_ZONE, PAST_DATE_MESSAGE, addDaysIso, localDate } from '../../core/dates.js';
 import { mastermindOffline, workhorseOffline } from '../../core/planner/offline.js';
 import { repairPlan } from '../../core/planner/repair.js';
 import { buildReview } from '../../core/planner/risks.js';
@@ -18,7 +18,6 @@ import {
   mastermindResponseSchema,
   workhorseResponseSchema,
 } from '../../core/schemas/planner.js';
-import { PAST_DATE_MESSAGE } from '../routes/trio.js';
 import { AI_ENV, type GatewayBody, START_MS, TEST_MODELS, completion, makeApp } from './helpers.js';
 
 const TODAY = localDate(START_MS, INDIA_TIME_ZONE);
@@ -41,8 +40,7 @@ const OVERSPENT: EventPlan = {
 
 /** Which agent a gateway call is for, read from the system prompt. */
 function agentOf(body: GatewayBody): 'mastermind' | 'workhorse' | 'advocate' {
-  const system = body.messages.find((m) => m.role === 'system')?.content;
-  const text = typeof system === 'string' ? system : '';
+  const text = body.messages.find((m) => m.role === 'system')?.content ?? '';
   if (text.includes('You are the Mastermind')) return 'mastermind';
   return text.includes('You are the Workhorse') ? 'workhorse' : 'advocate';
 }

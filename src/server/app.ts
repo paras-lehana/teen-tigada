@@ -25,7 +25,6 @@ import { createErrorHandler } from './middleware/error-handler.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
 import { createRequestId } from './middleware/request-id.js';
 import { createRequestLog } from './middleware/request-log.js';
-import { jsonBody } from './middleware/json-body.js';
 import { requireJson } from './middleware/require-json.js';
 import { requireSameOrigin } from './middleware/same-origin.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
@@ -42,13 +41,6 @@ export const AI_REQUESTS_PER_MINUTE = 30;
 export const API_REQUESTS_PER_MINUTE = 120;
 /** 4,000 characters of Devanagari is about 12 kB of UTF-8 JSON; 32 kB leaves room, no more. */
 export const BODY_LIMIT = '32kb';
-/** A route that takes photos or PDFs (core's `attachmentsSchema`): three of 1.4 M chars at most. */
-export const LARGE_BODY_LIMIT = '5mb';
-/**
- * Paths under /api that may carry the large body, e.g. '/read-photo'. Empty in the kit: add a
- * path only for a route whose schema accepts attachments.
- */
-export const LARGE_BODY_PATHS: ReadonlySet<string> = new Set<string>();
 
 export interface AppDeps {
   /** The network call to the AI gateway (a fake in tests). */
@@ -112,10 +104,7 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
 
   const api = express.Router();
   api.use(limiter(API_REQUESTS_PER_MINUTE), noStore);
-  api.use(
-    requireJson,
-    jsonBody({ small: BODY_LIMIT, large: LARGE_BODY_LIMIT, largePaths: LARGE_BODY_PATHS }),
-  );
+  api.use(requireJson, express.json({ limit: BODY_LIMIT }));
   registerHealthRoute(api, healthReport(config, llm));
   // Spend quota only for this site's own pages, and at most AI_REQUESTS_PER_MINUTE per client.
   const aiGuards: readonly RequestHandler[] = [limiter(AI_REQUESTS_PER_MINUTE), requireSameOrigin];

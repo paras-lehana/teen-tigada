@@ -49,8 +49,6 @@ export interface JsonRequest<T> {
   readonly cacheKey: string;
   readonly system: string;
   readonly user: string;
-  /** Photos or PDFs as data URLs, already validated; part of `cacheKey` when present. */
-  readonly attachments?: readonly string[];
   readonly schema: z.ZodType<T>;
   readonly maxOutputTokens: number;
   /** Fires when the client disconnects. */
@@ -154,15 +152,8 @@ export function createLlmClient(options: LlmClientOptions): LlmClient {
     const startedAt = now();
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = req.signal === undefined ? timeout : AbortSignal.any([req.signal, timeout]);
-    const { system, user, maxOutputTokens, attachments } = req;
-    const call: ModelCall = {
-      model,
-      system,
-      user,
-      maxOutputTokens,
-      signal,
-      ...(attachments === undefined ? {} : { attachments }),
-    };
+    const { system, user, maxOutputTokens } = req;
+    const call: ModelCall = { model, system, user, maxOutputTokens, signal };
     let judged: Result<string, AttemptFailure>;
     try {
       judged = judgeReply(await Promise.race([transport(call), abortion(signal)]));

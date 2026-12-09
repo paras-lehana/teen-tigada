@@ -2,9 +2,9 @@
  * Calendar-date arithmetic and zoned clock reads, without a clock.
  *
  * Responsibility: "the date n days after" a YYYY-MM-DD string, the two-digit padding dates and
- * clock times share, and the date and clock time an instant shows in a time zone. An India-first
- * product takes "today" in India's zone wherever the reader is; the server and the web both take
- * it from here. Boundary: pure; an instant is always passed in, core never reads a clock. UTC
+ * clock times share, the date and clock time an instant shows in a time zone, and the one
+ * past-date rule (with its message) the form and the API both apply. An India-first product takes
+ * "today" in India's zone wherever the reader is; the server and the web both take it from here. Boundary: pure; an instant is always passed in, core never reads a clock. UTC
  * arithmetic on a date-only string has no daylight-saving edge, and India has none anyway.
  */
 
@@ -16,6 +16,9 @@ const ISO_DATE_LENGTH = 10;
 
 /** India Standard Time (UTC+05:30, no daylight saving). */
 export const INDIA_TIME_ZONE = 'Asia/Kolkata';
+
+/** Shown, by the form and by the API, when the event date is already over in India. */
+export const PAST_DATE_MESSAGE = 'Pick today or a later date.';
 
 /** The calendar date (YYYY-MM-DD) and the 24-hour clock time (HH:MM) an instant shows somewhere. */
 export interface ZonedParts {
@@ -87,4 +90,15 @@ export function twoDigits(n: number): string {
 export function addDaysIso(isoDate: string, days: number): string {
   const moved = new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * MS_PER_DAY);
   return moved.toISOString().slice(0, ISO_DATE_LENGTH);
+}
+
+/**
+ * Whether a YYYY-MM-DD date is before `today` (also YYYY-MM-DD). Validate both first: ISO dates
+ * compare correctly as strings, and only as ISO dates.
+ * @example
+ * isPastDate('2026-12-08', '2026-12-09'); // true
+ * isPastDate('2026-12-09', '2026-12-09'); // false
+ */
+export function isPastDate(isoDate: string, today: string): boolean {
+  return isoDate < today;
 }

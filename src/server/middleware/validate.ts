@@ -51,7 +51,7 @@ export function describeIssues(issues: z.ZodError['issues']): string {
  * Validates `req[source]` with `schema`, then calls `handle` with the parsed value (the raw
  * request comes last, for the rare handler that must count what the schema cleaned away).
  * @example
- * router.post('/example/summarise', validate(summariseRequestSchema, handler));
+ * router.post('/trio/mastermind', validate(mastermindRequestSchema, handler));
  */
 export function validate<S extends z.ZodType>(
   schema: S,

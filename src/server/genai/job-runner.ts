@@ -1,10 +1,11 @@
 /**
- * Job runner: the one generic path every AI feature takes.
+ * Job runner: the one path every agent call takes (Mastermind, Workhorse, Devil's Advocate).
  *
- * Responsibility: build the job's prompt with a fresh nonce, ask the model through the LLM client
- * (cache, single flight, failover, budget), let the job's guard accept or reject the proposal
- * ("the model proposes, code decides") and, on any failure, answer with the job's deterministic
- * offline twin. Every outcome carries provenance for the badge, and a fallback logs its reason.
+ * Responsibility: build the job's text-only prompt with a fresh nonce, ask the model through the
+ * LLM client (cache, single flight, failover, budget), let the job's guard accept or reject the
+ * proposal ("the model proposes, code decides") and, on any failure, answer with the job's
+ * deterministic offline twin. Every outcome carries provenance for the badge, and a fallback
+ * logs its reason.
  * Boundary: never throws for a model problem and never shows an error page for one; the input
  * arrives already validated, sanitised and redacted by the core request schema, so it is also the
  * cache key. Domain rules live in the job (core), not here.
@@ -17,20 +18,15 @@ import { MAX_LATENCY_MS } from '../../core/schemas/limits.js';
 import type { Logger } from '../logger.js';
 import type { LlmClient, LlmFailureReason } from './llm-client.js';
 
-/** One AI feature: its contract, prompt, guard and offline twin (pure halves live in core). */
+/** One agent call: its contract, prompt, guard and offline twin (pure halves live in core). */
 export interface AiJob<I, O> {
-  /** Short id for logs and the cache key ("summarise"). */
+  /** Short id for logs and the cache key ("trio-mastermind"). */
   readonly name: string;
   /** What the model must return; the offline twin returns the same shape. */
   readonly outputSchema: z.ZodType<O>;
   readonly maxOutputTokens: number;
   /** The prompt for a validated input; untrusted text is fenced with `nonce`. */
   prompt(input: I, nonce: string): Prompt;
-  /**
-   * Optional: the photos or PDFs (data URLs from core's `attachmentsSchema`) the model should read
-   * with the prompt. They are part of the validated input, so they are also in the cache key.
-   */
-  attachments?(input: I): readonly string[];
   /** Code decides: return the output to show (possibly adjusted) or an error to reject it. */
   guard(output: O, input: I): Result<O>;
   /** The labelled deterministic answer used whenever the model cannot be. */
@@ -64,7 +60,7 @@ const OFFLINE: Provenance = { source: 'offline' };
  * A runner over one LLM client.
  * @example
  * const runner = createJobRunner({ llm, newNonce: () => randomBytes(8).toString('hex'), logger });
- * const { output, provenance } = await runner.run(summariseJob, input, abortOnClose(res));
+ * const { output, provenance } = await runner.run(mastermindJob, input, abortOnClose(res));
  */
 export function createJobRunner(deps: JobRunnerDeps): JobRunner {
   const { llm, newNonce, logger } = deps;
@@ -87,14 +83,12 @@ export function createJobRunner(deps: JobRunnerDeps): JobRunner {
   return {
     async run(job, input, signal) {
       const prompt = job.prompt(input, newNonce());
-      const attachments = job.attachments?.(input) ?? [];
       const answer = await llm.generateJson({
         cacheKey: `${job.name}\n${JSON.stringify(input)}`,
         system: prompt.system,
         user: prompt.user,
         schema: job.outputSchema,
         maxOutputTokens: job.maxOutputTokens,
-        ...(attachments.length === 0 ? {} : { attachments }),
         ...(signal === undefined ? {} : { signal }),
       });
       if (!answer.ok) return fallBack(job, input, answer.error.reason, answer.error.hint);

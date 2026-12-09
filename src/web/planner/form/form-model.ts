@@ -17,6 +17,7 @@ import {
   hhmmSchema,
   isoDateSchema,
 } from '../../../core/schemas/index.js';
+import { PAST_DATE_MESSAGE, isPastDate } from '../../../core/dates.js';
 import { formatInr } from '../../../core/format.js';
 
 /** Everything the reader typed or picked, as text. `venue` starts on indoor, the rest empty. */
@@ -111,20 +112,20 @@ function numberProblem(text: string, rule: NumberRule): string | undefined {
 
 function dateProblem(date: string, today: string): string | undefined {
   if (date === '') return 'Pick the event date.';
-  if (!isoDateSchema.safeParse(date).success) return 'Pick a real date.';
-  return date < today ? 'Pick today or a later date.' : undefined;
+  if (!isoDateSchema.safeParse(date).success) return FIELD_FALLBACK.date;
+  return isPastDate(date, today) ? PAST_DATE_MESSAGE : undefined;
 }
 
-/** The fields that have a problem, each with its words; fields without one are left out. */
-function collect(problems: Readonly<Record<FieldName, string | undefined>>): FieldErrors {
+/** The fields that have a problem, in page order, each with its words; the rest are left out. */
+function collect(problemOf: (name: FieldName) => string | undefined): FieldErrors {
   return FIELD_ORDER.reduce<FieldErrors>((found, name) => {
-    const text = problems[name];
+    const text = problemOf(name);
     return text === undefined ? found : { ...found, [name]: text };
   }, {});
 }
 
 function plainProblems(values: FormValues, today: string): FieldErrors {
-  return collect({
+  const problems: Readonly<Record<FieldName, string | undefined>> = {
     eventType: values.eventType === '' ? FIELD_FALLBACK.eventType : undefined,
     date: dateProblem(values.date, today),
     budget: numberProblem(values.budget, BUDGET_RULE),
@@ -137,7 +138,8 @@ function plainProblems(values: FormValues, today: string): FieldErrors {
       values.notes.length > MAX_NOTES_CHARS
         ? `Keep the notes under ${COUNT_FORMAT.format(MAX_NOTES_CHARS)} characters.`
         : undefined,
-  });
+  };
+  return collect((name) => problems[name]);
 }
 
 /**
@@ -159,17 +161,8 @@ export function validateForm(values: FormValues, today: string): Validation {
   });
   if (parsed.success) return { ok: true, event: parsed.data };
   const rejected = new Set(parsed.error.issues.map((issue) => issue.path[0]));
-  const flagged = (name: FieldName): string | undefined =>
-    rejected.has(name) ? FIELD_FALLBACK[name] : undefined;
   return {
     ok: false,
-    errors: collect({
-      eventType: flagged('eventType'),
-      date: flagged('date'),
-      budget: flagged('budget'),
-      guests: flagged('guests'),
-      startTime: flagged('startTime'),
-      notes: flagged('notes'),
-    }),
+    errors: collect((name) => (rejected.has(name) ? FIELD_FALLBACK[name] : undefined)),
   };
 }
