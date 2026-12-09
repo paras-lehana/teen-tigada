@@ -8,7 +8,8 @@
  * arithmetic on a date-only string has no daylight-saving edge, and India has none anyway.
  */
 
-const MS_PER_DAY = 86_400_000;
+/** Milliseconds in a calendar day (UTC arithmetic on date-only strings has no DST edge). */
+export const MS_PER_DAY = 86_400_000;
 const TWO_DIGITS = 2;
 /** `YYYY-MM-DD` is the first ten characters of an ISO timestamp. */
 const ISO_DATE_LENGTH = 10;
