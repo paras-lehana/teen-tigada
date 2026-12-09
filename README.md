@@ -120,9 +120,9 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-659 automated tests (372 for `src/core`, 145 for `src/server`, 142 for `src/web`) and 32 browser checks
+664 automated tests (372 for `src/core`, 145 for `src/server`, 147 for `src/web`) and 32 browser checks
 with accessibility scans at 1440×900 and 390×844, light and dark. Coverage of `src/core`: 100% lines,
-98.3% branches (from the run at 14:03 IST).
+98.3% branches (from the run at 14:09 IST).
 
 ```bash
 npm test

@@ -21,6 +21,10 @@ gateway client); everything specific to this problem was built during the event.
 | 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections) |
 | 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)        |
 | 10  | 11:47      | A second look: a festive war room               | [8](#8-a-second-look-a-festive-war-room)                   |
+| 11  | 12:35      | A fresh-eyes review of our own code             | [9](#9-a-fresh-eyes-review-of-our-own-code)                |
+| 12  | 13:22      | Checks before the clean-up                      | [10](#10-checks-before-the-clean-up)                       |
+| 13  | 13:41      | The clean-up in six parts                       | [11](#11-the-clean-up-in-six-parts)                        |
+| 14  | 14:03      | Proving nothing changed                         | [12](#12-proving-nothing-changed)                          |
 
 ## 1. Understanding the problem
 
@@ -267,6 +271,135 @@ its strict content security policy), every text colour pair measured for contras
 toran and brand mark, and restyled team room and plan view; all web tests still passed unchanged.
 **What we changed next:** on a 390 px phone the schedule's three columns broke words in half, so
 each row became a stacked entry (time chip, then what and who) below 40rem.
+
+## 9. A fresh-eyes review of our own code
+
+**Goal:** after the redesign, code that a new teammate can read in one sitting, with nothing in it the planner does
+not use.
+
+**Prompt**
+
+```text
+The planner is live and every test passes. Before the next change, read the whole code base the way a new
+teammate would on their first day, and tell us what would slow them down. Go through it one question at a time:
+1. What does nothing call? Helpers, schemas, routes, scripts and test helpers this event planner never uses,
+   including generic pieces we started with that the planner never needed.
+2. Which comments, names and examples describe something that is not there any more?
+3. Which rule is written twice: once in the server and once in the browser, or as a number in a prompt and again
+   as a constant in the code that checks it?
+4. Where does the code decide something by reading an English sentence instead of a field?
+5. Which functions and files are too long to hold in your head: exceptions used for normal control flow, long
+   components with repeated handlers, style sheets that mix several screens, colours written as raw values?
+6. Which tests only cover code that should go, or would not notice a real change?
+For each finding give the file and line, why it slows a reader down, the smallest fix, and the risk that the fix
+changes what a user sees or what the model receives. List what you would leave alone and why. No code changes yet.
+```
+
+**What came back:** 60 findings. The ones we kept: unused helpers and an attachments path from the gateway to the job
+runner that no route accepted; comments that pointed at files and examples that do not exist; the past-date rule
+written in both the server and the form; four limits typed into the prompt text by hand; the team room deciding a
+review's stamp by matching words in its summary; a 112-line form component; a run loop that used exceptions to stop;
+four style sheets over 250 lines. **What we changed next:** we dropped the changes that only move code around (a
+package split, renaming fields the browser and server share, rewording messages people read), because they would
+not make the code easier to read.
+
+## 10. Checks before the clean-up
+
+**Goal:** proof, not hope, that the clean-up changes nothing a user sees and nothing the model receives.
+
+**Prompt**
+
+```text
+Before anyone touches the code, build three checks that compare "before" and "after" exactly:
+1. Page markup: the home page, the About page, a missing page, each of the three samples filled in and planned
+   (with the AI switched off, so the result repeats), and the form with every error showing. Save the HTML with
+   React's generated ids and timings normalised.
+2. Computed styles: the same ten views at 1440×900 and 390×844, light and dark, with reduced motion, plus one
+   desktop pass with motion on. For every element record its box and about 160 computed style properties,
+   including ::before and ::after. Finish running animations and read the styles in the same step, so nothing is
+   caught mid-frame.
+3. What the model receives: point the server at a fake AI gateway that records every request body (dummy keys
+   only) and answers "busy" so the offline helpers finish the plan. Run the three samples and save every request
+   with the per-request fence markers normalised.
+Run each check twice on today's build; each must match itself before we trust it. Also record plain numbers: files
+and lines, files over 200 lines, the longest and the most complex function, type casts and non-null assertions.
+```
+
+**What came back:** three repeatable checks (10 pages, 50 style views, 18 model requests) and the baseline: 129 source
+files, 12 files over 200 lines, the longest function 112 lines, no type casts. **What we changed next:** the second
+style run hit the app's own limit of 30 AI requests a minute, so runs now wait a minute apart; a 1-pixel jump in the
+sticky header went away once every view is measured from the top of the page.
+
+## 11. The clean-up in six parts
+
+**Goal:** every accepted finding done once, with no two changes touching the same file.
+
+**Prompt**
+
+```text
+Group the accepted findings into six parts that never edit the same file, so each can be built, checked and
+reviewed on its own:
+1. Tooling and unused helpers: one `npm run check` for the whole gate, a smoke test that calls a real route, and
+   no helper, barrel file or script that nothing uses.
+2. Server: Express's own JSON parser with our size limit instead of a hand-written one; no attachments anywhere
+   from the gateway to the job runner; the agents' jobs in their own file; one past-date rule and message in core,
+   used by the server and the form.
+3. Core contracts and prompts: delete unused schemas and limits; write the numbers in the prompts from the same
+   constants the rules check (the plan areas, 60-character labels, at most four risks, quiet hours), and keep every
+   prompt and JSON Schema sent to the model byte for byte the same.
+4. Planner screens: each review records its outcome ("approved", "sent back", "stopped") as data, so the team
+   room's stamps read a field instead of words in a sentence; the form fields share one change handler instead of
+   a new arrow per field.
+5. Style sheets: split the plan, team and hero sheets at their section comments into smaller files imported in the
+   same cascade order, and move raw colours into named tokens; the built CSS must keep the same rules in the same
+   order.
+6. The planner's run loop: first write tests that pin down what it does today, then replace the exceptions used to
+   stop it with early returns, keeping one guard for errors nobody expected.
+Each part ends with the type check, lint with zero warnings, the duplicate-code check at zero, formatting, the unit
+tests with their coverage floors and a production build, all green. Then three separate reviews: does the behaviour
+stay the same, is the code actually clearer, is anything left half done; fix what they find. No text a user reads
+changes.
+```
+
+**What came back:** six parts, each green on its own. The reviews found 61 things (15 rated medium, 46 low), such as
+a test that could not fail (the calendar link check read only the first `action` parameter), the quiet-hours times
+rebuilt in six places, an example in a comment that did not match what the code returns, and comments naming style
+sheets that had just been split. 45 were fixed inside their part, the rest at the merge (the README's test counts, the
+comments across parts); three were left with a reason, such as a CSS alias whose removal would have changed the
+computed styles. **What we changed next:** the README's test counts are measured after the last fix, not
+before it; they moved from 659 to 664 when the run loop's tests landed.
+
+## 12. Proving nothing changed
+
+**Goal:** the same app and the same requests to the model, from smaller and clearer code.
+
+**Prompt**
+
+```text
+Merge the six parts one at a time and run the full gate. Then rebuild and compare against the baseline: the page
+markup, the computed styles at both sizes and in both themes, and every request to the model must be identical.
+Run the browser tests with their accessibility scans, deploy, run them again on the live site, and report the
+before and after numbers in one table.
+```
+
+**What came back:** the computed styles in all 50 views and all 18 requests to the model are identical, and the page
+markup is identical in all 10 views except the version number on the About page (0.2.0 to 0.2.1). All 664 unit tests
+and 32 browser checks pass locally and on the live site.
+
+| Measure                                                | Before (0.2.0)     | After (0.2.1)                         |
+| ------------------------------------------------------ | ------------------ | ------------------------------------- |
+| Files over 200 lines                                   | 12                 | 6                                     |
+| Style sheets over 250 lines                            | 4                  | 0                                     |
+| Largest file                                           | 497 lines          | 248 lines                             |
+| Longest function                                       | 112 lines          | 96 lines                              |
+| Source lines (TypeScript and CSS, without tests)       | 10,838             | 10,725                                |
+| Scripts                                                | 4 files, 526 lines | 3 files, 300 lines                    |
+| Rules written twice (the past-date check)              | 2                  | 1                                     |
+| Numbers typed into prompt text instead of constants    | 4                  | 0                                     |
+| Screens that decide a stamp by reading a sentence      | 1                  | 0                                     |
+| Raw colour values in the plan and planner style sheets | 23                 | 1 (a mask stop, not a colour you see) |
+| Type casts and non-null assertions                     | 0                  | 0                                     |
+| Unit tests (core, server, web)                         | 419, 149, 96       | 372, 145, 147                         |
 
 ## Prompts inside the app
 
