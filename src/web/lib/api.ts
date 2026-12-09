@@ -87,7 +87,7 @@ export function getJson<S extends z.ZodType>(
 /**
  * POST a JSON body to a same-origin path and validate the reply.
  * @example
- * const steps = await postJson('/api/trio/mastermind', mastermindResponseSchema, { event });
+ * const result = await postJson('/api/trio/mastermind', mastermindResponseSchema, { event });
  */
 export function postJson<S extends z.ZodType>(
   path: string,

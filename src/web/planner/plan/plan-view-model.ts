@@ -70,12 +70,11 @@ export function scheduleSpan(plan: EventPlan): { start: string; end: string } | 
  * per guest.
  * @example
  * budgetSummary(plan, 300).perGuest; // 500
- * budgetSummary(plan, 300).lines.map((entry) => entry.offset); // [0, 0.3, 0.9]
+ * budgetSummary(plan, 300).lines.map((entry) => roundTo(entry.offset * 100, 2)); // [0, 30, 90]
  */
 export function budgetSummary(plan: EventPlan, guests: number): BudgetSummary {
   const total = plan.budget.reduce((sum, line) => sum + line.amount, 0);
-  // Summed left to right from 0, the same order a reduce over the earlier shares takes, so each
-  // offset is the same float the stacked bar always drew.
+  // A running sum of the shares before each line; rounding happens only where the bar is drawn.
   let offset = 0;
   const lines = plan.budget.map((line) => {
     const share = total === 0 ? 0 : line.amount / total;

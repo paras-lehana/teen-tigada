@@ -39,10 +39,10 @@ export function EventFields({
   idOf,
   onChange,
 }: EventFieldsProps): ReactElement {
-  /** One change handler per field: a control hands over its change event, VenueChoice its value. */
-  function bind(name: keyof FormValues): (input: string | ChangeEvent<Control>) => void {
-    return (input) => {
-      onChange(name, typeof input === 'string' ? input : input.target.value);
+  /** One change handler per form control, reading the value from its change event. */
+  function bind(name: keyof FormValues): (event: ChangeEvent<Control>) => void {
+    return (event) => {
+      onChange(name, event.target.value);
     };
   }
 
@@ -104,7 +104,13 @@ export function EventFields({
           )}
         </Field>
       </div>
-      <VenueChoice name={idOf('venue')} value={values.venue} onChange={bind('venue')} />
+      <VenueChoice
+        name={idOf('venue')}
+        value={values.venue}
+        onChange={(value) => {
+          onChange('venue', value);
+        }}
+      />
       <Field
         id={idOf('notes')}
         label="Notes (optional)"

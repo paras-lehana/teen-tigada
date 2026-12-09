@@ -66,7 +66,7 @@ describe('plan view: content', () => {
   it('starts each budget line where the shares before it end, in list order', () => {
     const { lines } = budgetSummary(planFixture(), eventFixture().guests);
     expect(lines.map((entry) => entry.share)).toEqual([0.3, 0.6, 0.1]);
-    // The same float additions, in the same order, as the bar always drew (0.3 + 0.6 is not 0.9).
+    // Each offset is the exact running sum of the earlier shares, unrounded (0.3 + 0.6 is not 0.9).
     expect(lines.map((entry) => entry.offset)).toEqual([0, 0.3, 0.3 + 0.6]);
   });
 
