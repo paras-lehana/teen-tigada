@@ -1,13 +1,15 @@
 /**
  * The three agents' routes end to end on the real `buildApp` with a fake gateway and clock:
  * offline answers equal direct core calls, model answers carry provenance, the guards decide, a
- * past date is refused, and a plan the Devil's Advocate sends back comes back fixed.
+ * past date is refused, each agent's prompt goes out as plain system and user text, and a plan
+ * the Devil's Advocate sends back comes back fixed.
  * Expected values come from core; only the inputs are pinned.
  */
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { INDIA_TIME_ZONE, PAST_DATE_MESSAGE, addDaysIso, localDate } from '../../core/dates.js';
 import { mastermindOffline, workhorseOffline } from '../../core/planner/offline.js';
+import { advocatePrompt, mastermindPrompt } from '../../core/planner/prompts.js';
 import { repairPlan } from '../../core/planner/repair.js';
 import { buildReview } from '../../core/planner/risks.js';
 import {
@@ -18,7 +20,15 @@ import {
   mastermindResponseSchema,
   workhorseResponseSchema,
 } from '../../core/schemas/planner.js';
-import { AI_ENV, type GatewayBody, START_MS, TEST_MODELS, completion, makeApp } from './helpers.js';
+import {
+  AI_ENV,
+  type GatewayBody,
+  START_MS,
+  TEST_MODELS,
+  TEST_NONCE,
+  completion,
+  makeApp,
+} from './helpers.js';
 
 const TODAY = localDate(START_MS, INDIA_TIME_ZONE);
 /** Pinned input: an outdoor birthday a month away. */
@@ -125,6 +135,23 @@ describe('live (fake gateway)', () => {
       .send({ event: EVENT_INPUT, plan: PLAN });
     expect(review.body.review).toEqual(buildReview(EVENT, PLAN, TODAY, RISKS));
     expect(review.body.review.issues.at(-1)).toMatchObject({ id: 'risk-1', source: 'model' });
+  });
+
+  it("sends each agent core's prompt as plain-text system and user messages", async () => {
+    const { app, gateway } = makeApp({
+      env: AI_ENV,
+      script: model({ mastermind: STEPS, workhorse: PLAN, advocate: RISKS }),
+    });
+    await request(app).post('/api/trio/mastermind').send({ event: EVENT_INPUT });
+    await request(app).post('/api/trio/advocate').send({ event: EVENT_INPUT, plan: PLAN });
+    const expected = [
+      mastermindPrompt({ event: EVENT, today: TODAY }, TEST_NONCE),
+      advocatePrompt({ event: EVENT, plan: PLAN, today: TODAY }, TEST_NONCE),
+    ].map(({ system, user }) => [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ]);
+    expect(gateway.calls.map((call) => call.body.messages)).toEqual(expected);
   });
 
   it('falls back offline when the Mastermind misses a plan area (code decides)', async () => {

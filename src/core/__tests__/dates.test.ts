@@ -2,8 +2,8 @@
  * Tests for dates.ts: calendar arithmetic and zoned clock reads without a clock.
  *
  * Responsibility: date arithmetic across month, year and leap-day ends, the past-date rule,
- * two-digit padding, and the date and clock an instant shows in India and elsewhere. Instants are pinned with Date.UTC,
- * never read from a clock. Boundary: pure.
+ * two-digit padding, and the date and clock an instant shows in India and elsewhere. Instants are
+ * pinned with Date.UTC, never read from a clock. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import {

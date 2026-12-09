@@ -4,8 +4,9 @@
  * Responsibility: "the date n days after" a YYYY-MM-DD string, the two-digit padding dates and
  * clock times share, the date and clock time an instant shows in a time zone, and the one
  * past-date rule (with its message) the form and the API both apply. An India-first product takes
- * "today" in India's zone wherever the reader is; the server and the web both take it from here. Boundary: pure; an instant is always passed in, core never reads a clock. UTC
- * arithmetic on a date-only string has no daylight-saving edge, and India has none anyway.
+ * "today" in India's zone wherever the reader is; the server and the web both take it from here.
+ * Boundary: pure; an instant is always passed in, core never reads a clock. UTC arithmetic on a
+ * date-only string has no daylight-saving edge, and India has none anyway.
  */
 
 /** Milliseconds in a calendar day (UTC arithmetic on date-only strings has no DST edge). */

@@ -24,6 +24,8 @@ export const TEST_MODELS = ['model-a', 'model-b'] as const;
 /** 2026-12-09 04:00 UTC = 20:00 on 8 December in California; Google's quota day ends 4 h later. */
 export const START_MS = Date.UTC(2026, 11, 9, 4, 0);
 export const HOUR_MS = 3_600_000;
+/** The nonce every test app fences untrusted prompt text with. */
+export const TEST_NONCE = 'a1b2c3d4e5f60718';
 
 /** Env that switches the gateway on with the two test models. */
 export const AI_ENV: Readonly<Record<string, string>> = {
@@ -163,7 +165,7 @@ export function makeApp(options: TestAppOptions = {}): TestApp {
     now: clock.now,
     logger: logs.logger,
     newRequestId: () => 'req-fixed-id',
-    newNonce: () => 'a1b2c3d4e5f60718',
+    newNonce: () => TEST_NONCE,
   };
   return { app: buildApp(config, deps), config, gateway, clock, logs };
 }

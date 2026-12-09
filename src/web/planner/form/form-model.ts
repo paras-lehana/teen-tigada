@@ -6,6 +6,7 @@
  * on the limits (the final word is core's `eventDetailsSchema`). Boundary: pure; `today` is passed
  * in (the page reads India's date), and the markup is EventForm's.
  */
+import { PAST_DATE_MESSAGE, isPastDate } from '../../../core/dates.js';
 import {
   type EventDetails,
   MAX_BUDGET_INR,
@@ -17,7 +18,6 @@ import {
   hhmmSchema,
   isoDateSchema,
 } from '../../../core/schemas/index.js';
-import { PAST_DATE_MESSAGE, isPastDate } from '../../../core/dates.js';
 import { formatInr } from '../../../core/format.js';
 
 /** Everything the reader typed or picked, as text. `venue` starts on indoor, the rest empty. */

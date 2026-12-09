@@ -1,17 +1,12 @@
 /**
  * The gateway transport: the `/byok` request it sends (free tier only, JSON mode, keys in their
- * places, no redirects, plain-text messages, reasoning effort only when configured), the exact
- * bodies the agents send, how it reads a completion, and how it classifies a 429.
+ * places, no redirects, plain-text messages, reasoning effort only when configured), how it reads
+ * a completion, and how it classifies a 429.
  */
-import { createHash } from 'node:crypto';
-import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { INDIA_TIME_ZONE, addDaysIso, localDate } from '../../core/dates.js';
-import { workhorseOffline } from '../../core/planner/offline.js';
-import { eventDetailsSchema } from '../../core/schemas/planner.js';
 import { GEMINI_UPSTREAM_URL, type LlmConfig } from '../config.js';
 import { createGatewayTransport, quotaWindowOf } from '../genai/gateway.js';
-import { AI_ENV, SECRETS, START_MS, completion, failure, fakeGateway, makeApp } from './helpers.js';
+import { SECRETS, completion, failure, fakeGateway } from './helpers.js';
 
 const LLM: LlmConfig = {
   serviceUrl: 'https://gateway.example.com/',
@@ -83,28 +78,6 @@ describe('createGatewayTransport', () => {
       ok: false,
       error: expected,
     });
-  });
-});
-
-describe('the /byok bodies the agents send', () => {
-  it('stay byte-identical to the ones recorded at e75e7d2', async () => {
-    const today = localDate(START_MS, INDIA_TIME_ZONE);
-    const event = {
-      eventType: 'family_function',
-      date: addDaysIso(today, 45),
-      budget: 300_000,
-      guests: 250,
-      venue: 'outdoor',
-    } as const;
-    const plan = workhorseOffline(eventDetailsSchema.parse(event), today);
-    const { app, gateway } = makeApp({ env: AI_ENV });
-    await request(app).post('/api/trio/mastermind').send({ event });
-    await request(app).post('/api/trio/advocate').send({ event, plan });
-    const sent = gateway.calls.map(({ init }) => (typeof init.body === 'string' ? init.body : ''));
-    expect(sent).toHaveLength(4);
-    expect(createHash('sha256').update(sent.join('\n')).digest('hex')).toBe(
-      '16119725916db6e428e067ef5fcaad44bd081b7d3fb9e60eb6d7e564d3be8bbf',
-    );
   });
 });
 
