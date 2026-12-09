@@ -2,9 +2,9 @@
  * The event-day schedule as a timeline table: time, what happens, who.
  *
  * Responsibility: one row per block in time order, with the time as the row header so a screen
- * reader says it with each cell; plan.css draws the timeline (time chips, line and dots) on the
- * same table. Boundary: display only; the three columns are short enough to
- * wrap inside a 390 px screen, so the table never needs a scroll region.
+ * reader says it with each cell; plan-schedule.css draws the timeline (time chips, line and
+ * dots) on the same table. Boundary: display only; the three columns are short enough to wrap
+ * inside a 390 px screen, so the table never needs a scroll region.
  */
 import type { ReactElement } from 'react';
 import type { EventPlan } from '../../../core/schemas/index.js';

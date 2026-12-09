@@ -26,7 +26,7 @@ import { createSingleFlight } from './single-flight.js';
 
 /** Answers kept: a demo day's worth of distinct inputs, a few hundred kilobytes at most. */
 const CACHE_MAX_ENTRIES = 200;
-/** Thirty minutes: long enough for a judge to re-run a sample, short enough to pick up a fix. */
+/** Thirty minutes: long enough to re-run a sample from the cache, short enough to pick up a fix. */
 const CACHE_TTL_MS = 30 * 60_000;
 /**
  * Worth trying the next model: 400 (a model rejecting an option), 404 (model not offered to this

@@ -1,6 +1,6 @@
 {
   "name": "teen-tigada",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.",
   "license": "MIT",

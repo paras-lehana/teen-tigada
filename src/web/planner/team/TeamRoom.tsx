@@ -4,8 +4,8 @@
  * Responsibility: show the Mastermind, the Workhorse and the Devil's Advocate side by side with
  * the working one highlighted, a busy state (with the slow-model hint) while a call is out, the
  * transcript, and a failure with a retry that keeps the turns so far. Before a run, the empty
- * state carries a decorative triangle of the three agents' dots (aria-hidden, drawn by team.css).
- * Boundary: display only; the run and its state come from use-trio.ts.
+ * state carries a decorative triangle of the three agents' dots (aria-hidden, drawn by
+ * team-empty.css). Boundary: display only; the run and its state come from use-trio.ts.
  */
 import { type ReactElement, useId } from 'react';
 import { EmptyState } from '../../components/EmptyState.js';

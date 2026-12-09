@@ -4,8 +4,8 @@
  * Responsibility: one decorative drawing of the method. Mastermind at the top, Workhorse and
  * Devil's Advocate below, a marigold spark that travels Mastermind → Workhorse → Devil's Advocate
  * and back, and each agent's ring glowing as the spark reaches it. Boundary: decoration only
- * (aria-hidden); the words around it say the same thing. Motion lives in hero.css and stops under
- * reduced motion.
+ * (aria-hidden); the words around it say the same thing. Motion lives in hero-art.css and stops
+ * under reduced motion.
  */
 import type { ReactElement } from 'react';
 

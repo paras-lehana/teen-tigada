@@ -4,7 +4,7 @@
  *
  * Responsibility: show where the money goes in words and numbers first (amount and percentage),
  * with the bars as SVG `<rect x width>` attributes as the quick-read extra (decorative, hidden from
- * screen readers), never an inline style. Each category keeps one colour (plan.css).
+ * screen readers), never an inline style. Each category keeps one colour (plan-budget.css).
  * Boundary: display only; the arithmetic (shares and offsets) is plan-view-model.ts's and the
  * rounding is core's format.ts.
  */

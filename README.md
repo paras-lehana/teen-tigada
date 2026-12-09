@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.2.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.2.1 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
 
 ## What's new here
 
@@ -25,7 +25,7 @@ turn, every objection, who raised it (code or AI) and every fix appears live in 
 
 ```bash
 curl -s https://teen-tigada.lehana.in/api/health
-# {"status":"ok","version":"0.2.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}}
+# {"status":"ok","version":"0.2.1","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]}}
 ```
 
 ## What it does
@@ -113,6 +113,7 @@ the prompts where real inputs broke them. Every prompt that shaped Teen Tigada, 
 ```bash
 npm install && npm run build && npm start   # http://localhost:8080; with no keys, every agent answers offline (labelled)
 npm run verify                               # type-check, lint, format, duplicate check, tests with coverage, build
+npm run check                                # verify, then the browser journeys and accessibility scans
 ```
 
 Optional: copy `.env.example` to `.env` to connect a model. Every variable is optional.

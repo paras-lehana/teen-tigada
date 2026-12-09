@@ -15,7 +15,7 @@ import { z } from 'zod';
 
 /** This file sits in src/core/__tests__, three levels below the repository root. */
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-/** The documents an evaluator reads first; both are checked for dead references. */
+/** The documents a reader opens first; both are checked for dead references. */
 const LINKED_DOCS = ['README.md', 'PROMPTS.md'] as const;
 /** Folders that are never published: a reference into one is dead on GitHub even if it exists here. */
 const UNPUBLISHED_DIRS: ReadonlySet<string> = new Set([

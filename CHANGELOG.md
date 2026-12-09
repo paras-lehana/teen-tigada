@@ -5,6 +5,39 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.2.1] - 2026-12-09
+
+A clean-up of the code with no change to what you see or to what the model receives: the page
+markup of 10 views, the computed styles of 50 view, size and theme combinations, and all 18
+requests the three samples send to the model were compared before and after, and are identical.
+
+### Changed
+
+- The Devil's Advocate's review records its outcome ("approved", "sent back", "stopped") as data;
+  the team room's stamps read that field instead of matching words in the summary.
+- The numbers in the prompts (the plan areas, 60-character labels, at most four risks, the quiet
+  hours) come from the same constants the rules check; every prompt and JSON Schema sent to the
+  model is unchanged, byte for byte.
+- One past-date rule and message in `src/core/dates.ts`, shared by the server and the form.
+- The planner's run loop returns early instead of throwing to stop, and new tests pin down every
+  report, failure and stop.
+- The server parses JSON with Express's own parser and the same 32 kB limit; the agents' jobs
+  live in their own file beside the routes.
+- The long style sheets are split by section (schedule, budget, checks, hero drawing, team status,
+  empty state, issues) in the same cascade order, and raw colours became named tokens.
+- `npm run check` runs the whole local gate: the Node version, a free port, verify, then the
+  browser journeys and accessibility scans.
+
+### Removed
+
+- Code the planner never used: generic helpers and barrel files, an attachments path from the
+  gateway to the job runner, unused schemas and limits, and a project-rename script.
+
+### Fixed
+
+- The smoke test calls a route that exists (`/api/trio/mastermind`) with a valid event and
+  requires steps in the answer.
+
 ## [0.2.0] - 2026-12-09
 
 ### Changed
