@@ -67,7 +67,8 @@
   /* System fonts only: no web-font request. Headings use an invitation-card serif. */
   --font-sans: system-ui, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'Noto Serif', Georgia, serif;
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'Noto Serif', Georgia, serif;
   /* Fluid type: phone sizes at 390 px, growing to desktop sizes by about 1440 px. */
   --text-sm: 0.9375rem;
   --text-base: 1rem;
