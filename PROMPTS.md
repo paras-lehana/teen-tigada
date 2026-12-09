@@ -122,7 +122,11 @@ rule is replaced by the rule-based repair, so fixing always ends. A date before 
 plain message. Tests for the offline path, the model path, a rejected model answer and a past date.
 ```
 
-**What came back:** {1 to 2 lines}. **What we changed next:** {1 line}.
+**What came back:** twelve small modules (tables, checks, rule-based agents, repair, prompts, answer checks) and
+the three routes, with a property test that breaks and repairs about 7,800 plans across every event type, budget,
+guest count, date and start time; every repaired plan passes the checks. **What we changed next:** a Workhorse fix
+that still leaves any high or medium rule problem is replaced by the rule-based repair, so one fix round always
+reaches approval on the rules; AI risks that quote a figure not in the event or plan are dropped.
 
 ## 5. Building the screens and the team room
 
@@ -146,7 +150,10 @@ Works at 390 px, keyboard alone, both colour themes, a strict content security p
 the empty form, the samples, the send-back-and-fix path, an error mid-way and the plan.
 ```
 
-**What came back:** {1 to 2 lines}. **What we changed next:** {1 line}.
+**What came back:** the form, the team room and the plan view in three folders, with tests for every state and
+browser checks at phone and laptop sizes with an accessibility scan while a plan is showing; the team also stops
+early when the only open problems are ones the user must decide. **What we changed next:** nothing before going
+live; the next changes came from testing hard inputs on the live site.
 
 ## 6. The About page
 
