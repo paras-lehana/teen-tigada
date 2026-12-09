@@ -46,12 +46,23 @@ export interface TrioRun {
 
 export const UNEXPECTED_STOP_MESSAGE = 'The team stopped unexpectedly. Please try again.';
 
-/** One run's shared state: the turns so far and the way to report a step. */
+/** One run's shared state: the turns so far, the way to report a step, and why it ended early. */
 interface RunState {
   readonly event: EventDetails;
   readonly signal: AbortSignal;
   readonly turns: Turn[];
   readonly show: (active: AgentId | null, error?: string, result?: TrioResult) => void;
+  /**
+   * The failed call's words. runTrio reports them after its guard, so a report callback that
+   * throws on them rejects the run rather than being taken for an unexpected stop.
+   */
+  failure: string | undefined;
+}
+
+/** The Mastermind's steps and the Workhorse's first plan from them. */
+interface Drafted {
+  readonly steps: MastermindOutput;
+  readonly plan: EventPlan;
 }
 
 /** A plan that has been through the Advocate at least once. */
@@ -61,13 +72,13 @@ interface Checked {
 }
 
 /**
- * The reply's value, or undefined when the run ends here: a failed call reports its words, and a
- * stopped run reports nothing (its newer run owns the page).
+ * The reply's value, or undefined when the run ends here: a failed call leaves its words on
+ * `run.failure`, and a stopped run leaves nothing (its newer run owns the page).
  */
-function valueOf<T>(result: ApiResult<T>, run: RunState): T | undefined {
+function valueOrEnd<T>(result: ApiResult<T>, run: RunState): T | undefined {
   if (run.signal.aborted) return undefined;
   if (!result.ok) {
-    run.show(null, result.error.message);
+    run.failure = result.error.message;
     return undefined;
   }
   return result.value;
@@ -88,51 +99,57 @@ function needsFix(review: Review, round: number): boolean {
 /** Asks the Advocate about `plan` and records its turn. */
 async function check(run: RunState, plan: EventPlan, round: number): Promise<Review | undefined> {
   run.show('advocate');
-  const reply = valueOf(await askAdvocate({ event: run.event, plan, round }, run.signal), run);
+  const reply = valueOrEnd(await askAdvocate({ event: run.event, plan, round }, run.signal), run);
   if (reply === undefined) return undefined;
   run.turns.push(advocateTurn(reply, round, needsFix(reply.review, round)));
   return reply.review;
 }
 
-/** The Mastermind's steps and the Workhorse's first plan from them. */
-async function draft(
-  run: RunState,
-): Promise<{ steps: MastermindOutput; plan: EventPlan } | undefined> {
+/** The Mastermind's steps and the Workhorse's first plan; undefined when the run ended. */
+async function draft(run: RunState): Promise<Drafted | undefined> {
   const { event, signal, turns } = run;
   run.show('mastermind');
-  const mind = valueOf(await askMastermind({ event }, signal), run);
+  const mind = valueOrEnd(await askMastermind({ event }, signal), run);
   if (mind === undefined) return undefined;
   turns.push(mastermindTurn(mind));
   const steps = mind.steps;
 
   run.show('workhorse');
-  const first = valueOf(await askWorkhorse({ event, steps }, signal), run);
+  const first = valueOrEnd(await askWorkhorse({ event, steps }, signal), run);
   if (first === undefined) return undefined;
   turns.push(workhorseTurn(first, 0, []));
   return { steps, plan: first.plan };
 }
 
-/** Reviews `plan`, then sends it back for fixes while the Advocate asks and rounds are left. */
-async function reviewAndFix(
-  run: RunState,
-  steps: MastermindOutput,
-  firstPlan: EventPlan,
-): Promise<Checked | undefined> {
+/**
+ * Reviews `drafted.plan`, then sends the latest plan back for fixes while the Advocate asks and
+ * rounds are left; undefined when the run ended.
+ */
+async function reviewAndFix(run: RunState, drafted: Drafted): Promise<Checked | undefined> {
   const { event, signal, turns } = run;
-  let plan = firstPlan;
-  let round = 0;
-  let review = await check(run, plan, round);
-  while (review !== undefined && needsFix(review, round)) {
-    round += 1;
+  const { steps } = drafted;
+  let plan = drafted.plan;
+  for (let round = 0; ; round += 1) {
+    const review = await check(run, plan, round);
+    if (review === undefined) return undefined;
+    if (!needsFix(review, round)) return { plan, review };
     const issues = fixableIssues(review);
     run.show('workhorse');
-    const fix = valueOf(await askWorkhorse({ event, steps, previous: plan, issues }, signal), run);
+    const fix = valueOrEnd(
+      await askWorkhorse({ event, steps, previous: plan, issues }, signal),
+      run,
+    );
     if (fix === undefined) return undefined;
-    turns.push(workhorseTurn(fix, round, issues));
+    turns.push(workhorseTurn(fix, round + 1, issues));
     plan = fix.plan;
-    review = await check(run, plan, round);
   }
-  return review === undefined ? undefined : { plan, review };
+}
+
+/** The drafted plan after its review and fix rounds; undefined when the run ended. */
+async function draftAndReview(run: RunState): Promise<Checked | undefined> {
+  const drafted = await draft(run);
+  if (drafted === undefined) return undefined;
+  return reviewAndFix(run, drafted);
 }
 
 /**
@@ -145,17 +162,18 @@ export async function runTrio({ event, today, signal, report }: TrioRun): Promis
   const show = (active: AgentId | null, error?: string, result?: TrioResult): void => {
     if (!signal.aborted) report({ turns: [...turns], active, error, result });
   };
-  const run: RunState = { event, signal, turns, show };
+  const run: RunState = { event, signal, turns, show, failure: undefined };
 
   try {
-    const first = await draft(run);
-    if (first === undefined) return;
-    const checked = await reviewAndFix(run, first.steps, first.plan);
-    if (checked === undefined) return;
-    show(null, undefined, { event, plan: checked.plan, review: checked.review, today });
+    const checked = await draftAndReview(run);
+    if (checked !== undefined) {
+      show(null, undefined, { event, plan: checked.plan, review: checked.review, today });
+    }
   } catch {
     // Expected failures come back as results above; only a bug in this file, an agent client or
     // the report callback lands here, and the reader still gets a way out.
     show(null, UNEXPECTED_STOP_MESSAGE);
+    return;
   }
+  if (run.failure !== undefined) show(null, run.failure);
 }

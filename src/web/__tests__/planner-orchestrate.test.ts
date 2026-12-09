@@ -1,7 +1,8 @@
 /**
  * The trio's run outside React (`runTrio`), with the three agent calls faked: every report in
  * order on the send-back path, the requests it sends, the fix-round cap, a failed or crashing call
- * at each step, a stop before or during each step, and a report callback that throws.
+ * at each step, a stop before or during each step, and a report callback that throws (on a step's
+ * report or on a failure's report).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type EventPlan, MAX_FIX_ROUNDS, type Review } from '../../core/schemas/index.js';
@@ -41,17 +42,20 @@ type Twist = 'fail' | 'throw' | 'abort' | 'abort-fail' | 'abort-throw';
 interface Setup {
   /** Which report (0-5) stops the run from inside the callback. */
   readonly abortAtReport?: number;
-  /** Which report (0-5) throws, once. */
+  /** Which report (counted from 0) throws, once. */
   readonly throwAtReport?: number;
+  readonly throwAlways?: boolean;
   readonly abortFirst?: boolean;
 }
 
 let controller: AbortController;
 let calls: AgentId[];
+let reports: Progress[];
 
 beforeEach(() => {
   controller = new AbortController();
   calls = [];
+  reports = [];
   agents.askMastermind.mockReset();
   agents.askWorkhorse.mockReset();
   agents.askAdvocate.mockReset();
@@ -80,16 +84,16 @@ function scriptSendBack(twistAt = -1, twist: Twist = 'fail'): void {
 
 /** Runs the trio and returns every report it made (a throwing report is recorded first). */
 async function runScripted(setup: Setup = {}): Promise<Progress[]> {
-  const reports: Progress[] = [];
   if (setup.abortFirst === true) controller.abort();
   await runTrio({
     event: EVENT,
     today: TODAY,
     signal: controller.signal,
-    report: (progress) => {
-      reports.push(progress);
-      if (reports.length - 1 === setup.abortAtReport) controller.abort();
-      if (reports.length - 1 === setup.throwAtReport) throw new Error('report crashed');
+    report: (update) => {
+      const index = reports.push(update) - 1;
+      if (index === setup.abortAtReport) controller.abort();
+      const crash = setup.throwAlways === true || index === setup.throwAtReport;
+      if (crash) throw new Error('report crashed');
     },
   });
   return reports;
@@ -105,7 +109,8 @@ function finished(turns: readonly Turn[], plan: EventPlan, review: Review): Prog
   return { turns, active: null, error: undefined, result };
 }
 
-const T = {
+/** The turns the send-back path is expected to record, in order. */
+const TURNS = {
   mind: mastermindTurn(MIND),
   draft: workhorseTurn(DRAFT, 0, []),
   sentBack: advocateTurn(SENT_BACK, 0, true),
@@ -113,17 +118,15 @@ const T = {
   approved: advocateTurn(APPROVED, 1, false),
 };
 
-/** The six reports of the send-back path; report k comes just before call k. */
-const SEND_BACK_REPORTS: readonly Progress[] = [
-  progress([], 'mastermind'),
-  progress([T.mind], 'workhorse'),
-  progress([T.mind, T.draft], 'advocate'),
-  progress([T.mind, T.draft, T.sentBack], 'workhorse'),
-  progress([T.mind, T.draft, T.sentBack, T.fixed], 'advocate'),
-  finished([T.mind, T.draft, T.sentBack, T.fixed, T.approved], FIXED.plan, APPROVED.review),
-];
 const CALL_ORDER = ['mastermind', 'workhorse', 'advocate', 'workhorse', 'advocate'] as const;
 const STEPS = [0, 1, 2, 3, 4];
+const PATH = [TURNS.mind, TURNS.draft, TURNS.sentBack, TURNS.fixed, TURNS.approved];
+
+/** The six reports of the send-back path; report k (with the k turns so far) precedes call k. */
+const SEND_BACK_REPORTS: readonly Progress[] = [
+  ...CALL_ORDER.map((agent, k) => progress(PATH.slice(0, k), agent)),
+  finished(PATH, FIXED.plan, APPROVED.review),
+];
 
 /** The reports up to and including report k, then the run's end with `error`. */
 function endedAt(step: number, error: string): Progress[] {
@@ -159,9 +162,8 @@ describe('runTrio: a full run', () => {
     agents.askMastermind.mockImplementation(() => answer('mastermind', MIND));
     agents.askWorkhorse.mockImplementation(() => answer('workhorse', DRAFT));
     agents.askAdvocate.mockImplementation(() => answer('advocate', back));
-    const reports = await runScripted();
-
-    const turns: Turn[] = [T.mind, T.draft, advocateTurn(back, 0, true)];
+    await runScripted();
+    const turns: Turn[] = [TURNS.mind, TURNS.draft, advocateTurn(back, 0, true)];
     for (let round = 1; round <= MAX_FIX_ROUNDS; round += 1) {
       turns.push(workhorseTurn(DRAFT, round, [issueFixture()]));
       turns.push(advocateTurn(back, round, round < MAX_FIX_ROUNDS));
@@ -178,7 +180,7 @@ describe('runTrio: a full run', () => {
     agents.askAdvocate.mockImplementationOnce(() => answer('advocate', back));
     expect(await runScripted()).toStrictEqual([
       ...SEND_BACK_REPORTS.slice(0, 3),
-      finished([T.mind, T.draft, advocateTurn(back, 0, false)], DRAFT.plan, back.review),
+      finished([TURNS.mind, TURNS.draft, advocateTurn(back, 0, false)], DRAFT.plan, back.review),
     ]);
     expect(calls).toEqual(CALL_ORDER.slice(0, 3));
   });
@@ -210,9 +212,8 @@ describe('runTrio: a stopped run reports nothing more', () => {
 
   it.each(STEPS)('stopped just before call %i', async (step) => {
     scriptSendBack();
-    expect(await runScripted({ abortAtReport: step })).toStrictEqual(
-      SEND_BACK_REPORTS.slice(0, step + 1),
-    );
+    await runScripted({ abortAtReport: step });
+    expect(reports).toStrictEqual(SEND_BACK_REPORTS.slice(0, step + 1));
     expect(calls).toEqual(CALL_ORDER.slice(0, step + 1));
   });
 
@@ -226,23 +227,23 @@ describe('runTrio: a stopped run reports nothing more', () => {
 describe('runTrio: a report callback that throws', () => {
   it.each([0, 1, 2, 3, 4, 5])('report %i throwing once ends the run unexpectedly', async (step) => {
     scriptSendBack();
-    expect(await runScripted({ throwAtReport: step })).toStrictEqual(
-      endedAt(step, UNEXPECTED_STOP_MESSAGE),
-    );
+    await runScripted({ throwAtReport: step });
+    expect(reports).toStrictEqual(endedAt(step, UNEXPECTED_STOP_MESSAGE));
     expect(calls).toEqual(CALL_ORDER.slice(0, step));
+  });
+
+  it.each(STEPS)('the failure report of call %i throwing once rejects the run', async (step) => {
+    scriptSendBack(step, 'fail');
+    await expect(runScripted({ throwAtReport: step + 1 })).rejects.toThrow('report crashed');
+    expect(reports).toStrictEqual(endedAt(step, FAILURE.message));
+    expect(calls).toEqual(CALL_ORDER.slice(0, step + 1));
   });
 
   it('a report that always throws rejects the run with its error', async () => {
     scriptSendBack();
-    const report = vi.fn((): void => {
-      throw new Error('report crashed');
-    });
-    const run = runTrio({ event: EVENT, today: TODAY, signal: controller.signal, report });
-    await expect(run).rejects.toThrow('report crashed');
-    expect(report.mock.calls).toEqual([
-      [progress([], 'mastermind')],
-      [progress([], null, UNEXPECTED_STOP_MESSAGE)],
-    ]);
+    await expect(runScripted({ throwAlways: true })).rejects.toThrow('report crashed');
+    const stopped = progress([], null, UNEXPECTED_STOP_MESSAGE);
+    expect(reports).toStrictEqual([progress([], 'mastermind'), stopped]);
     expect(calls).toEqual([]);
   });
 });
