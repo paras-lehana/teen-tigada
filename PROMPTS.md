@@ -5,7 +5,7 @@ can trust. We wrote the shapes every agent hands to the next before any feature 
 clear prompt, and made the "checking" agent half code, half AI, so the hard mistakes are caught by rules that cannot
 be talked out of them. Prompts are shown in order, lightly edited for readability; references to our own tooling are
 written out in full. We started from our own generic starter kit (project setup, security headers, test harness, AI
-gateway client); everything specific to this problem was built during the event. Tools: {TOOLS_ACTUALLY_USED}.
+gateway client); everything specific to this problem was built during the event. Tools: Claude Code to write and test the code; the Gemini API (free tier) inside the app.
 
 ## Timeline
 
@@ -16,9 +16,10 @@ gateway client); everything specific to this problem was built during the event.
 | 3   | 10:18      | The contract between the agents                 | [3](#3-the-contract-between-the-agents)                    |
 | 4   | 10:22      | Building the rules and the three agents         | [4](#4-building-the-rules-and-the-three-agents)            |
 | 5   | 10:22      | Building the screens and the team room          | [5](#5-building-the-screens-and-the-team-room)             |
-| 6   | {10:35}    | The About page (in Google Antigravity)          | [6](#6-the-about-page)                                     |
+| 6   | 11:23      | The About page                                  | [6](#6-the-about-page)                                     |
 | 7   | 10:56      | Going live                                      | [7](#7-going-live)                                         |
 | 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections) |
+| 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)        |
 
 ## 1. Understanding the problem
 
@@ -157,15 +158,25 @@ live; the next changes came from testing hard inputs on the live site.
 
 ## 6. The About page
 
-**Goal:** {an honest "how it works" page}. Built in Google Antigravity.
+**Goal:** an honest "how it works" page that a first-time visitor reads once, with nothing the app does not do.
 
 **Prompt**
 
 ```text
-{the prompt as pasted into Antigravity}
+Rewrite the About page for this planner. Heading "How Teen Tigada works", then the pitch. One line on the name: the
+saying "teen tigada, kaam bigada" means three people spoil the work; here three agents check each other, so the plan
+comes out right. A card for the three agents and what each one does, with the number of fix rounds read from the
+shared limits, not typed again. A card for what the Devil's Advocate checks, in two lists: "checked by code, every
+time" (the budget adds up exactly with at least 5% spare, food money per guest, clashing or out-of-order timings,
+tasks already too late, a funded line with no task, no outdoor loudspeakers after 10 PM under the Noise Pollution
+(Regulation and Control) Rules, 2000) and "reviewed by the AI" (weather, permissions, safety, food, the user's notes),
+and say that problems only the user can solve show as "Needs your decision". Keep who wrote each answer, privacy and
+the AI set-up. Remove anything the app does not do. End with "Information, not advice". No inline styles.
 ```
 
-**What came back:** {…}. **What we changed next:** {…}.
+**What came back:** the page in one file, every rule it names matching a check in the code, and the starter kit's
+generic line about a panel this app does not have removed. **What we changed next:** nothing; the web tests stayed
+green.
 
 ## 7. Going live
 
@@ -212,6 +223,22 @@ already covers, even in other words. Add a test that a high AI risk sends the pl
 
 **What came back:** the review takes the round number; a test covers both rounds. **What we changed next:** re-ran
 the hard inputs on the live site: all eight valid events approved, the past date refused.
+
+### Fix 2: advice that disappeared on approval
+
+**Goal:** an approved plan that still shows the advice from its last review.
+
+**Prompt**
+
+```text
+After Fix 1, an approved plan can still carry low-severity AI advice, but the plan view only lists open issues
+while the plan is sent back, so that advice vanished at the moment it was most useful. On an approved plan, show the
+team's remaining issues under "Worth checking", with one line saying it does not block the plan; keep "Needs your
+decision" as it is. Add a test with an approved review that carries one piece of advice.
+```
+
+**What came back:** a "Worth checking" group in the plan view and its test. **What we changed next:** nothing; the
+browser checks passed at both sizes.
 
 ## Prompts inside the app
 

@@ -134,7 +134,7 @@ E2E_BASE_URL=https://teen-tigada.lehana.in npm run e2e   # the same journeys aga
 Built solo during the PromptWars x Syntax Squad sprint, 9 Dec 2026: the problem statement was revealed at 09:00 IST and
 the commit history starts after it. We started from our own generic starter kit (project setup, security headers, test
 harness, AI gateway client); everything specific to this problem was built during the event. Built with
-{TOOLS_ACTUALLY_USED}.
+Claude Code (writing and testing the code) and the Gemini API free tier (inside the app).
 
 ## Licence
 
