@@ -93,6 +93,13 @@ describe('plan view: what the Devil’s Advocate checked', () => {
     expect(block.getByText('AI risk review')).toBeInTheDocument();
   });
 
+  it('shows the advice left on an approved plan without blocking it', () => {
+    showPlan(resultFixture('approved', [{ ...issueFixture(), severity: 'low' }]));
+    expect(screen.getByText('Approved')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Worth checking' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Still open' })).not.toBeInTheDocument();
+  });
+
   it('lists what is still open when the team could not settle it', () => {
     showPlan(resultFixture('send_back', [issueFixture()]));
     expect(screen.getByText('Not fully approved')).toBeInTheDocument();

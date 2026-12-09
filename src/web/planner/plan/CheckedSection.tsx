@@ -2,8 +2,8 @@
  * "Verified by the Devil's Advocate": how the last review ended and what still needs the reader.
  *
  * Responsibility: say plainly whether the plan was approved, list "Needs your decision" (issues
- * only the reader can settle, with the advice to act on) and, when the fix rounds ran out, the
- * problems still open. Boundary: display only; the split of issues is plan-math.ts's.
+ * only the reader can settle, with the advice to act on), the advice left on an approved plan
+ * and, when the fix rounds ran out, the problems still open. Boundary: display only; the split of issues is plan-math.ts's.
  */
 import type { ReactElement } from 'react';
 import type { Review } from '../../../core/schemas/index.js';
@@ -15,7 +15,7 @@ export interface CheckedSectionProps {
 }
 
 export function CheckedSection({ review }: CheckedSectionProps): ReactElement {
-  const { needsYou, stillOpen } = reviewBuckets(review);
+  const { needsYou, stillOpen, worthChecking } = reviewBuckets(review);
   const approved = review.verdict === 'approved';
   return (
     <div className="stack">
@@ -38,7 +38,14 @@ export function CheckedSection({ review }: CheckedSectionProps): ReactElement {
           <IssueList issues={stillOpen} />
         </div>
       )}
-      {needsYou.length === 0 && stillOpen.length === 0 ? (
+      {worthChecking.length === 0 ? null : (
+        <div>
+          <h4 className="group-title">Worth checking</h4>
+          <p>Advice from the last review. It does not block the plan.</p>
+          <IssueList issues={worthChecking} />
+        </div>
+      )}
+      {needsYou.length === 0 && stillOpen.length === 0 && worthChecking.length === 0 ? (
         <p>No open problems. Every rule the code checks passed.</p>
       ) : null}
     </div>

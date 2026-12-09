@@ -32,6 +32,8 @@ export interface ReviewBuckets {
   readonly needsYou: readonly ReviewIssue[];
   /** Issues the Workhorse could still fix, left open when the rounds ran out. */
   readonly stillOpen: readonly ReviewIssue[];
+  /** Advice left on an approved plan (the AI's later notes): worth a look, never blocking. */
+  readonly worthChecking: readonly ReviewIssue[];
 }
 
 /**
@@ -79,11 +81,11 @@ export function budgetSummary(plan: EventPlan, guests: number): BudgetSummary {
  * reviewBuckets(review).needsYou.length; // 1
  */
 export function reviewBuckets(review: Review): ReviewBuckets {
+  const teamIssues = review.issues.filter((issue) => issue.fixBy === 'workhorse');
+  const approved = review.verdict === 'approved';
   return {
     needsYou: review.issues.filter((issue) => issue.fixBy === 'you'),
-    stillOpen:
-      review.verdict === 'approved'
-        ? []
-        : review.issues.filter((issue) => issue.fixBy === 'workhorse'),
+    stillOpen: approved ? [] : teamIssues,
+    worthChecking: approved ? teamIssues : [],
   };
 }
