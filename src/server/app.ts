@@ -30,13 +30,15 @@ import { requireJson } from './middleware/require-json.js';
 import { requireSameOrigin } from './middleware/same-origin.js';
 import { registerExampleRoutes } from './routes/example.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
+import { registerTrioRoutes } from './routes/trio.js';
 import { registerStaticWeb } from './static-web.js';
 
 /**
- * Model-backed routes spend free-tier quota (15 requests a minute per model for the whole app),
- * so one person gets 10 a minute: one every six seconds is more than a reader can use.
+ * Model-backed routes spend free-tier quota. One plan takes up to six agent calls (Mastermind,
+ * Workhorse, Devil's Advocate, then up to two fix-and-review rounds), so one person gets 30 a
+ * minute: room for a plan and a couple of edits, while the cache absorbs repeats.
  */
-export const AI_REQUESTS_PER_MINUTE = 10;
+export const AI_REQUESTS_PER_MINUTE = 30;
 /** Everything else under /api: a page load makes a handful of calls. */
 export const API_REQUESTS_PER_MINUTE = 120;
 /** 4,000 characters of Devanagari is about 12 kB of UTF-8 JSON; 32 kB leaves room, no more. */
@@ -119,6 +121,7 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   // Spend quota only for this site's own pages, and at most AI_REQUESTS_PER_MINUTE per client.
   const aiGuards: readonly RequestHandler[] = [limiter(AI_REQUESTS_PER_MINUTE), requireSameOrigin];
   registerExampleRoutes(api, { runner, aiGuards });
+  registerTrioRoutes(api, { runner, aiGuards, now });
   api.use(notFound);
   app.use('/api', api);
 

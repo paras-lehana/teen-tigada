@@ -6,10 +6,13 @@
  */
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { INDIA_TIME_ZONE, addDaysIso, localDate } from '../../core/dates.js';
+import { mastermindOffline, workhorseOffline } from '../../core/planner/offline.js';
 import { healthResponseSchema } from '../../core/schemas/api.js';
+import { eventDetailsSchema } from '../../core/schemas/planner.js';
 import { AI_REQUESTS_PER_MINUTE } from '../app.js';
 import { SHELL_CACHE } from '../static-web.js';
-import { AI_ENV, SECRETS, TEST_MODELS, makeApp, webBuild } from './helpers.js';
+import { AI_ENV, SECRETS, START_MS, TEST_MODELS, makeApp, webBuild } from './helpers.js';
 
 const SUMMARISE = '/api/example/summarise';
 /** Just over the 32 kB JSON limit. */
@@ -157,12 +160,24 @@ describe('static web', () => {
   });
 });
 
+/** A valid event for the trio routes, after the fake clock's date in India. */
+const TRIO_TODAY = localDate(START_MS, INDIA_TIME_ZONE);
+const TRIO_EVENT = eventDetailsSchema.parse({
+  eventType: 'meetup',
+  date: addDaysIso(TRIO_TODAY, 30),
+  budget: 50_000,
+  guests: 40,
+});
+
 /**
  * Every model-backed POST route with a valid body. Add each product AI route here: app.ts hands
  * every AI route the same guards (`aiGuards`), and this table proves each route spreads them.
  */
 const AI_ROUTES: readonly (readonly [string, object])[] = [
   [SUMMARISE, { text: 'One short line to summarise.' }],
+  ['/api/trio/mastermind', { event: TRIO_EVENT }],
+  ['/api/trio/workhorse', { event: TRIO_EVENT, steps: mastermindOffline(TRIO_EVENT, TRIO_TODAY) }],
+  ['/api/trio/advocate', { event: TRIO_EVENT, plan: workhorseOffline(TRIO_EVENT, TRIO_TODAY) }],
 ];
 
 describe.each(AI_ROUTES)('AI route %s', (path, body) => {
