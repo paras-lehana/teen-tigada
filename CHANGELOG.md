@@ -5,6 +5,13 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.5.2] - 2026-12-14
+
+### Fixed
+
+- Demo tour: the waiting step said the plan comes "in under a minute with the AI"; a live run with the real models took
+  about a minute (today's runs: 43 to 63 s). It now says "about a minute".
+
 ## [0.5.1] - 2026-12-14
 
 ### Fixed

@@ -680,7 +680,7 @@ the "Home" link steps aside (the name already links home). Walking the tour on t
 phone, "Watch the three agents work" showed the form, because pressing "Plan my event" scrolled to the planner after
 the spotlight had scrolled to the team room; the action now runs first (version 0.5.1).
 
-| Measure                                          | 0.4.3                        | 0.5.1                                         |
+| Measure                                          | 0.4.3                        | 0.5.2                                         |
 | ------------------------------------------------ | ---------------------------- | --------------------------------------------- |
 | WhatsApp group messages Tigada answers           | only those starting "Tigada" | every message with words, and voice notes     |
 | A skipped group message in the log               | nothing                      | one line with the reason, never the text      |

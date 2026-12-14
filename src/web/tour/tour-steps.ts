@@ -35,7 +35,7 @@ export const TOUR_LABEL = 'Demo tour';
 export const TOUR_LINK_WORDS = 'Take the 2-minute demo tour';
 export const WAITING_TITLE = 'The three agents are still working';
 export const WAITING_BODY =
-  'The plan appears here in under a minute with the AI, in seconds without it. This step carries on by itself as soon as the plan is ready.';
+  'With the AI the plan takes about a minute; without it, a few seconds. This step carries on by itself as soon as the plan is ready.';
 export const STOPPED_TITLE = 'The run stopped';
 export const STOPPED_BODY =
   'Press "Try again" in the team room, then carry on. You can also end the tour and plan your own event.';
