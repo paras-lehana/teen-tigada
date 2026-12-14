@@ -629,9 +629,10 @@ models (once by the word reader), filled the form every time, so the fix went in
 within 100 s with a plain "please try again" (version 0.4.1). Reading the 14 saved demo answers then showed one more
 thing: Tigada's lead line is written before the tool runs, and over a rain drill it said the Devil's Advocate
 suggested moving indoors while the drill's steps said cover up and start later. The router now writes only what it is
-doing, never the result (version 0.4.2).
+doing, never the result (version 0.4.2). Last, the landing check on the live site at phone size: the new "Try to
+break it" box used 15 px text, which makes iPhone Safari zoom the page; it is 16 px now (version 0.4.3).
 
-| Measure                                          | 0.3.2         | 0.4.2                                                        |
+| Measure                                          | 0.3.2         | 0.4.3                                                        |
 | ------------------------------------------------ | ------------- | ------------------------------------------------------------ |
 | Ways to ask                                      | the form      | the form, a chat, voice, a WhatsApp group, an API with a key |
 | Tools the assistant runs                         | no assistant  | 12                                                           |

@@ -56,10 +56,11 @@
   background: var(--color-accent-soft);
 }
 
+/* 16 px or more: iPhone Safari zooms the whole page into a smaller field when it takes focus. */
 textarea.shield-try__text {
   min-height: 6rem;
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   overflow-wrap: anywhere;
 }
 

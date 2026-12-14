@@ -5,6 +5,13 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.4.3] - 2026-12-14
+
+### Fixed
+
+- "Try to break it": the text box uses 16 px text, so iPhone Safari no longer zooms the page when it is tapped (found
+  by the landing check at 390×844).
+
 ## [0.4.2] - 2026-12-14
 
 ### Fixed
