@@ -14,13 +14,13 @@ const LOCAL_PORT = 8080;
 
 /**
  * Per journey: against a live deployment one AI step can wait out every model attempt in turn
- * (models x LLM_TIMEOUT_MS: 2 x 25 s by default) before the offline answer renders, plus the
- * journey's other steps.
+ * (models x LLM_TIMEOUT_MS: 3 x 25 s with Vertex in front) before the offline answer renders, plus
+ * the journey's other steps.
  */
-const E2E_TEST_TIMEOUT_MS = 90_000;
+const E2E_TEST_TIMEOUT_MS = 150_000;
 
-/** Per assertion: every model attempt (2 x 25 s) plus 10 s for the page to render the answer. */
-const E2E_EXPECT_TIMEOUT_MS = 60_000;
+/** Per assertion: every model attempt (3 x 25 s) plus 15 s for the page to render the answer. */
+const E2E_EXPECT_TIMEOUT_MS = 90_000;
 
 /** `npm start` serves an existing build, so two minutes covers even a cold first start. */
 const SERVER_START_TIMEOUT_MS = 120_000;

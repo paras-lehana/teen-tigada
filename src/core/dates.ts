@@ -16,8 +16,9 @@ const MS_PER_DAY = 86_400_000;
 const TWO_DIGITS = 2;
 const HOURS_PER_DAY = 24;
 /** The 12-hour clock turns from AM to PM, and back to 12, at this hour. */
-const HOURS_PER_HALF_DAY = 12;
+export const HOURS_PER_HALF_DAY = 12;
 export const MINUTES_PER_HOUR = 60;
+export const MS_PER_SECOND = 1_000;
 export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 /** `YYYY-MM-DD` is the first ten characters of an ISO timestamp. */
 const ISO_DATE_LENGTH = 10;

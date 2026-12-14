@@ -3,9 +3,9 @@
  *
  * Responsibility: the order a first-time visitor needs. The hero states the job, proves it with
  * an example run and offers the action; "How it works" names the three agents; the planner does
- * the job; the rule list and the questions answer the doubts; the closing band repeats the
- * action. Arriving from another page with #plan (the About page's closing link) jumps to the
- * planner's first field. Boundary: composition only. The planner owns its state, and the words
+ * the job; the rule list, "Try to break it" (the assistant's shield, tested live) and the
+ * questions answer the doubts; the closing band repeats the action. Arriving from another page
+ * with #plan (the About page's closing link) jumps to the planner's first field. Boundary: composition only. The planner owns its state, and the words
  * live in home/home-content.ts.
  */
 import { type ReactElement, useEffect } from 'react';
@@ -17,6 +17,7 @@ import { HowItWorks } from '../home/HowItWorks.js';
 import { HERO_PROOFS } from '../home/home-content.js';
 import { PlanLink, jumpToPlanner } from '../home/PlanLink.js';
 import { RuleChecks } from '../home/RuleChecks.js';
+import { TryToBreakIt } from '../home/TryToBreakIt.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { usePageTitle } from '../lib/use-page-title.js';
 import { PlannerJob } from '../planner/PlannerJob.js';
@@ -65,6 +66,7 @@ export function HomePage(): ReactElement {
       <HowItWorks />
       <PlannerJob />
       <RuleChecks />
+      <TryToBreakIt />
       <Faq />
       <FinalCall />
     </div>

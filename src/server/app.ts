@@ -13,7 +13,8 @@ import compression from 'compression';
 import express, { type Express, type RequestHandler } from 'express';
 import { appError } from '../core/errors.js';
 import type { ServerConfig } from './config.js';
-import { createDailyBudget } from './genai/daily-budget.js';
+import { createAssistantParts } from './assistant/setup.js';
+import { type DailyBudget, createDailyBudget } from './genai/daily-budget.js';
 import { createGatewayTransport } from './genai/gateway.js';
 import { createJobRunner } from './genai/job-runner.js';
 import { type LlmClient, createLlmClient, createOfflineLlmClient } from './genai/llm-client.js';
@@ -27,8 +28,13 @@ import { createRequestLog } from './middleware/request-log.js';
 import { requireJson } from './middleware/require-json.js';
 import { requireSameOrigin } from './middleware/same-origin.js';
 import { permissionsPolicy, securityHeaders } from './middleware/security-headers.js';
+import { registerArenaRoute } from './routes/arena.js';
+import { registerAssistantRoutes } from './routes/assistant.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
+import { registerToolApi } from './routes/tool-api.js';
 import { registerTrioRoutes } from './routes/trio.js';
+import { registerVoiceRoute } from './routes/voice.js';
+import { registerWhatsAppRoute } from './routes/whatsapp.js';
 import { registerStaticWeb } from './static-web.js';
 
 /**
@@ -63,8 +69,21 @@ const noStore: RequestHandler = (_req, res, next) => {
   next();
 };
 
-/** The LLM client the config asks for: the gateway with failover, budget and cache, or offline. */
-function llmClientFor(config: ServerConfig, deps: AppDeps): LlmClient {
+/**
+ * One daily budget for both clients, so the free allowance is counted once; models billed to the
+ * Vertex credit are not capped by it.
+ */
+function budgetFor(config: ServerConfig, now: () => number): DailyBudget {
+  const { llm } = config;
+  return createDailyBudget({
+    dailyLimit: llm?.dailyLimit ?? 0,
+    now,
+    uncapped: new Set(llm?.vertex?.models ?? []),
+  });
+}
+
+/** The planner's LLM client: the gateway with failover, budget and cache, or offline. */
+function llmClientFor(config: ServerConfig, deps: AppDeps, budget: DailyBudget): LlmClient {
   const { llm } = config;
   if (llm === undefined) return createOfflineLlmClient();
   return createLlmClient({
@@ -72,7 +91,7 @@ function llmClientFor(config: ServerConfig, deps: AppDeps): LlmClient {
     models: llm.models,
     timeoutMs: config.llmTimeoutMs,
     now: deps.now,
-    budget: createDailyBudget({ dailyLimit: llm.dailyLimit, now: deps.now }),
+    budget,
   });
 }
 
@@ -83,8 +102,10 @@ function llmClientFor(config: ServerConfig, deps: AppDeps): LlmClient {
  */
 export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   const { now, logger } = deps;
-  const llm = llmClientFor(config, deps);
+  const budget = budgetFor(config, now);
+  const llm = llmClientFor(config, deps, budget);
   const runner = createJobRunner({ llm, newNonce: deps.newNonce, logger });
+  const assistant = createAssistantParts(config, { ...deps, budget, plannerLlm: llm, runner });
   const limiter = (perMinute: number): RequestHandler =>
     createRateLimiter({ perMinute, now, keyOf: (req) => clientKeyOf(req).key });
 
@@ -100,11 +121,32 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
 
   const api = express.Router();
   api.use(limiter(API_REQUESTS_PER_MINUTE), noStore);
+  // Spend quota only for this site's own pages, and at most AI_REQUESTS_PER_MINUTE per client.
+  const aiLimiter = limiter(AI_REQUESTS_PER_MINUTE);
+  const aiGuards: readonly RequestHandler[] = [aiLimiter, requireSameOrigin];
+  const assistantDeps = { brain: assistant.brain, voice: assistant.voice, aiGuards, now };
+  // A recording and a forwarded voice note need more than 32 kB: these two parse their own bodies.
+  registerVoiceRoute(api, assistantDeps);
+  const { whatsapp } = config.services;
+  if (assistant.door !== undefined && whatsapp !== undefined) {
+    registerWhatsAppRoute(api, {
+      door: assistant.door,
+      secret: whatsapp.inboundSecret,
+      logger,
+      now,
+    });
+  }
   api.use(requireJson, express.json({ limit: BODY_LIMIT }));
   registerHealthRoute(api, healthReport(config, llm));
-  // Spend quota only for this site's own pages, and at most AI_REQUESTS_PER_MINUTE per client.
-  const aiGuards: readonly RequestHandler[] = [limiter(AI_REQUESTS_PER_MINUTE), requireSameOrigin];
   registerTrioRoutes(api, { runner, aiGuards, now });
+  registerAssistantRoutes(api, assistantDeps);
+  registerArenaRoute(api, { llm, aiGuards, newNonce: deps.newNonce });
+  registerToolApi(api, {
+    brain: assistant.brain,
+    keyHashes: config.services.apiKeyHashes,
+    limiter: aiLimiter,
+    now,
+  });
   api.use(notFound);
   app.use('/api', api);
 

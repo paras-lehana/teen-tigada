@@ -1,17 +1,14 @@
 /**
  * The shell around every page: landmarks and the skip link, the current page in the nav, the
- * theme toggle, the 404 page with its way home, the lazily loaded About page with the live AI
+ * 404 page with its way home, the lazily loaded About page with the live AI
  * set-up, and focus moving to the new page's heading after navigation.
  */
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PRODUCT } from '../../core/product.js';
 import { HEALTH_FAILED_WORDS, NO_MODEL_WORDS } from '../lib/ai-setup.js';
-import { THEME_STORAGE_KEY } from '../lib/theme.js';
 import { HEALTH_REPLY, jsonResponse, renderApp, stubFetch } from './helpers.js';
-
-const THEME_BUTTON = 'Dark theme';
 
 describe('layout', () => {
   it('has a skip link to main and the three landmarks', () => {
@@ -32,35 +29,6 @@ describe('layout', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
-  });
-});
-
-describe('theme toggle', () => {
-  it('starts light without a system preference, then switches and remembers', async () => {
-    stubFetch();
-    const user = userEvent.setup();
-    renderApp('/');
-    const toggle = screen.getByRole('button', { name: THEME_BUTTON });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-
-    await user.click(toggle);
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-  });
-
-  it('follows a dark system preference until the reader chooses', () => {
-    stubFetch();
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('dark') }));
-    renderApp('/');
-    expect(screen.getByRole('button', { name: THEME_BUTTON })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
   });
 });
 

@@ -2,8 +2,9 @@
  * The planner as one block for the home page: the form, the team room and the finished plan.
  *
  * Responsibility: wire the form to the run, put the form beside the team room (stacked on a
- * phone) with the plan below once it exists, and own the page's one polite live region (which
- * agent is working, "Your plan is ready.", a sample filling the form, or what Copy did).
+ * phone) with the plan and its toolkit below once it exists, and own the page's one polite live
+ * region (which agent is working, "Your plan is ready.", a sample filling the form, or what Copy
+ * or a toolkit tool did).
  * Boundary: composition only; the run and the typed values live in planner-session.tsx (above
  * the routes, so they outlast this page), markup in the parts.
  */
@@ -12,6 +13,7 @@ import type { EventDetails } from '../../core/schemas/index.js';
 import { Card } from '../components/Card.js';
 import { LiveRegion } from '../components/LiveRegion.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
+import { Toolkit } from '../toolkit/Toolkit.js';
 import { EventForm } from './form/EventForm.js';
 import type { Sample } from './form/samples.js';
 import { AGENTS, SUBMIT_LABEL } from './labels.js';
@@ -58,6 +60,7 @@ export function PlannerJob(): ReactElement {
       {state.result === undefined ? null : (
         <div className="planner__plan">
           <PlanView result={state.result} onNotice={setNote} />
+          <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
         </div>
       )}
       <LiveRegion message={note === '' ? statusWords(state) : note} />

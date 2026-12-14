@@ -8,6 +8,7 @@
  * provenance badge is found by its documented class, because its words change with the model.
  */
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import {
   type ConsoleMessage,
   expect,
@@ -46,7 +47,7 @@ const PROVENANCE_SELECTOR = '.badge--gemini, .badge--offline';
  * than a local one; raise this with the server's LLM_TIMEOUT_MS if live runs need it. Offline
  * answers arrive in milliseconds.
  */
-export const AI_WAIT_MS = 60_000;
+export const AI_WAIT_MS = 90_000;
 
 /** Upper bound on Tab presses to reach any control; the shell has well under this many stops. */
 const MAX_TAB_PRESSES = 40;
@@ -125,6 +126,42 @@ export async function settle(page: Page): Promise<void> {
       )
       .every((animation) => animation.playState === 'finished'),
   );
+}
+
+/** The axe rule sets every scan runs: WCAG 2.0, 2.1 and 2.2, levels A and AA. */
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+/** Impacts that fail the build; minor and moderate findings are reviewed by hand. */
+const BLOCKING_IMPACTS: ReadonlySet<string> = new Set(['serious', 'critical']);
+
+/**
+ * The serious and critical axe violations on the settled page, one readable line each.
+ * @example
+ * expect(await blockingViolations(page)).toEqual([]);
+ */
+export async function blockingViolations(page: Page): Promise<string[]> {
+  await settle(page);
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  return results.violations
+    .filter((violation) => BLOCKING_IMPACTS.has(violation.impact ?? ''))
+    .map((violation) => `${violation.id}: ${violation.help} (${String(violation.nodes.length)})`);
+}
+
+/**
+ * The blocking violations of the page as it stands, in the light and then the dark colour
+ * scheme, each marked with its scheme. One answer is scanned twice instead of asked for twice:
+ * the AI routes allow 30 requests a minute per client, and the whole suite is one client.
+ * @example
+ * await runSample(page);
+ * expect(await blockingViolationsInEachScheme(page)).toEqual([]);
+ */
+export async function blockingViolationsInEachScheme(page: Page): Promise<string[]> {
+  const found: string[] = [];
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const violation of await blockingViolations(page))
+      found.push(`${colorScheme}: ${violation}`);
+  }
+  return found;
 }
 
 /** The form's first field: empty when the page opens. */

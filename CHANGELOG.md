@@ -5,6 +5,52 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.4.0] - 2026-12-14
+
+The final round: a team of three, eight new tools under every plan, and Tigada, one assistant for the website, voice,
+WhatsApp and an API.
+
+### Added
+
+- **Tigada**, the assistant in the corner of every page: fills the planner's form from one sentence without running
+  it, starts the trio on "yes", and answers with one of 12 tools, showing the tool's card and opening its tab under the
+  plan. English, Hindi and Hinglish; typed or spoken (speech to text and replies read aloud); 👍/👎 on every answer;
+  page-aware starter questions and "Try these", one question per tool. When the model is unavailable, a word reader
+  picks the tool, labelled.
+- **The toolkit** under every plan: What if (guests, budget, date, start, venue or one block's time), Plan B drills
+  (rain, a late speaker, a power cut, a vendor no-show, a projector failure, a guest surge, food running short), Budget
+  risk (a seeded 1,000-run simulation: the chance of staying within budget, P50 and P90), Reality check (2026-27
+  holidays, festivals, exams and monsoon, plus permissions and letters), Event kit (invite, poster, sponsor email,
+  volunteers, registration), Tasks (owners, due dates, approvals, a reminder to forward), Solo vs Trio (one plain AI
+  call against the trio, both scored by the same 13 rules, with a replay of the trio's run) and the Plan passport (a
+  plan ID, a QR code and a link that re-checks the plan in the reader's browser, at `/passport`).
+- **Try to break it** on the home page: type an attack and watch the shield stop it before any model sees it, with a
+  count of attacks stopped.
+- **WhatsApp**: in the team's group, a message that starts with "Tigada" (or a reply to it, or a voice note) gets the
+  same answers as the website; typing dots while it works, never delaying the answer; a daily answer cap.
+- **Tool API** behind a key: `GET /api/v1/tools`, `POST /api/v1/tools/:name` and `POST /api/v1/chat`.
+- **Six background palettes** (Marigold, Peacock, Mehendi, Rangoli, Midnight, Paper), each in light, dark or the
+  device's choice, from a Theme button in the header; the choice is remembered.
+
+### Changed
+
+- Models: Gemini on Vertex AI (gemini-3.5-flash, then gemini-3.1-flash-lite) on Google Cloud trial credit first, the
+  Gemini API free tier (gemini-3.5-flash-lite) as failover. The free tier's daily count guard does not cap the Vertex
+  models.
+- Browser checks wait up to 90 s for an AI step (three models in turn, 25 s each, before the offline answer).
+- The theme toggle became the Theme picker.
+
+### Fixed
+
+- The word reader reads "for 300" and "40 kids" as the guest count, sends "Will we stay in budget?" to the budget
+  check, and asks for a plan first (or for a "yes" when the form is filled) instead of describing the product.
+- Voice: a silent recording answers "I could not hear that" instead of an error, and a voice key that times out no
+  longer stops the next key from being tried.
+- The chat launcher's accessible name starts with the words it shows ("Tigada · Online"), so voice control finds it
+  (WCAG 2.5.3).
+- The browser checks scan one answer in both colour schemes instead of planning it twice, which kept the suite's own
+  runs under the AI routes' 30 requests a minute; on a phone they expect the chat to close after it fills the form.
+
 ## [0.3.2] - 2026-12-09
 
 ### Fixed

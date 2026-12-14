@@ -103,6 +103,12 @@ export function fakeGateway(script: GatewayScript): FakeGateway {
   return { fetch: fetchFn, calls };
 }
 
+/** The URL a fetch was called with, whatever form the caller used. */
+export function requestUrl(input: Parameters<typeof fetch>[0]): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
+
 export interface LogSink {
   readonly logger: Logger;
   readonly lines: string[];

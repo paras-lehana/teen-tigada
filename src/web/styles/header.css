@@ -10,7 +10,7 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: light-dark(rgb(251 246 238 / 90%), rgb(21 17 28 / 90%));
+  background: color-mix(in srgb, var(--color-bg) 90%, transparent);
   backdrop-filter: blur(10px);
 }
 

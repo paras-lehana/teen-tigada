@@ -21,6 +21,19 @@ describe('createDailyBudget', () => {
     expect(budget.available('a')).toBe(false);
   });
 
+  it('never caps a paid model by count, but still honours its quota answer', () => {
+    const budget = createDailyBudget({
+      dailyLimit: 1,
+      now: fakeClock().now,
+      uncapped: new Set(['paid']),
+    });
+    budget.spend('paid');
+    budget.spend('paid');
+    expect(budget.available('paid')).toBe(true);
+    budget.exhaust('paid');
+    expect(budget.available('paid')).toBe(false);
+  });
+
   it('resets at midnight Pacific, not at midnight UTC', () => {
     // Starts at 20:00 on 8 Dec in California (04:00 UTC on 9 Dec, already past midnight UTC).
     const clock = fakeClock();

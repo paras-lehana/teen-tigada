@@ -1,0 +1,114 @@
+/**
+ * "Try to break it": the home page's shield test.
+ *
+ * Responsibility: a card with the example attacks as 44 px chips, the text box, the verdict
+ * (blocked or allowed, told by a mark and a word as well as colour) and the quiet counter.
+ * Boundary: reads tokens.css only; the card frame, field and button looks are components.css
+ * (.card), the section rhythm home.css.
+ */
+.shield-try {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.shield-try > * {
+  margin: 0;
+}
+
+.shield-try > h2 {
+  margin-bottom: 0;
+}
+
+.shield-try__lead {
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+}
+
+.shield-try__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shield-try__form > p {
+  margin: 0;
+}
+
+.shield-try__examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.shield-chip {
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shield-chip:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+textarea.shield-try__text {
+  min-height: 6rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.shield-try__result:empty {
+  display: none;
+}
+
+.shield-try__result > * + * {
+  margin-top: var(--space-2);
+}
+
+.shield-verdict {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid currentcolor;
+  border-radius: var(--radius-field);
+}
+
+.shield-verdict--blocked {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.shield-verdict--allowed {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.shield-verdict--failed {
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+}
+
+.shield-verdict__note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.shield-reasons {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.shield-try__counter {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.shield-try__counter::before {
+  content: '⊘ ';
+}

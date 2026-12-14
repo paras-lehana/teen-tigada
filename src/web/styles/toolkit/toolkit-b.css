@@ -1,0 +1,430 @@
+/**
+ * The toolkit's last four tabs: Event kit, Tasks, Solo vs Trio (with the black box replay) and the
+ * Plan passport tab, plus the print sheet that puts one part alone on paper.
+ *
+ * Responsibility: phone-first layouts with one widening step, 44 px targets, states marked by
+ * words and shapes as well as colour, and the print rules for the poster and the passport sheet.
+ * Boundary: reads tokens.css (and palettes.css through it) only; the passport's shared parts and
+ * the QR code are passport.css, the button and field looks components.css.
+ */
+
+/* Event kit */
+.kit__options {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.kit__options legend {
+  padding: 0 var(--space-2);
+  font-weight: 700;
+}
+
+.kit__parts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kit-part {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+}
+
+.kit-part[open] {
+  padding-bottom: var(--space-4);
+}
+
+.kit-part > * + * {
+  margin-top: var(--space-3);
+}
+
+.kit-part__title {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-link);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kit-text {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.kit-tiers,
+.kit-crew,
+.kit-fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Tier, role and replay-step blocks share one look: a quiet panel with a coloured left edge. */
+.kit-tier,
+.kit-role,
+.replay__panel {
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+}
+
+.kit-tier--gold {
+  border-left-color: var(--marigold-deep);
+}
+
+.kit-tier p,
+.kit-role p {
+  margin: 0;
+}
+
+.kit-tier__amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.kit-tier__perks,
+.kit-role__shift,
+.kit-field__kind,
+.kit-field__optional {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.kit-role__tasks {
+  margin: var(--space-2) 0 0;
+}
+
+.kit-fields {
+  padding-left: var(--space-5);
+}
+
+.kit-field__label {
+  font-weight: 600;
+}
+
+.kit-field__kind {
+  display: block;
+}
+
+/* The poster: an invitation card in the palette's paper and marigold. */
+.poster {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 28rem;
+  padding: var(--space-6) var(--space-5);
+  border: 3px double var(--marigold-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.poster p {
+  margin: 0;
+}
+
+.poster__kicker {
+  color: var(--color-link);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.poster__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+
+.poster__subline {
+  color: var(--color-text-muted);
+}
+
+.poster__details {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.poster__cta {
+  justify-self: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--gradient-marigold);
+  color: var(--color-on-marigold);
+  font-weight: 700;
+}
+
+/* Tasks */
+.task-alerts {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+}
+
+.task-alerts__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.task-count {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+/* A count above zero gets a thicker border in the danger colour as well as its number. */
+.task-count--on {
+  border: 2px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.task-alerts__voice p,
+.task-alerts__voice ul {
+  margin: 0;
+}
+
+.task-alerts__who {
+  font-weight: 700;
+}
+
+.task-week__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.task-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+}
+
+.task p {
+  margin: 0;
+}
+
+.task--blocked {
+  border-left: 4px solid var(--color-danger);
+}
+
+.task--done .task__title {
+  text-decoration: line-through;
+}
+
+.task__meta,
+.task__after {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.task__approval {
+  color: var(--color-link);
+  font-weight: 600;
+}
+
+.task__controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task__approve {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.task__approve input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* Solo vs Trio */
+.arena__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.arena__table caption {
+  padding-bottom: var(--space-2);
+  font-weight: 700;
+  text-align: left;
+}
+
+.arena__table th,
+.arena__table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.arena__table thead th {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.arena__none {
+  background: var(--color-bg-alt);
+  color: var(--color-text);
+}
+
+/* The black box replay */
+.replay {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.replay > * {
+  margin: 0;
+}
+
+.replay__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  counter-reset: replay;
+}
+
+.replay__list li {
+  counter-increment: replay;
+}
+
+/* Step buttons are the shell's .tool-chip pills (toolkit.css); only the number is added here. */
+.replay__step {
+  font-weight: 400;
+}
+
+.replay__step::before {
+  content: counter(replay) '. ';
+}
+
+/* The open step: a thicker accent border and bold words as well as the wash. */
+.replay__step[aria-current='step'] {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+  font-weight: 700;
+}
+
+.replay__count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.replay__panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.replay__panel > * {
+  margin: 0;
+}
+
+.replay__panel--mastermind {
+  border-left-color: var(--agent-mastermind);
+}
+
+.replay__panel--workhorse {
+  border-left-color: var(--agent-workhorse);
+}
+
+.replay__panel--advocate {
+  border-left-color: var(--agent-advocate);
+}
+
+.replay .button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (min-width: 48rem) {
+  .kit__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kit__options legend {
+    grid-column: 1 / -1;
+  }
+
+  .kit-tiers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kit-crew,
+  .task-list {
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  }
+
+  .task-alerts {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .task-alerts__counts {
+    flex-direction: column;
+  }
+}
+
+/* The print sheet: nothing on screen; on paper, the only thing while <html> is marked. */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  .printing-sheet body > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .printing-sheet .print-sheet {
+    display: block;
+  }
+
+  .print-sheet .poster {
+    max-width: none;
+    min-height: 90vh;
+    align-content: center;
+    padding: var(--space-7) var(--space-6);
+    font-size: 1.25rem;
+    break-inside: avoid;
+  }
+
+  .print-sheet .poster__headline {
+    font-size: 3rem;
+  }
+
+  .print-sheet .poster__cta {
+    print-color-adjust: exact;
+  }
+}

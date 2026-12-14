@@ -1,0 +1,145 @@
+/**
+ * The assistant's cards: what each tool found, in a title and a few plain lines.
+ *
+ * Responsibility: one card per tool result (the checked plan, a what-if, the budget risk, the
+ * reality check, the plan passport), at most twelve lines, every figure copied from the engine's
+ * own result and written in rupees, Indian dates and 12-hour times. The tone says whether the
+ * reader should relax (ok), look (warn) or act (risk). Boundary: pure formatting; the engines in
+ * core/tools compute every number.
+ */
+import { minutesOfDay, twelveHourClock } from '../dates.js';
+import { formatInr } from '../format.js';
+import { EVENT_TYPE_LABELS } from '../planner/event-type-labels.js';
+import { budgetTotal } from '../planner/plan-math.js';
+import { MAX_CARD_LINES, type ToolCard } from '../schemas/assistant.js';
+import type { EventDetails, EventPlan, Review, ScheduleItem } from '../schemas/planner.js';
+import type { RiskReport } from '../tools/budget-risk.js';
+import type { PassportCheck } from '../tools/passport.js';
+import { indianDate } from '../tools/plan-words.js';
+import type { RealityCheck } from '../tools/reality/reality-check.js';
+import type { ChangeImpact } from '../tools/what-if/what-if.js';
+
+const SCHEDULE_LINES = 6;
+const LIKELY_SAFE = 0.8;
+const COIN_FLIP = 0.5;
+
+const percent = (share: number): string => `${String(Math.round(share * 100))}%`;
+
+/** ok when all is well, warn when only the milder test passes, risk when neither does. */
+function toneFor(allWell: boolean, mildOnly: boolean): NonNullable<ToolCard['tone']> {
+  if (allWell) return 'ok';
+  return mildOnly ? 'warn' : 'risk';
+}
+/** A card with at most twelve lines; every tool's card is made here. */
+export const toolCard = (
+  title: string,
+  lines: readonly string[],
+  tone: ToolCard['tone'],
+): ToolCard => ({
+  title,
+  lines: lines.slice(0, MAX_CARD_LINES),
+  ...(tone === undefined ? {} : { tone }),
+});
+
+/**
+ * "6:00 PM–7:30 PM Welcome" for one schedule block.
+ * @example
+ * blockLine({ start: '18:00', end: '19:30', title: 'Welcome', owner: 'Hosts' }); // '6:00 PM–7:30 PM Welcome'
+ */
+export function blockLine(item: Pick<ScheduleItem, 'start' | 'end' | 'title'>): string {
+  const from = twelveHourClock(minutesOfDay(item.start));
+  return `${from}–${twelveHourClock(minutesOfDay(item.end))} ${item.title}`;
+}
+
+/** "College fest · 20 Feb 2027 · 300 guests". */
+export function eventTitle(event: EventDetails): string {
+  return `${EVENT_TYPE_LABELS[event.eventType]} · ${indianDate(event.date)} · ${String(event.guests)} guests`;
+}
+
+/**
+ * The checked plan: the verdict, the first blocks of the day, the money and the checklist.
+ * @example
+ * planCard(event, plan, { verdict: 'approved', issues: [] }, 1).tone; // 'ok'
+ */
+export function planCard(
+  event: EventDetails,
+  plan: EventPlan,
+  review: Review,
+  rounds: number,
+): ToolCard {
+  const approved = review.verdict === 'approved';
+  const rounded = `${String(rounds)} fix round${rounds === 1 ? '' : 's'}`;
+  const verdict = approved
+    ? `Approved by the Devil’s Advocate after ${rounded}.`
+    : `${String(review.issues.length)} issue(s) still open after ${rounded}.`;
+  const more = plan.schedule.length - SCHEDULE_LINES;
+  return toolCard(
+    eventTitle(event),
+    [
+      verdict,
+      ...plan.schedule.slice(0, SCHEDULE_LINES).map(blockLine),
+      ...(more > 0 ? [`…and ${String(more)} more block(s).`] : []),
+      `Budget lines add up to ${formatInr(budgetTotal(plan.budget))} of ${formatInr(event.budget)}.`,
+      `${String(plan.checklist.length)} tasks on the checklist.`,
+    ],
+    approved ? 'ok' : 'warn',
+  );
+}
+
+/**
+ * What a change does to the plan, or why it was refused.
+ * @example
+ * whatIfCard(impact).title; // 'What changes'
+ */
+export function whatIfCard(impact: ChangeImpact): ToolCard {
+  if (!impact.applied) return toolCard('Nothing changed', impact.lines, 'warn');
+  const tone = impact.added.length > 0 ? 'warn' : 'ok';
+  return toolCard('What changes', impact.lines, tone);
+}
+
+/**
+ * The budget simulation: how often the plan stays within budget and what drives the swing.
+ * @example
+ * riskCard(report).title; // 'Budget risk · 1,000 runs'
+ */
+export function riskCard(report: RiskReport): ToolCard {
+  const tone = toneFor(report.withinBudget >= LIKELY_SAFE, report.withinBudget >= COIN_FLIP);
+  return toolCard(
+    `Budget risk · ${report.runs.toLocaleString('en-IN')} runs`,
+    [
+      report.verdict,
+      `Within the ${formatInr(report.budget)} budget in ${percent(report.withinBudget)} of runs.`,
+      `Likely total (P50): ${formatInr(report.p50)}. Bad case (P90): ${formatInr(report.p90)}.`,
+      ...report.drivers.map(
+        (driver) => `${driver.label} drives ${percent(driver.share)} of the swing.`,
+      ),
+    ],
+    tone,
+  );
+}
+
+/**
+ * Clashes, nearby days and the permissions to look at, with the desk-check notice last.
+ * @example
+ * realityCard(check).lines.at(-1); // the notice
+ */
+export function realityCard(check: RealityCheck): ToolCard {
+  const clear = check.conflicts.length === 0;
+  const tone = toneFor(clear && check.nearby.length === 0, clear);
+  const room = MAX_CARD_LINES - 1;
+  return toolCard('Reality check', [...check.summary.slice(0, room), check.notice], tone);
+}
+
+/**
+ * The passport's id and its re-run checks.
+ * @example
+ * passportCard('TT-1A2B3C4D5E', checks).title; // 'Plan passport TT-1A2B3C4D5E'
+ */
+export function passportCard(id: string, checks: readonly PassportCheck[]): ToolCard {
+  const passed = checks.every((check) => check.passed);
+  return toolCard(
+    `Plan passport ${id}`,
+    checks.map((check) => `${check.passed ? '✓' : '✗'} ${check.name}: ${check.note}`),
+    passed ? 'ok' : 'warn',
+  );
+}

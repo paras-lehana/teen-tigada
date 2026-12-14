@@ -1,0 +1,231 @@
+/**
+ * The first four tools: What if, Plan B drill, Budget risk and Reality check.
+ *
+ * Responsibility: phone-first layouts at 390 px with no sideways scroll; the field-and-button
+ * forms, the schedule before-and-after (changed rows marked by an edge, a wash and a worded tag
+ * with an icon), money moves, the risk tiles and histogram (SVG fills and strokes, never inline
+ * styles; bars over the budget pale with a dashed outline), the assumption ledger's tags, and the
+ * permission letters' disclosure. Boundary: reads tokens.css and toolkit.css's shared pieces;
+ * loads after toolkit.css.
+ */
+
+/* A field with its button beside it on a wide screen, under it on a phone. */
+.what-if__form,
+.drill__tune {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  max-width: var(--reading-width);
+}
+
+@media (min-width: 40rem) {
+  .what-if__form,
+  .drill__tune {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.what-if__headline,
+.risk__verdict {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.drill-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.drill-steps li::marker {
+  font-weight: 700;
+}
+
+/* Schedule before and after. */
+.schedule-diff,
+.money-moves {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.schedule-diff__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid transparent;
+  border-radius: var(--radius-field);
+}
+
+.schedule-diff__row--changed {
+  border-left-color: var(--marigold-deep);
+  background: var(--color-accent-soft);
+}
+
+.schedule-diff__what {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.schedule-diff__who,
+.money-moves__note,
+.ledger__range,
+.ledger__why,
+.reality__when {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.diff-tag,
+.ledger__tag,
+.permission__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.diff-tag {
+  padding: var(--space-hair) var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Money moves. */
+.money-moves__row p {
+  margin: 0;
+}
+
+.money-moves__amounts {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Budget risk. */
+.risk__stats {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin: 0;
+}
+
+.risk__stats div {
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+}
+
+.risk__stats dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.risk__stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-chart {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.risk-chart__svg {
+  display: block;
+  width: 100%;
+  height: 8rem;
+}
+
+.risk-bar {
+  fill: var(--marigold);
+}
+
+.risk-bar--crosses {
+  fill: var(--marigold-deep);
+}
+
+.risk-bar--over {
+  fill: var(--color-danger-soft);
+  stroke: var(--color-danger);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.risk-chart__budget {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.risk-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-chart__caption {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The ledger's and the permissions' sureness tags: words and an icon, coloured as well. */
+.ledger__tag--grounded,
+.permission__tag--verified {
+  color: var(--color-success);
+}
+
+.ledger__tag--estimated,
+.permission__tag--likely_required {
+  color: var(--color-link);
+}
+
+.ledger__tag--guess,
+.permission__tag--unverified {
+  color: var(--color-danger);
+}
+
+/* Permission letters: a closed disclosure with its own turning chevron. */
+.permission__letter summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  color: var(--color-link);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.permission__letter summary::-webkit-details-marker {
+  display: none;
+}
+
+.permission__letter summary::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.permission__letter[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.permission__letter[open] > * + * {
+  margin-top: var(--space-3);
+}

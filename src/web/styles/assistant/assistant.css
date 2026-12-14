@@ -1,0 +1,351 @@
+/**
+ * The assistant's frame: the launcher, the panel (a full-height sheet on a phone, a floating
+ * window from 768 px), its header, body and composer, and the room it leaves on the page.
+ *
+ * Responsibility: phone first (390 px), 44 px targets, 16 px text in the question box (no iOS
+ * zoom), safe-area insets, z-index 8 (launcher) and 9 (panel): above the sticky header (5), below
+ * the skip link (10) and anything toast-like (use 10 or more). Boundary: reads tokens.css only,
+ * so it follows every palette and both modes; the messages are assistant-messages.css.
+ */
+
+/* The launcher never covers a focused control (WCAG 2.4.11), nor the footer's last line. */
+html.has-assistant {
+  scroll-padding-bottom: calc(3.5rem + 2 * var(--space-4));
+}
+
+html.has-assistant .site-footer {
+  padding-bottom: calc(var(--space-6) + 3.5rem + var(--space-4));
+}
+
+/* Launcher: a round face on a phone, a collapsed "Tigada · Online" bar from 768 px. */
+.assistant-launcher {
+  position: fixed;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 3.5rem;
+  min-height: 3.5rem;
+  padding: var(--space-1);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lift);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform var(--duration) var(--ease-out),
+    box-shadow var(--duration) var(--ease-out);
+}
+
+.assistant-launcher:hover {
+  transform: translateY(-2px);
+}
+
+.assistant-launcher__face,
+.assistant-panel__face {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-bg-alt);
+}
+
+.trio-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.trio-mark line {
+  stroke: var(--color-border);
+  stroke-width: 2;
+}
+
+/* The online dot: decoration; the word "Online" says it. */
+.assistant-online-dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.assistant-launcher__bar,
+.assistant-launcher__chevron {
+  display: none;
+}
+
+/* The panel: a full-height sheet on a phone. */
+.assistant-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.assistant-panel__header {
+  flex: none;
+  padding: max(var(--space-3), env(safe-area-inset-top)) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-bg-alt);
+}
+
+.assistant-panel__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.assistant-panel__face {
+  background: var(--color-surface);
+}
+
+.assistant-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.assistant-panel__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.assistant-panel__close {
+  margin-left: auto;
+}
+
+.assistant-panel__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.assistant-panel__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  background: var(--color-bg);
+}
+
+/* Shared small controls. */
+.assistant-icon-button,
+.assistant-vote {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.assistant-icon-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.assistant-icon-button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.assistant-text-button {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  color: var(--color-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* EN / हिं: the pressed one is filled (a shape change as well as a colour). */
+.assistant-lang {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.assistant-lang__option {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-lang__option[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* The composer, kept at the bottom of the panel. */
+.assistant-composer {
+  flex: none;
+  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-rule);
+  background: var(--color-surface);
+}
+
+.assistant-composer__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.assistant-composer__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.assistant-composer__input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.assistant-composer__input:focus-visible {
+  box-shadow: var(--glow-accent);
+}
+
+.assistant-send {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.assistant-mic[aria-pressed='true'] {
+  border: 2px solid var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.assistant-composer__problem {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.assistant-composer__problem:empty {
+  margin: 0;
+}
+
+.assistant-composer__note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+}
+
+.assistant-recording {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-soft);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.assistant-recording__dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: assistant-pulse 1.2s ease-in-out infinite;
+}
+
+.assistant-recording__time {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes assistant-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* From 768 px: the bar launcher and a floating window above it. */
+@media (min-width: 48rem) {
+  .assistant-launcher {
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  }
+
+  .assistant-launcher__bar {
+    display: inline;
+  }
+
+  .assistant-launcher__chevron {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform var(--duration) var(--ease-out);
+  }
+
+  .assistant-launcher[aria-expanded='true'] .assistant-launcher__chevron {
+    transform: rotate(180deg);
+  }
+
+  .assistant-panel {
+    inset: auto max(var(--space-4), env(safe-area-inset-right))
+      calc(max(var(--space-4), env(safe-area-inset-bottom)) + 3.5rem + var(--space-3)) auto;
+    width: min(26rem, calc(100vw - 2 * var(--space-4)));
+    height: min(40rem, calc(100dvh - var(--header-height) - 3.5rem - 3 * var(--space-4)));
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .assistant-panel__header {
+    padding-top: var(--space-3);
+  }
+}

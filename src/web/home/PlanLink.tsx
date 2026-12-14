@@ -7,6 +7,7 @@
  */
 import type { MouseEvent, ReactElement } from 'react';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
+import { prefersReducedMotion } from '../lib/motion.js';
 import { SUBMIT_LABEL } from '../planner/labels.js';
 
 /** The first thing to type into: the planner's first select, input or text box. */
@@ -16,8 +17,7 @@ const FIRST_FIELD = 'select, input, textarea';
 export function jumpToPlanner(): boolean {
   const planner = document.getElementById(ELEMENT_IDS.planner);
   if (planner === null) return false;
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  planner.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  planner.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   planner.querySelector<HTMLElement>(FIRST_FIELD)?.focus({ preventScroll: true });
   return true;
 }

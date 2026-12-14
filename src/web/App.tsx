@@ -1,8 +1,9 @@
 /**
  * The route table inside the shared layout.
  *
- * Responsibility: "/" the home page with the main job, "/about" the method page, anything else
- * the 404 page, all inside one planner session so a plan outlasts a visit to another page.
+ * Responsibility: "/" the home page with the main job, "/about" the method page, "/passport" the
+ * plan passport's verify page (reached by a passport's link or QR code), anything else the 404
+ * page, all inside one planner session so a plan outlasts a visit to another page.
  * Boundary: the caller supplies the router (BrowserRouter in main.tsx,
  * MemoryRouter in tests). Add a page here and a link in layout/Header.tsx.
  */
@@ -20,6 +21,12 @@ const AboutPage = lazy(async () => {
   return { default: module.AboutPage };
 });
 
+// The verify page opens only from a passport's link, so it stays out of the main bundle too.
+const PassportPage = lazy(async () => {
+  const module = await import('./pages/PassportPage.js');
+  return { default: module.PassportPage };
+});
+
 export function App(): ReactElement {
   return (
     <PlannerSessionProvider>
@@ -27,6 +34,7 @@ export function App(): ReactElement {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="passport" element={<PassportPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

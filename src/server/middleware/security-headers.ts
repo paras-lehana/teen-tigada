@@ -4,10 +4,10 @@
  * Responsibility: a strict Content-Security-Policy (same origin only: no inline scripts, styles
  * or handlers, no plugins, frames or workers, nobody may frame the app), cross-origin isolation
  * (COOP and CORP same-origin), HSTS with preload, nosniff, a strict referrer policy and a
- * Permissions-Policy that switches every powerful browser feature off.
+ * Permissions-Policy that switches every powerful browser feature off except the microphone for
+ * this origin (the assistant's voice button).
  * Boundary: Express handlers that set headers only; `x-powered-by` is disabled in app.ts. A
- * product that needs a feature (the microphone, say) widens exactly that one entry here, with a
- * reason.
+ * feature the product needs is widened in exactly one entry here, with a reason.
  */
 import type { RequestHandler } from 'express';
 import helmet from 'helmet';
@@ -15,7 +15,10 @@ import helmet from 'helmet';
 /** Two years, the HSTS preload-list minimum. */
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
 
-/** Every powerful feature off; the app needs none of them by default. */
+/**
+ * Every powerful feature off but one: the microphone, for this origin only, because the
+ * assistant's voice button records a question (only after a tap, never in the background).
+ */
 const PERMISSIONS_POLICY = [
   'accelerometer=()',
   'camera=()',
@@ -23,7 +26,7 @@ const PERMISSIONS_POLICY = [
   'geolocation=()',
   'gyroscope=()',
   'magnetometer=()',
-  'microphone=()',
+  'microphone=(self)',
   'midi=()',
   'payment=()',
   'usb=()',
@@ -52,6 +55,8 @@ export function securityHeaders(options: SecurityHeaderOptions): RequestHandler 
         scriptSrcAttr: [none],
         styleSrc: [self],
         imgSrc: [self, 'data:'],
+        // The spoken reply plays from a Blob URL the page makes from the answer's own bytes.
+        mediaSrc: [self, 'blob:'],
         connectSrc: [self],
         fontSrc: [self],
         manifestSrc: [self],

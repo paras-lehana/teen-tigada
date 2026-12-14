@@ -35,10 +35,10 @@ const SERVER_FLOOR = { lines: 75, statements: 75, functions: 75, branches: 65 } 
 const WEB_TEST_TIMEOUT_MS = 20_000;
 
 /**
- * The one stylesheet a web test reads as text (`?raw` in tokens-contrast.test.tsx); Vitest blanks
- * every other CSS import, which keeps component tests fast.
+ * The stylesheets a web test reads as text (the tokens and the palettes, `?raw` in
+ * tokens-contrast.test.tsx); Vitest blanks every other CSS import, which keeps component tests fast.
  */
-const TOKEN_SHEET = /styles[\\/]tokens\.css/;
+const TOKEN_SHEET = /styles[\\/](tokens|palettes)\.css/;
 
 export default defineConfig({
   test: {

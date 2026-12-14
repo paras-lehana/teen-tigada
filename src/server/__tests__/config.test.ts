@@ -3,9 +3,10 @@
  * and upstream checks, the model list, range checks that throw, the package manifest and the
  * frozen result.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_DAILY_LIMIT,
@@ -14,8 +15,9 @@ import {
   isGatewayOrigin,
   loadConfig,
 } from '../config.js';
+import { sha256Hex } from '../config-services.js';
 import { findPackageRoot } from '../package-manifest.js';
-import { AI_ENV, SECRETS } from './helpers.js';
+import { AI_ENV, SECRETS, TEST_MODELS } from './helpers.js';
 
 /** A folder with its own package.json, so the manifest the loader reads is known. */
 function packageRoot(manifest: string): string {
@@ -124,6 +126,13 @@ describe('bad values throw at startup', () => {
     { LLM_UPSTREAM_URL: 'https://paid-model.example.com/v1' },
     { LLM_MODELS: 'Model With Spaces' },
     { LLM_REASONING_EFFORT: 'maximum' },
+    { NOTIFY_URL: 'https://notify.example.com' },
+    { TT_WHATSAPP_GROUP: '12345' },
+    { TT_WHATSAPP_GROUP_ALIAS: 'Team Room' },
+    { TT_WHATSAPP_SELF: '+91 70000 00000' },
+    { TT_WHATSAPP_INBOUND_SECRET: 'too-short' },
+    { TT_API_KEYS: 'short-key' },
+    { LLM_VERTEX_URL: 'https://example.com/v1' },
   ])('%j', (env) => {
     expect(() => loadConfig(env)).toThrow();
   });
@@ -131,5 +140,88 @@ describe('bad values throw at startup', () => {
   it('accepts in-range numbers', () => {
     const config = loadConfig({ PORT: '3000', LLM_TIMEOUT_MS: '20000', TRUST_PROXY_HOPS: '2' });
     expect([config.port, config.llmTimeoutMs, config.trustProxyHops]).toEqual([3000, 20000, 2]);
+  });
+});
+
+describe('.env.example', () => {
+  it('loads as it is: every service off and AI offline, so a copied file always starts', () => {
+    const text = readFileSync(
+      fileURLToPath(new URL('../../../.env.example', import.meta.url)),
+      'utf8',
+    );
+    const env = Object.fromEntries(
+      text
+        .split('\n')
+        .filter((line) => /^[A-Z][A-Z0-9_]*=/.test(line))
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+    );
+    const config = loadConfig(env);
+    expect(config.llm).toBeUndefined();
+    expect(config.services).toEqual({
+      vertex: undefined,
+      voice: undefined,
+      whatsapp: undefined,
+      apiKeyHashes: [],
+    });
+  });
+});
+
+describe('the services', () => {
+  const WHATSAPP_ENV = {
+    NOTIFY_URL: 'http://notify-service:8000',
+    NOTIFY_APP_KEY: 'notify-key',
+    TT_WHATSAPP_GROUP: '120363000000000001@g.us',
+    TT_WHATSAPP_INBOUND_SECRET: 'inbound-secret-0123456789abcdef',
+  };
+
+  it('are all off with no env', () => {
+    expect(loadConfig({}).services).toEqual({
+      vertex: undefined,
+      voice: undefined,
+      whatsapp: undefined,
+      apiKeyHashes: [],
+    });
+  });
+
+  it('switch WhatsApp on only when all four values are set, with safe defaults', () => {
+    expect(loadConfig({ ...WHATSAPP_ENV, NOTIFY_APP_KEY: '' }).services.whatsapp).toBeUndefined();
+    expect(loadConfig(WHATSAPP_ENV).services.whatsapp).toMatchObject({
+      account: 'default',
+      groupAlias: 'teen-tigada-team',
+      selfNumber: undefined,
+      dailyAnswers: expect.any(Number),
+    });
+  });
+
+  it('switch Vertex on only with its project URL and key, its models before the free tier', () => {
+    const vertexUrl =
+      'https://aiplatform.googleapis.com/v1/projects/example-project/locations/global/publishers/google';
+    expect(loadConfig({ ...AI_ENV, LLM_VERTEX_KEY: 'vertex-key' }).services.vertex).toBeUndefined();
+    const config = loadConfig({
+      ...AI_ENV,
+      LLM_VERTEX_URL: vertexUrl,
+      LLM_VERTEX_KEY: 'vertex-key',
+    });
+    expect(config.services.vertex).toEqual({
+      url: vertexUrl,
+      key: 'vertex-key',
+      models: ['gemini-3.5-flash', 'gemini-3.1-flash-lite'],
+    });
+    expect(config.llm?.models).toEqual([
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+      ...TEST_MODELS,
+    ]);
+  });
+
+  it('keep Sarvam keys in order and API keys only as digests', () => {
+    const config = loadConfig({
+      SARVAM_API_KEY: 'k1',
+      SARVAM_API_KEY_3: 'k3',
+      TT_API_KEYS: 'a'.repeat(24),
+    });
+    expect(config.services.voice).toEqual({ keys: ['k1', 'k3'] });
+    expect(config.services.apiKeyHashes).toEqual([sha256Hex('a'.repeat(24))]);
+    expect(JSON.stringify(config.services)).not.toContain('a'.repeat(24));
   });
 });

@@ -1,0 +1,245 @@
+/**
+ * Background palettes: five alternatives to the default marigold, each with a light and a dark
+ * side, chosen in the header's theme picker.
+ *
+ * Responsibility: per palette, `:root[data-palette='<id>']` re-declares only colour tokens from
+ * tokens.css (each as `light-dark(light, dark)` or one value for both), plus a subtle pattern on
+ * the page drawn with gradients (no image request) and the sticky header's glass tinted from the
+ * palette's page colour. Marigold has no block: it is tokens.css as it is. Boundary: values only;
+ * __tests__/tokens-contrast.test.tsx measures every pair of tokens.css's contrast table again for
+ * every palette here, in both modes. Loads straight after tokens.css.
+ *
+ * Lowest measured pairs per palette, light / dark (text needs 4.5:1, non-text 3:1):
+ *   peacock  text on-marigold on marigold-deep 5.06 / danger on surface 6.73;
+ *            non-text budget printing-gifts on surface 3.25 / border on surface 4.02
+ *   mehendi  text on-marigold on marigold-deep 4.74 / danger on surface 6.93;
+ *            non-text budget printing-gifts on surface 3.25 / border on surface 4.09
+ *   rangoli  text success on bg-alt 5.34 / danger on danger-soft 7.09;
+ *            non-text budget printing-gifts on surface 3.25 / border on surface 3.96
+ *   midnight text on-marigold on marigold-deep 4.88 / 5.58;
+ *            non-text budget printing-gifts on surface 3.25 / border on surface 3.80
+ *   paper    text on-marigold on marigold 4.69 / on marigold-deep 5.47;
+ *            non-text budget printing-gifts on surface 3.09 / border on surface 3.85
+ */
+
+/* Peacock: teal water, peacock blue and a gold eye. */
+:root[data-palette='peacock'] {
+  --color-bg: light-dark(#eef6f5, #0a181d);
+  --color-bg-alt: light-dark(#dcecea, #102429);
+  --color-surface: light-dark(#ffffff, #152d35);
+  --color-text: light-dark(#10262e, #e8f5f3);
+  --color-text-muted: light-dark(#3d5960, #a8c6c8);
+  --color-link: light-dark(#0b5e78, #7dd6e6);
+  --color-accent: light-dark(#0b6b75, #3cc4cb);
+  --color-accent-hover: light-dark(#084f57, #72d9de);
+  --color-on-accent: light-dark(#ffffff, #04181b);
+  --color-accent-soft: light-dark(#e2f3f1, #11303a);
+  --color-success-soft: light-dark(#e2f2e9, #14302a);
+  --color-ai: light-dark(#4b3f9e, #c7b5f5);
+  --color-ai-soft: light-dark(#eeecfb, #2a2a48);
+  --color-border: light-dark(#66838a, #6b8d94);
+  --color-focus: light-dark(#0b5e78, #7dd6e6);
+  --color-rule: light-dark(rgb(16 38 46 / 12%), rgb(232 245 243 / 13%));
+  --marigold: light-dark(#d9a514, #f2c94c);
+  --marigold-deep: light-dark(#b07d0c, #e0a526);
+  --leaf: light-dark(#0b7f86, #3cc4cb);
+  --marigold-soft: light-dark(#fbf2d4, #2e2a16);
+  --color-on-marigold: #1d1208;
+  --color-ink: #10262e;
+  --color-on-ink: #f4fbfa;
+}
+
+/* Mehendi: henna green with saffron. */
+:root[data-palette='mehendi'] {
+  --color-bg: light-dark(#f5f6ec, #11180e);
+  --color-bg-alt: light-dark(#e8ecd6, #192214);
+  --color-surface: light-dark(#ffffff, #1f2b19);
+  --color-text: light-dark(#1d2916, #eef3e2);
+  --color-text-muted: light-dark(#4b5842, #bcc8ab);
+  --color-link: light-dark(#3c6a1c, #b4dc82);
+  --color-accent: light-dark(#3d6b1f, #a8d46a);
+  --color-accent-hover: light-dark(#2c5014, #c2e394);
+  --color-on-accent: light-dark(#ffffff, #142008);
+  --color-accent-soft: light-dark(#edf3e0, #24331c);
+  --color-success-soft: light-dark(#e2f2e9, #14302a);
+  --color-ai: light-dark(#5a3d9e, #c7b5f5);
+  --color-ai-soft: light-dark(#f0ebfb, #2e2645);
+  --color-border: light-dark(#75806b, #7d8b70);
+  --color-focus: light-dark(#3c6a1c, #b4dc82);
+  --color-rule: light-dark(rgb(29 41 22 / 12%), rgb(238 243 226 / 13%));
+  --marigold: light-dark(#f28a1c, #ffa94d);
+  --marigold-deep: light-dark(#d2600a, #ff8a1f);
+  --leaf: light-dark(#4c7a26, #8cc152);
+  --marigold-soft: light-dark(#fdeed8, #36290f);
+  --color-on-marigold: #1d1208;
+  --color-ink: #1d2916;
+  --color-on-ink: #f8faef;
+}
+
+/* Rangoli: festive pink and magenta, with saffron. */
+:root[data-palette='rangoli'] {
+  --color-bg: light-dark(#fdf3f7, #1b0e18);
+  --color-bg-alt: light-dark(#f8e2ec, #251421);
+  --color-surface: light-dark(#ffffff, #2e1a2a);
+  --color-text: light-dark(#2b1023, #fbeef5);
+  --color-text-muted: light-dark(#654359, #d8b8ca);
+  --color-link: light-dark(#a0125c, #ff9fd2);
+  --color-accent: light-dark(#ad1268, #ff7cc2);
+  --color-accent-hover: light-dark(#860c50, #ffa6d6);
+  --color-on-accent: light-dark(#ffffff, #24061b);
+  --color-accent-soft: light-dark(#fde7f1, #3a1831);
+  --color-success-soft: light-dark(#e2f2e9, #14302a);
+  --color-ai: light-dark(#5a3d9e, #c7b5f5);
+  --color-ai-soft: light-dark(#f0ebfb, #2e2645);
+  --color-border: light-dark(#8a6b7e, #957489);
+  --color-focus: light-dark(#a0125c, #ff9fd2);
+  --color-rule: light-dark(rgb(43 16 35 / 12%), rgb(251 238 245 / 13%));
+  --marigold: light-dark(#f59e0b, #ffb02e);
+  --marigold-deep: light-dark(#e0670b, #ff8a1f);
+  --leaf: light-dark(#d1367f, #ff7cc2);
+  --marigold-soft: light-dark(#fff0d6, #3a2a17);
+  --color-on-marigold: #1d1208;
+  --color-ink: #2b1023;
+  --color-on-ink: #fff6fa;
+}
+
+/* Midnight: neon cyan and magenta on deep navy; the light side is a pale blue. */
+:root[data-palette='midnight'] {
+  --color-bg: light-dark(#eef3fd, #090e22);
+  --color-bg-alt: light-dark(#dde7f9, #0f1634);
+  --color-surface: light-dark(#ffffff, #141c42);
+  --color-text: light-dark(#0d1838, #e9f1ff);
+  --color-text-muted: light-dark(#43507a, #a9b7df);
+  --color-link: light-dark(#0a58a8, #5ef2ff);
+  --color-accent: light-dark(#0b5cb0, #24e0f5);
+  --color-accent-hover: light-dark(#084382, #7ff0ff);
+  --color-on-accent: light-dark(#ffffff, #04101f);
+  --color-accent-soft: light-dark(#e3ecfd, #16224f);
+  --color-danger: light-dark(#a3261b, #ff9a9a);
+  --color-danger-soft: light-dark(#fbe9e6, #3a1a2a);
+  --color-success: light-dark(#1d6a44, #6ff0b0);
+  --color-success-soft: light-dark(#e2f2e9, #0f2e2e);
+  --color-ai: light-dark(#6a2fb0, #d2b8ff);
+  --color-ai-soft: light-dark(#f1e9fc, #2a2152);
+  --color-border: light-dark(#6a7697, #6878a8);
+  --color-focus: light-dark(#0a58a8, #5ef2ff);
+  --color-rule: light-dark(rgb(13 24 56 / 12%), rgb(233 241 255 / 13%));
+  --marigold: light-dark(#ff5fd2, #ff5fd2);
+  --marigold-deep: light-dark(#e23db6, #ff2bc2);
+  --leaf: light-dark(#12a6c4, #24e0f5);
+  --marigold-soft: light-dark(#fde6f6, #2f1838);
+  --color-on-marigold: #1d1208;
+  --color-ink: #0d1838;
+  --color-on-ink: #f4f8ff;
+}
+
+/* Paper: black ink on newsprint, with a red pen. */
+:root[data-palette='paper'] {
+  --color-bg: light-dark(#f3efe6, #151412);
+  --color-bg-alt: light-dark(#e7e1d3, #1e1c19);
+  --color-surface: light-dark(#fbf9f4, #262420);
+  --color-text: light-dark(#151311, #ede9e0);
+  --color-text-muted: light-dark(#4d4840, #bfb8aa);
+  --color-link: light-dark(#a3121b, #ff8f85);
+  --color-accent: light-dark(#151311, #ede9e0);
+  --color-accent-hover: light-dark(#a3121b, #ffffff);
+  --color-on-accent: light-dark(#fbf9f4, #151412);
+  --color-accent-soft: light-dark(#ece6d8, #2d2a25);
+  --color-danger: light-dark(#9e1c14, #ff958b);
+  --color-danger-soft: light-dark(#f6e3df, #3a1d1a);
+  --color-success: light-dark(#1f5f3a, #8fd4a8);
+  --color-success-soft: light-dark(#e3eee4, #17291f);
+  --color-ai: light-dark(#4a3a8c, #c9bcf2);
+  --color-ai-soft: light-dark(#ebe7f5, #2b2838);
+  --color-border: light-dark(#6f695e, #857e72);
+  --color-focus: light-dark(#a3121b, #ff8f85);
+  --color-rule: light-dark(rgb(21 19 17 / 14%), rgb(237 233 224 / 14%));
+  --marigold: light-dark(#d9342b, #ff6b5e);
+  --marigold-deep: light-dark(#c4281f, #ef4f42);
+  --leaf: light-dark(#151311, #ede9e0);
+  --marigold-soft: light-dark(#f4e6d9, #2f2620);
+  --color-on-marigold: light-dark(#ffffff, #160807);
+  --color-ink: #151311;
+  --color-on-ink: #fbf9f4;
+}
+
+/* Every palette: the action glow follows the palette's accent. */
+:root[data-palette] {
+  --glow-accent: 0 0 0 6px color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+/* Patterns on the page: decoration only, faint enough that text never sits on a strong colour. */
+:root[data-palette='peacock'] body {
+  background:
+    radial-gradient(
+      40rem 22rem at 92% -6%,
+      color-mix(in srgb, var(--leaf) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      28rem 16rem at -4% 32%,
+      color-mix(in srgb, var(--marigold) 12%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+:root[data-palette='mehendi'] body {
+  background:
+    radial-gradient(
+        circle at 2px 2px,
+        color-mix(in srgb, var(--leaf) 18%, transparent) 1.5px,
+        transparent 2px
+      )
+      0 0 / 22px 22px,
+    radial-gradient(
+      50rem 26rem at 88% -10%,
+      color-mix(in srgb, var(--marigold) 14%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+:root[data-palette='rangoli'] body {
+  background:
+    radial-gradient(
+        circle at 50% 50%,
+        color-mix(in srgb, var(--color-accent) 9%, transparent) 0 2px,
+        transparent 2.5px
+      )
+      0 0 / 28px 28px,
+    radial-gradient(
+      50rem 26rem at 85% -10%,
+      color-mix(in srgb, var(--marigold) 18%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+:root[data-palette='midnight'] body {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-link) 6%, transparent) 1px, transparent 1px) 0
+      0 / 100% 32px,
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-link) 6%, transparent) 1px,
+        transparent 1px
+      )
+      0 0 / 32px 100%,
+    radial-gradient(
+      48rem 24rem at 90% -8%,
+      color-mix(in srgb, var(--marigold) 16%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+:root[data-palette='paper'] body {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-text) 5%, transparent) 0 1px,
+      transparent 1px 28px
+    ),
+    var(--color-bg);
+}

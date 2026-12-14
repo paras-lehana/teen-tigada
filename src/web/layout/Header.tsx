@@ -1,5 +1,5 @@
 /**
- * The site header: brand mark and link, main navigation, the theme toggle and the toran.
+ * The site header: brand mark and link, main navigation, the theme picker and the toran.
  *
  * Responsibility: the banner landmark on every page, with the three-dot brand mark (one dot per
  * agent) and the marigold garland strip under it (both decoration, aria-hidden). NavLink marks the current page with
@@ -9,7 +9,7 @@
 import type { ReactElement } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { PRODUCT } from '../../core/product.js';
-import { ThemeToggle } from './ThemeToggle.js';
+import { ThemePicker } from '../theme/ThemePicker.js';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
@@ -42,7 +42,7 @@ export function Header(): ReactElement {
             ))}
           </ul>
         </nav>
-        <ThemeToggle />
+        <ThemePicker />
       </div>
       <div className="toran" aria-hidden="true" />
     </header>

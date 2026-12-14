@@ -1,0 +1,256 @@
+/**
+ * The header's theme picker: the "Theme" button, its popover, the palette swatches and the
+ * light / dark / system switch.
+ *
+ * Responsibility: 44 px targets, a visible focus ring on every control (the hidden radios of the
+ * switch ring their label), a chosen state shown by shape and a tick as well as colour, and a
+ * popover that fits a 390 px screen. Boundary: reads tokens.css only, except the swatch dots:
+ * each shows its own palette's light colours (page, action, garland) whatever palette is on, so
+ * those are literals copied from palettes.css (midnight shows its deep-navy side).
+ */
+.theme-picker {
+  position: relative;
+}
+
+.theme-picker__button {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.theme-picker__button svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.theme-picker__button path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.theme-picker__button circle {
+  fill: currentcolor;
+}
+
+.theme-picker__button[aria-expanded='true'] {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.theme-picker__panel {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 1;
+  width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - var(--header-height) - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-text);
+}
+
+.theme-picker__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.theme-picker__group + .theme-picker__group {
+  margin-top: var(--space-4);
+}
+
+.theme-picker__group legend {
+  font-size: var(--text-sm);
+}
+
+.theme-picker__palettes {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.theme-picker__palette {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-field);
+  cursor: pointer;
+}
+
+.theme-picker__palette:hover {
+  background: var(--color-bg-alt);
+}
+
+.theme-picker__palette:has(input:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.theme-picker__palette input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.theme-picker__words {
+  display: grid;
+}
+
+.theme-picker__name {
+  font-weight: 600;
+}
+
+.theme-picker__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Three overlapping dots: page, action colour, garland colour. */
+.swatch {
+  display: inline-flex;
+  flex: none;
+}
+
+.swatch__dot {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.swatch__dot + .swatch__dot {
+  margin-left: -0.4rem;
+}
+
+.swatch--marigold-1 {
+  background: #fbf6ee;
+}
+.swatch--marigold-2 {
+  background: #b5400a;
+}
+.swatch--marigold-3 {
+  background: #f29a12;
+}
+.swatch--peacock-1 {
+  background: #eef6f5;
+}
+.swatch--peacock-2 {
+  background: #0b6b75;
+}
+.swatch--peacock-3 {
+  background: #d9a514;
+}
+.swatch--mehendi-1 {
+  background: #f5f6ec;
+}
+.swatch--mehendi-2 {
+  background: #3d6b1f;
+}
+.swatch--mehendi-3 {
+  background: #f28a1c;
+}
+.swatch--rangoli-1 {
+  background: #fdf3f7;
+}
+.swatch--rangoli-2 {
+  background: #ad1268;
+}
+.swatch--rangoli-3 {
+  background: #f59e0b;
+}
+.swatch--midnight-1 {
+  background: #090e22;
+}
+.swatch--midnight-2 {
+  background: #24e0f5;
+}
+.swatch--midnight-3 {
+  background: #ff5fd2;
+}
+.swatch--paper-1 {
+  background: #f3efe6;
+}
+.swatch--paper-2 {
+  background: #151311;
+}
+.swatch--paper-3 {
+  background: #d9342b;
+}
+
+/* Light / dark / system: three radios drawn as one pill switch. */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.segmented__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__option:hover {
+  background: var(--color-bg-alt);
+}
+
+.segmented__option:has(.segmented__input:checked) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.segmented__option:has(.segmented__input:checked) span::before {
+  content: '✓ ';
+}
+
+.segmented__option:has(.segmented__input:focus-visible) {
+  outline: var(--focus-ring) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* A phone keeps the icon only; the button is still named "Theme". */
+@media (max-width: 47.9375rem) {
+  .theme-picker__button {
+    padding: 0;
+  }
+
+  .theme-picker__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

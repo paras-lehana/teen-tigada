@@ -1,0 +1,80 @@
+/**
+ * What the assistant knows about Teen Tigada itself: the facts it may quote and the tools it has.
+ *
+ * Responsibility: the product facts (what it does, the three agents, the tested rules, limits,
+ * privacy, the AI behind it, every toolkit feature) as short lines the prompt prints and the
+ * offline helper answers from, plus one line per tool saying when to use it and which arguments it
+ * takes. Boundary: constants built from core's own tables, so a limit or a rule changed there
+ * changes here; no logic beyond joining.
+ */
+import { formatInr, formatPercent } from '../format.js';
+import { RULE_CHECKS } from '../planner/check-catalogue.js';
+import { EVENT_TYPE_LABELS } from '../planner/event-type-labels.js';
+import { MIN_CONTINGENCY_SHARE } from '../planner/plan-math.js';
+import { PRODUCT, SITE_URL } from '../product.js';
+import type { AssistantTool } from '../schemas/assistant.js';
+import {
+  EVENT_TYPES,
+  MAX_BUDGET_INR,
+  MAX_FIX_ROUNDS,
+  MAX_GUESTS,
+  MIN_BUDGET_INR,
+  MIN_GUESTS,
+} from '../schemas/planner.js';
+
+/** The assistant's name in every door. */
+export const ASSISTANT_NAME = 'Tigada';
+
+const EVENT_KINDS_TEXT = EVENT_TYPES.map((type) => EVENT_TYPE_LABELS[type].toLowerCase()).join(
+  ', ',
+);
+
+/** Facts about the product; the only things the assistant may say about it. */
+export const PRODUCT_FACTS: readonly string[] = [
+  `${PRODUCT.name} (${SITE_URL}): ${PRODUCT.pitch}`,
+  'Three agents: the Mastermind splits the job into steps, the Workhorse builds the schedule, budget split and checklist, and the Devil’s Advocate checks the draft and sends it back.',
+  `The Devil’s Advocate runs ${String(RULE_CHECKS.length)} tested code rules and can send a plan back up to ${String(MAX_FIX_ROUNDS)} times. Code, not the AI, has the last word on money, dates and times.`,
+  `The budget lines must add up to exactly the budget, at least ${formatPercent(MIN_CONTINGENCY_SHARE)} stays spare, and food gets enough per guest.`,
+  'Outdoor music and loudspeakers stop by 10 PM (India’s noise rules); a plan that runs later is sent back.',
+  `It plans a ${EVENT_KINDS_TEXT}, indoors or outdoors, for ${String(MIN_GUESTS)} to ${MAX_GUESTS.toLocaleString('en-IN')} guests and ${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}.`,
+  'It is free and needs no account. Phone numbers and emails typed into notes are hidden before any AI sees them.',
+  'The AI is Google’s Gemini, called from the server. Every answer shows the model and the seconds it took; if the AI is down, an offline helper with fixed rules answers and says so.',
+  'After a plan: a toolkit with What if (change guests, budget, date or a time and see the impact), Plan B drill (rain, a late speaker, a power cut and more), Budget risk (1,000 simulated runs), Reality check (festivals, holidays, exams and permissions), Event kit (invite, poster, sponsor email, volunteers), Tasks (owners, deadlines, reminders), Solo vs Trio (one plain prompt against the three agents) and a Plan passport with a checkable ID.',
+  'Exports: Google Calendar and .ics, WhatsApp share, copy, download and print.',
+  'The assistant speaks and listens in English and Hindi (voice by Sarvam), and also answers on WhatsApp.',
+  'Amounts are planning splits, not vendor quotes; permissions in the reality check are a desk check, not legal advice.',
+];
+
+/** When to use each tool and its arguments, for the router prompt. */
+export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
+  fill_form:
+    'The person describes an event (type, date, guests, budget, indoor/outdoor, start time, notes) but did not ask to start planning. args: eventType, date (YYYY-MM-DD), guests, budget (whole rupees: "2 lakh" = 200000), venue, startTime (HH:MM 24 h), notes.',
+  plan_event:
+    'The person asks to plan / make the plan now and gives (or already gave) event type, date, guests and budget. Same args as fill_form.',
+  what_if:
+    'A change to the current plan: more or fewer guests, a new budget, date, start time, moving a block ("move lunch to 1 PM"), indoor/outdoor. args: change = the change in the person’s words.',
+  drill:
+    'Something goes wrong on the day: speaker late, rain, power cut, vendor no-show, projector down, more guests turn up, food short. args: change = the problem in the person’s words, delayMinutes, extraGuests.',
+  budget_risk:
+    'Will we stay within budget / what could cost more / how risky is the money. No args.',
+  reality_check:
+    'Festivals, holidays, exams or weather on the date, or permissions (police, fire, music licence, college approval). args: topic.',
+  event_kit:
+    'Invitation, WhatsApp invite, poster text, sponsor email, volunteer list or registration form. args: topic = which one.',
+  tasks: 'Who does what by when, reminders, overdue or blocked work. No args.',
+  passport: 'A verifiable summary / plan ID / proof of what was checked. No args.',
+  arena: 'Compare one plain AI prompt with the three agents, or "why three agents". No args.',
+  explain_rules: 'What the rules check, why a plan was sent back, the 10 PM rule. args: topic.',
+  faq: 'Anything else about Teen Tigada (how it works, privacy, cost, AI, languages) or small talk. No tool work.',
+};
+
+/** The tools that need a finished plan on the page (or earlier in the chat). */
+export const NEEDS_PLAN: ReadonlySet<AssistantTool> = new Set<AssistantTool>([
+  'what_if',
+  'drill',
+  'budget_risk',
+  'event_kit',
+  'tasks',
+  'passport',
+  'arena',
+]);

@@ -1,5 +1,6 @@
 /**
- * The page shell around every route: skip link, banner, main and contentinfo landmarks.
+ * The page shell around every route: skip link, banner, main and contentinfo landmarks, and the
+ * assistant (Tigada) in the corner.
  *
  * Responsibility: one <main id="main" tabIndex={-1}> for the skip link and route focus, with the
  * routed page inside one Suspense boundary so a lazily loaded page shows an announced loading
@@ -8,6 +9,7 @@
  */
 import { type ReactElement, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
+import { AssistantWidget } from '../assistant/AssistantWidget.js';
 import { LoadingState } from '../components/LoadingState.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { Footer } from './Footer.js';
@@ -29,6 +31,7 @@ export function Layout(): ReactElement {
         </div>
       </main>
       <Footer />
+      <AssistantWidget />
     </>
   );
 }

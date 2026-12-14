@@ -2,16 +2,17 @@
  * Every text and control colour pair in tokens.css meets WCAG contrast in both themes (text
  * 4.5:1; borders, the focus ring and the budget colours on a card 3:1), measured from the
  * stylesheet itself, so a token edit that breaks contrast (or the table in its header comment)
- * fails here.
+ * fails here. The same pairs are measured again for every background palette in palettes.css
+ * (its overrides laid over tokens.css), light and dark.
  *
- * Needs the web project in vitest.config.ts to process this one stylesheet
- * (`css: { include: [/styles[\\/]tokens\.css/] }`); otherwise Vitest blanks CSS imports.
+ * Needs the web project in vitest.config.ts to process these two stylesheets
+ * (`css: { include: [/styles[\\/](tokens|palettes)\.css/] }`); otherwise Vitest blanks CSS imports.
  */
 import { describe, expect, it } from 'vitest';
 import { BUDGET_CATEGORIES } from '../../core/schemas/index.js';
+import { PALETTE_IDS, type Palette, type Theme } from '../lib/theme.js';
+import palettesCss from '../styles/palettes.css?raw';
 import tokensCss from '../styles/tokens.css?raw';
-
-type Theme = 'light' | 'dark';
 
 interface Pair {
   readonly fg: string;
@@ -78,12 +79,15 @@ const LUMA = [0.2126, 0.7152, 0.0722] as const;
 const FLARE = 0.05;
 const CHANNEL_SHIFTS = [16, 8, 0] as const;
 
-/** Every `light-dark()` or plain hex colour token, as its value in one theme. */
-function tokens(theme: Theme): ReadonlyMap<string, string> {
-  const block = ROOT_BLOCK.exec(tokensCss)?.[1];
-  if (block === undefined) {
-    throw new Error('tokens.css read as empty: add css.include for it to the web test project');
-  }
+/** A palette's block in palettes.css; marigold has none (it is tokens.css as it is). */
+function paletteBlock(palette: Palette): string | undefined {
+  return new RegExp(`:root\\[data-palette='${palette}'\\] \\{([\\s\\S]*?)\\n\\}`).exec(
+    palettesCss,
+  )?.[1];
+}
+
+/** Every `light-dark()` or plain hex colour token in a block, as its value in one theme. */
+function declarations(block: string, theme: Theme): Map<string, string> {
   const found = new Map<string, string>();
   for (const [, name = '', raw = ''] of block.matchAll(DECLARATION)) {
     const trimmed = raw.trim();
@@ -93,6 +97,21 @@ function tokens(theme: Theme): ReadonlyMap<string, string> {
     else if (BOTH_THEMES.test(trimmed)) found.set(name, trimmed);
   }
   return found;
+}
+
+/** The colour tokens one theme of one palette shows: tokens.css, then the palette's overrides. */
+function tokens(theme: Theme, palette: Palette = 'marigold'): ReadonlyMap<string, string> {
+  const block = ROOT_BLOCK.exec(tokensCss)?.[1];
+  if (block === undefined) {
+    throw new Error('tokens.css read as empty: add css.include for it to the web test project');
+  }
+  const base = declarations(block, theme);
+  if (palette === 'marigold') return base;
+  const overrides = paletteBlock(palette);
+  if (overrides === undefined) {
+    throw new Error(`palettes.css has no ${palette} block, or reads as empty (css.include)`);
+  }
+  return new Map([...base, ...declarations(overrides, theme)]);
 }
 
 function luminance(hex: string): number {
@@ -113,11 +132,13 @@ function contrast(map: ReadonlyMap<string, string>, pair: Pair): number {
   return (high + FLARE) / (low + FLARE);
 }
 
+const CASES = PALETTE_IDS.flatMap((palette) => THEMES.map((theme) => [palette, theme] as const));
+
 describe('design token contrast', () => {
-  it.each(THEMES)(
-    'meets 4.5:1 for text and 3:1 for borders, focus and budget colours (%s)',
-    (theme) => {
-      const map = tokens(theme);
+  it.each(CASES)(
+    'meets 4.5:1 for text and 3:1 for borders, focus and budget colours (%s, %s)',
+    (palette, theme) => {
+      const map = tokens(theme, palette);
       const failing = PAIRS.filter((pair) => contrast(map, pair) < pair.min).map(
         (pair) => `${pair.fg} on ${pair.bg}: ${contrast(map, pair).toFixed(2)}:1`,
       );
@@ -125,7 +146,22 @@ describe('design token contrast', () => {
     },
   );
 
-  it('gives the page background its own dark value', () => {
-    expect(tokens('dark').get('color-bg')).not.toBe(tokens('light').get('color-bg'));
+  it.each(PALETTE_IDS)('gives the page background its own dark value (%s)', (palette) => {
+    expect(tokens('dark', palette).get('color-bg')).not.toBe(
+      tokens('light', palette).get('color-bg'),
+    );
+  });
+
+  it('lets a palette re-declare only tokens that tokens.css already has', () => {
+    const known = new Set(
+      [...tokensCss.matchAll(DECLARATION)].map(([, name = '']) => name).filter(Boolean),
+    );
+    const extra = PALETTE_IDS.flatMap((palette) => {
+      const block = palette === 'marigold' ? '' : (paletteBlock(palette) ?? '');
+      return [...block.matchAll(DECLARATION)]
+        .map(([, name = '']) => name)
+        .filter((name) => !known.has(name));
+    });
+    expect(extra).toEqual([]);
   });
 });

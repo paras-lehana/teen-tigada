@@ -22,7 +22,7 @@ import { eventStart } from './plan-math.js';
 import { ruleIssue } from './rule-issue.js';
 
 /** India's south-west monsoon months, June to September: outdoor plans need a rain backup. */
-const MONSOON_MONTHS: ReadonlySet<number> = new Set([6, 7, 8, 9]);
+export const MONSOON_MONTHS: ReadonlySet<number> = new Set([6, 7, 8, 9]);
 /** Above this many guests, local police and fire offices usually expect to be told. */
 const LARGE_CROWD_GUESTS = 200;
 /** Roughly sunset across India in any season: later outdoor blocks need lights. */

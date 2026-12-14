@@ -10,6 +10,16 @@
  */
 import { join } from 'node:path';
 import { z } from 'zod';
+import {
+  MODEL_ID,
+  type ServicesConfig,
+  type ServicesEnv,
+  type VertexConfig,
+  blankIsAbsent,
+  commaList,
+  servicesEnvSchema,
+  servicesFrom,
+} from './config-services.js';
 import { findPackageRoot, readPackageManifest } from './package-manifest.js';
 
 /** Google's OpenAI-compatible Gemini API endpoint (free tier); the only upstream allowed. */
@@ -23,8 +33,9 @@ export const DEFAULT_LLM_MODELS: readonly string[] = [
 const DEFAULT_PORT = 8080;
 /**
  * Per model attempt. Failover tries each model in turn, so the worst wait before the offline twin
- * is models x this: 2 x 25 s = 50 s, inside the e2e suite's 60 s wait and a proxy's 100 s limit.
- * Free-tier lite models answered a short prompt in 6.5-26 s in past builds.
+ * is models x this: 2 x 25 s = 50 s on the free tier alone, 3 x 25 s = 75 s with the two Vertex
+ * models first; inside the e2e suite's 90 s wait and a proxy's 100 s limit. Free-tier lite models
+ * answered a short prompt in 6.5-26 s in past builds.
  */
 const DEFAULT_LLM_TIMEOUT_MS = 25_000;
 /** The gateway gives up on a text call at 120 s; a longer attempt could never succeed. */
@@ -36,7 +47,6 @@ const MAX_DAILY_LIMIT = 100_000;
 /** Cloudflare, then one or two reverse proxies; more hops than this is a misconfiguration. */
 const MAX_TRUST_PROXY_HOPS = 5;
 /** Model ids are short lowercase names such as gemini-3.5-flash-lite. */
-const MODEL_ID = /^[a-z0-9][a-z0-9.-]{0,63}$/;
 
 const NODE_ENVS = ['production', 'development', 'test'] as const;
 type NodeEnv = (typeof NODE_ENVS)[number];
@@ -54,9 +64,11 @@ export interface LlmConfig {
   /** Sent as X-Internal-Key to the gateway. */
   readonly serviceKey: string;
   readonly upstreamUrl: string;
-  /** The Gemini API key, sent in the gateway request body. */
-  readonly upstreamKey: string;
-  /** Failover order. */
+  /** The Gemini API free-tier key, sent in the gateway request body; absent with Vertex only. */
+  readonly upstreamKey: string | undefined;
+  /** Vertex Gemini (trial credit), tried before the free tier for the models it lists. */
+  readonly vertex?: VertexConfig;
+  /** Failover order: Vertex models first, then the free tier's. */
   readonly models: readonly string[];
   /** Requests a day for each model. */
   readonly dailyLimit: number;
@@ -78,17 +90,12 @@ export interface ServerConfig {
   readonly webDistDir: string;
   readonly appName: string;
   readonly appVersion: string;
+  /** Vertex, Sarvam voice, the WhatsApp door and the tool API's key hashes. */
+  readonly services: ServicesConfig;
 }
 
 const int = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
-
-/** A value that is blank after trimming counts as absent (an empty `KEY=` line in .env). */
-const blankIsAbsent = z
-  .string()
-  .trim()
-  .transform((value) => (value === '' ? undefined : value))
-  .optional();
 
 /**
  * True for a bare origin: https anywhere, or plain http only to a single-label host on the
@@ -107,18 +114,11 @@ export function isGatewayOrigin(raw: string): boolean {
   return bare && url.pathname === '/' && secure;
 }
 
-const modelList = z
-  .string()
-  .optional()
-  .transform((value) =>
-    (value ?? '')
-      .split(',')
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0),
-  )
-  .pipe(z.array(z.string().regex(MODEL_ID, 'must be lowercase model ids')));
+const modelList = commaList.pipe(
+  z.array(z.string().regex(MODEL_ID, 'must be lowercase model ids')),
+);
 
-const envSchema = z.object({
+const baseEnvSchema = z.object({
   PORT: int(1, 65_535, DEFAULT_PORT),
   NODE_ENV: z.enum(NODE_ENVS).default('development'),
   LLM_SERVICE_URL: blankIsAbsent.refine((v) => v === undefined || isGatewayOrigin(v), {
@@ -138,20 +138,37 @@ const envSchema = z.object({
   WEB_DIST_DIR: blankIsAbsent,
 });
 
-type Env = z.infer<typeof envSchema>;
+const envSchema = baseEnvSchema.extend(servicesEnvSchema.shape);
 
-/** The gateway settings when URL and both keys are present; otherwise AI stays off. */
-function llmFrom(env: Env, ref: string): LlmConfig | undefined {
+type Env = z.infer<typeof baseEnvSchema> & ServicesEnv;
+
+/** Vertex models first, then the free tier's, each id once. */
+function modelOrder(vertex: VertexConfig | undefined, free: readonly string[]): readonly string[] {
+  return [...new Set([...(vertex?.models ?? []), ...free])];
+}
+
+/**
+ * The gateway settings when its URL and key are present and at least one model route (Vertex or
+ * the free tier) has a key; otherwise AI stays off.
+ */
+function llmFrom(env: Env, ref: string, vertex: VertexConfig | undefined): LlmConfig | undefined {
   const { LLM_SERVICE_URL: url, LLM_SERVICE_KEY: key, LLM_UPSTREAM_KEY: upstreamKey } = env;
-  if (url === undefined || key === undefined || upstreamKey === undefined) return undefined;
-  const models = env.LLM_MODELS.length > 0 ? env.LLM_MODELS : DEFAULT_LLM_MODELS;
+  if (url === undefined || key === undefined) return undefined;
+  if (upstreamKey === undefined && vertex === undefined) return undefined;
+  const free =
+    upstreamKey === undefined
+      ? []
+      : env.LLM_MODELS.length > 0
+        ? env.LLM_MODELS
+        : DEFAULT_LLM_MODELS;
   const effort = env.LLM_REASONING_EFFORT;
   return Object.freeze({
     serviceUrl: url,
     serviceKey: key,
     upstreamUrl: env.LLM_UPSTREAM_URL ?? GEMINI_UPSTREAM_URL,
     upstreamKey,
-    models: Object.freeze([...models]),
+    ...(vertex === undefined ? {} : { vertex }),
+    models: Object.freeze([...modelOrder(vertex, free)]),
     dailyLimit: env.LLM_DAILY_LIMIT,
     ref,
     ...(effort === undefined ? {} : { reasoningEffort: effort }),
@@ -171,14 +188,16 @@ export function loadConfig(
 ): ServerConfig {
   const parsed = envSchema.parse(env);
   const manifest = readPackageManifest(packageRoot);
+  const services = servicesFrom(parsed);
   return Object.freeze({
     port: parsed.PORT,
     nodeEnv: parsed.NODE_ENV,
-    llm: llmFrom(parsed, manifest.name),
+    llm: llmFrom(parsed, manifest.name, services.vertex),
     llmTimeoutMs: parsed.LLM_TIMEOUT_MS,
     trustProxyHops: parsed.TRUST_PROXY_HOPS,
     webDistDir: parsed.WEB_DIST_DIR ?? join(packageRoot, 'dist', 'web'),
     appName: manifest.name,
     appVersion: manifest.version,
+    services,
   });
 }

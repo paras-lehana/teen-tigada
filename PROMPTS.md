@@ -5,7 +5,8 @@ can trust. We wrote the shapes every agent hands to the next before any feature 
 clear prompt, and made the "checking" agent half code, half AI, so the hard mistakes are caught by rules that cannot
 be talked out of them. Prompts are shown in order, lightly edited for readability; references to our own tooling are
 written out in full. We started from our own generic starter kit (project setup, security headers, test harness, AI
-gateway client); everything specific to this problem was built during the event. Tools: Claude Code to write and test the code; the Gemini API (free tier) inside the app.
+gateway client); everything specific to this problem was built during the event. Tools: Claude Code to write and test the code; inside the app, Gemini (on Vertex AI, with the Gemini API free tier as
+failover) and Sarvam AI for voice.
 
 ## Timeline
 
@@ -27,6 +28,7 @@ gateway client); everything specific to this problem was built during the event.
 | 14  | 14:03      | Proving nothing changed                         | [12](#12-proving-nothing-changed)                          |
 | 15  | 14:23      | A second review, area by area                   | [13](#13-a-second-review-area-by-area)                     |
 | 16  | 19:40      | A new home page, then every feature checked     | [14](#14-a-new-home-page-then-every-feature-checked)       |
+| 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                  |
 
 ## 1. Understanding the problem
 
@@ -550,18 +552,109 @@ The new home page is about 1,060 of the 1,634 new source lines, 644 of them the 
 Our own size check failed on 0.3.0; its ceiling went from 11,500 to 13,000 lines with that reason written in the
 commit.
 
+## 15. The final round: a team of three
+
+**Goal:** Teen Tigada reached the final round, and two people joined: one tests on the live site, one scouts ideas.
+They sent eight ideas and their own prototype's background themes. Turn the ones that help a person planning an event
+into working features, without letting the AI decide anything code can check.
+
+**Prompt**
+
+```text
+The team sent eight ideas: a Solo vs Trio arena with a replay, planning from one sentence, a Monte Carlo budget,
+live Plan B drills, a reality check against festivals and permissions, an injection shield people can try to break,
+a shareable plan passport, and tasks with reminders and approvals. For each one, say what it adds for someone
+planning an event and what could go wrong, then build them. Every number, date and score must come from tested
+code; the AI may write words, never figures. Nothing is sent to anyone without a person pressing a button.
+```
+
+**What came back:** a short review first, then eight engines in plain code, each with its tests. The review changed
+three ideas. The budget simulation is seeded, so the same plan always gets the same odds (a random answer on every
+click looks broken). The arena scores both plans with the same 13 rules the Devil's Advocate uses, instead of asking
+an AI which plan is better. "Autonomous execution" became tasks with owners, due dates, approvals and a reminder you
+forward yourself: an event planner that messages vendors on its own would be a liability. The reality check reads
+holiday, festival, exam and monsoon tables for 2026 and 2027, each with a source, rather than asking a model what
+falls on a date.
+
+**Prompt**
+
+```text
+Now one assistant for all of it. A chat in the corner of every page that can fill the form from one sentence
+without running it, start the planner when the person says yes, and answer "what if 100 more people come?" or "it's
+raining, what now?" by running the right tool and opening its tab under the plan. Typing or talking, in English,
+Hindi or Hinglish. The same brain should answer in our team's WhatsApp group and through an API with a key, so
+there is one place to fix a wrong answer. If the model is down, it still has to work.
+```
+
+**What came back:** one router prompt that picks one of 12 tools and fills its arguments (the tool computes every
+number), the same router as plain code that reads the words when the model is unavailable, and four doors to it:
+the chat widget, voice (speech to text and back, server-side), the WhatsApp group, and `POST /api/v1/chat` with a
+key. Each answer carries a card with the tool's result and says whether the model or the word reader understood the
+question. An attack is stopped by the shield before any model sees it, and the home page now invites people to try.
+
+**Prompt**
+
+```text
+Ask every sample question in the chat the way a visitor would, once with no plan and once with a plan on the page,
+with the model switched off so you test the fallback too. Then try an empty voice recording and a voice service
+that times out. List what answers the wrong thing, and fix each with a test that fails first.
+```
+
+**What came back:** the word reader missed "for 300" and "40 kids" as the guest count, sent "Will we stay in
+budget?" to the general answer instead of the budget check, and answered "what if 100 more people come?" with the
+product description when no plan existed yet (it now asks for the plan first, and when the form is already filled it
+says one "yes" starts the trio). Two "Try these" questions asked for two tools at once while the assistant runs one
+per question; there is now one question per tool. On the voice side, a silent recording came back as an error
+instead of "I could not hear that", and a timed-out voice key stopped the next key from being tried. Both fixed. The
+WhatsApp typing dots never hold back an answer: the answer goes out the moment it is ready.
+
+**Prompt**
+
+```text
+Run the whole check the way a visitor's browser would: every page, the chat and theme panels open, and every
+toolkit tab under a finished plan, at laptop and phone size, light and dark, with the accessibility scans. Fix what
+fails, and say when a failure is the test's fault rather than the app's.
+```
+
+**What came back:** three findings. On a laptop the chat launcher shows "Tigada · Online", but its accessible name
+was "Open the Teen Tigada assistant", so someone using voice control who says "click Tigada" would not reach it; the
+name now starts with the words on screen (WCAG 2.5.3, label in name). Several checks failed with "429 Too Many
+Requests": the new checks planned a sample event 18 times from one address, past the AI routes' limit of 30
+requests a minute. The limit stayed; each answer is now scanned in both colour schemes instead of being planned
+twice, so the suite asks for 12 plans and runs in under a minute. And one failure was the test's: on a phone the
+chat closes after filling the form so the form can be seen, while the test was still waiting for a reply inside it.
+
+| Measure                                          | 0.3.2         | 0.4.0                                                        |
+| ------------------------------------------------ | ------------- | ------------------------------------------------------------ |
+| Ways to ask                                      | the form      | the form, a chat, voice, a WhatsApp group, an API with a key |
+| Tools the assistant runs                         | no assistant  | 12                                                           |
+| Toolkit tabs under a plan                        | 0             | 8                                                            |
+| Colour palettes (each light or dark)             | 1             | 6                                                            |
+| Rules code checks on every plan                  | 13            | 13                                                           |
+| Unit tests (core, server, web)                   | 412, 147, 164 | 723, 215, 245                                                |
+| Browser checks with accessibility scans          | 32            | 46                                                           |
+| Source lines (TypeScript and CSS, without tests) | 12,599        | 29,259                                                       |
+
+Our own size check's ceiling went from 13,000 to 31,000 lines, with the reason written in the commit. Each folder
+still holds at most 20 source files, so three folders were split into subfolders (drills, reality and what-if under
+the tools; voice and messages under the assistant; one folder per area for the styles).
+
 ## Prompts inside the app
 
-The app's own prompts are part of the product, so they are shown as they are. All three live in
-[`src/core/planner/prompts.ts`](src/core/planner/prompts.ts); in each, the user's notes (and any plan or issue the
+The app's own prompts are part of the product, so they are shown as they are. The three agents' prompts live in
+[`src/core/planner/prompts.ts`](src/core/planner/prompts.ts), Tigada's router in
+[`src/core/assistant/router.ts`](src/core/assistant/router.ts) and the Solo plan in
+[`src/core/tools/arena.ts`](src/core/tools/arena.ts); in each, the user's notes (and any plan or issue the
 browser sends back) are cleaned of personal details and fenced as data with a fresh marker per request, and the reply
 must match a fixed JSON shape before code checks it.
 
-| Job              | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                  |
-| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                      |
-| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue |
-| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                      |
+| Job              | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                                                                     |
+| ---------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                                                                         |
+| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue                                                    |
+| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                                                                         |
+| Tigada's router  | `POST /api/assistant/chat`  | One tool per message with its arguments, never a number the tool will compute; events and Teen Tigada only, other topics declined in one line; the reply in the person's language (Hinglish in Roman letters); the thread and the message fenced as data; the reply's length set by where it is read (chat, voice, WhatsApp, API) |
+| Solo plan        | `POST /api/arena/solo`      | Deliberately one plain line ("plan this event in one reply") and none of the trio's rules, so the arena compares the trio with a plain AI call; both plans are then scored by the same 13 rules                                                                                                                                   |
 
 The Devil's Advocate's rules, as the code sends them:
 
@@ -574,6 +667,7 @@ The city is not known: judge the weather only from the month and whether the ven
 Raise allergies or special diets only when the user notes mention food needs; raise children, elderly or disabled guests only when the notes mention them.
 ```
 
-Model: gemini-3.5-flash-lite, failing over to gemini-3.1-flash-lite, on the Gemini API free tier, called only from the
-server. If the model is busy, each agent's rule-based twin answers, labelled "Offline helper" with the reason, instead
+Models: Gemini on Vertex AI (gemini-3.5-flash, then gemini-3.1-flash-lite) on Google Cloud trial credit, failing over to
+gemini-3.5-flash-lite on the Gemini API free tier, called only from the server. If the models are busy, each agent's
+rule-based twin answers, labelled "Offline helper" with the reason, and Tigada's word reader picks the tool, instead
 of an error.

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NO_MODEL_WORDS, setupWords } from '../lib/ai-setup.js';
 import { indiaNow, indiaToday } from '../lib/india-time.js';
 import { formatSeconds, provenanceWords } from '../lib/provenance.js';
-import { THEME_STORAGE_KEY, chooseTheme, initialTheme, readStoredTheme } from '../lib/theme.js';
+import { THEME_STORAGE_KEY, chooseTheme, readStoredTheme, readThemeMode } from '../lib/theme.js';
 import { useLatestRequest } from '../lib/use-latest-request.js';
 import { usePageTitle } from '../lib/use-page-title.js';
 import { SITE_URL } from '../../core/product.js';
@@ -23,7 +23,7 @@ describe('theme', () => {
     expect(readStoredTheme()).toBeNull();
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     expect(readStoredTheme()).toBe('dark');
-    expect(initialTheme()).toBe('dark');
+    expect(readThemeMode()).toBe('dark');
   });
 
   it('still applies a choice when storage is blocked', () => {

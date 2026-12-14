@@ -1,0 +1,167 @@
+/**
+ * What if: change one thing about the event and see what it does to the plan.
+ *
+ * Responsibility: apply one `PlanChange` (guests, budget, date, start, one block's time, indoors
+ * or out) to an event and its plan, check the changed event against the form's own schema, let
+ * the offline Workhorse repair what the rules now catch, and compare the review before and after.
+ * A refused change (out of range, a past date, no such block) moves nothing and says why.
+ * Boundary: pure; the sentence reader is what-if-parse.ts, the impact words what-if-lines.ts and
+ * the rules core/planner's.
+ */
+import { MINUTES_PER_DAY, PAST_DATE_MESSAGE, isPastDate, minutesOfDay } from '../../dates.js';
+import { formatInr } from '../../format.js';
+import { reviewPlan } from '../../planner/checks.js';
+import { repairPlan } from '../../planner/repair.js';
+import { type Result, err, ok } from '../../result.js';
+import {
+  type EventDetails,
+  type EventPlan,
+  MAX_BUDGET_INR,
+  MAX_GUESTS,
+  MIN_BUDGET_INR,
+  MIN_GUESTS,
+  type ReviewIssue,
+  type ScheduleItem,
+  eventDetailsSchema,
+} from '../../schemas/planner.js';
+import { clipText } from '../../text.js';
+import { clockWords, findBlock } from '../plan-words.js';
+import { placeBlock, shiftDay, toItems, toSpans } from '../schedule-ops.js';
+import { impactLines } from './what-if-lines.js';
+import type { PlanChange } from './what-if-parse.js';
+
+export { type PlanChange, parseChange } from './what-if-parse.js';
+export { parseClock, parseDay } from './what-if-when.js';
+
+/** What one change did: the changed event, the repaired plan, and the review before and after. */
+export interface ChangeImpact {
+  readonly change: PlanChange;
+  /** False when the change was refused; then nothing moved and `lines` says why. */
+  readonly applied: boolean;
+  readonly event: EventDetails;
+  readonly plan: EventPlan;
+  readonly before: ReviewIssue[];
+  readonly after: ReviewIssue[];
+  /** Issues the change made go away, and issues it brought in (matched by rule id). */
+  readonly resolved: ReviewIssue[];
+  readonly added: ReviewIssue[];
+  /** Plain-English impact, most important first; fits one tool card. */
+  readonly lines: string[];
+}
+
+const MAX_QUOTED_MATCH = 40;
+
+/** Why a change was refused, by its kind; each names the range the form itself accepts. */
+const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
+  guests: `Guests must be a whole number from ${MIN_GUESTS} to ${MAX_GUESTS}.`,
+  budget: `The budget must be from ${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}.`,
+  date: 'That date does not exist.',
+  start: 'Use a start time like 6 PM or 18:30.',
+  move_block: 'Use a time like 1 PM or 13:00.',
+  venue: 'Choose indoors or outdoors.',
+};
+
+function eventFields(change: PlanChange): Partial<EventDetails> {
+  switch (change.kind) {
+    case 'guests':
+      return { guests: change.guests };
+    case 'budget':
+      return { budget: change.budget };
+    case 'date':
+      return { date: change.date };
+    case 'start':
+      return { startTime: change.startTime };
+    case 'venue':
+      return { venue: change.venue };
+    case 'move_block':
+      return {};
+  }
+}
+
+function changedEvent(
+  event: EventDetails,
+  change: PlanChange,
+  today: string,
+): Result<EventDetails, string> {
+  const parsed = eventDetailsSchema.safeParse({ ...event, ...eventFields(change) });
+  if (!parsed.success) return err(REFUSALS[change.kind]);
+  if (change.kind === 'date' && isPastDate(parsed.data.date, today)) return err(PAST_DATE_MESSAGE);
+  return ok(parsed.data);
+}
+
+interface MovedBlock {
+  readonly schedule: ScheduleItem[];
+  readonly title: string;
+}
+
+function movedBlock(plan: EventPlan, match: string, start: string): Result<MovedBlock, string> {
+  const index = findBlock(plan.schedule, match);
+  const block = plan.schedule[index];
+  if (block === undefined) {
+    const example = plan.schedule[0]?.title ?? '';
+    return err(
+      `No block in the schedule matches "${clipText(match, MAX_QUOTED_MATCH)}". Try a word from its title, such as "${example}".`,
+    );
+  }
+  const spans = placeBlock(toSpans(plan.schedule), index, minutesOfDay(start));
+  if (spans.some((span) => span.to >= MINUTES_PER_DAY)) {
+    return err(`Moving "${block.title}" to ${clockWords(start)} would run the day past midnight.`);
+  }
+  return ok({ schedule: toItems(spans), title: block.title });
+}
+
+function notIn(issues: readonly ReviewIssue[], others: readonly ReviewIssue[]): ReviewIssue[] {
+  const ids = new Set(others.map((issue) => issue.id));
+  return issues.filter((issue) => !ids.has(issue.id));
+}
+
+function refused(
+  base: Pick<ChangeImpact, 'change' | 'event' | 'plan' | 'before'>,
+  reason: string,
+): ChangeImpact {
+  return { ...base, applied: false, after: base.before, resolved: [], added: [], lines: [reason] };
+}
+
+/**
+ * Applies one change: the event is re-validated, the schedule shifted or the block moved, the
+ * plan repaired for every rule the Workhorse can fix, and the impact written out in plain words.
+ * @example
+ * applyChange(event, plan, { kind: 'guests', guests: 300 }, '2026-12-14').lines[0];
+ * // 'Guests 50 → 300: the food floor rises from ₹12,500 to ₹75,000.'
+ */
+export function applyChange(
+  event: EventDetails,
+  plan: EventPlan,
+  change: PlanChange,
+  today: string,
+): ChangeImpact {
+  const before = reviewPlan(event, plan, today);
+  const base = { change, event, plan, before };
+  const next = changedEvent(event, change, today);
+  if (!next.ok) return refused(base, next.error);
+  const moved =
+    change.kind === 'move_block' ? movedBlock(plan, change.match, change.start) : undefined;
+  if (moved?.ok === false) return refused(base, moved.error);
+  const schedule =
+    change.kind === 'start'
+      ? shiftDay(plan.schedule, change.startTime, next.value.venue)
+      : (moved?.value.schedule ?? plan.schedule);
+  const draft = { ...plan, schedule };
+  const repaired = repairPlan(next.value, draft, reviewPlan(next.value, draft, today), today);
+  const after = reviewPlan(next.value, repaired, today);
+  const resolved = notIn(before, after);
+  const added = notIn(after, before);
+  const movedTitle = moved?.value.title;
+  const parts = { change, event, next: next.value, plan, repaired, movedTitle, resolved, added };
+  const lines = impactLines({ ...parts, today });
+  return {
+    ...base,
+    applied: true,
+    event: next.value,
+    plan: repaired,
+    after,
+    resolved,
+    added,
+    lines,
+  };
+}

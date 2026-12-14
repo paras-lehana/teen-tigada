@@ -8,12 +8,12 @@
  * is injected for tests.
  */
 import type { Request, RequestHandler, Response } from 'express';
+import { MS_PER_SECOND } from '../../core/dates.js';
 import { appError } from '../../core/errors.js';
 import { sendError } from '../http/respond.js';
 
 /** One minute: the unit the limits are expressed in, and how often idle buckets are swept. */
 const WINDOW_MS = 60_000;
-const MS_PER_SECOND = 1_000;
 /** Clients tracked at once: far above real traffic, it bounds memory when keys rotate fast. */
 const MAX_BUCKETS = 10_000;
 

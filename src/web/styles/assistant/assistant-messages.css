@@ -1,0 +1,290 @@
+/**
+ * The assistant's conversation: bubbles, the typing bubble, tool cards, chips, "Try these",
+ * the action line and the small tools under an answer.
+ *
+ * Responsibility: who said what is shown by side, shape and a hidden "You asked / Tigada says"
+ * (not colour alone); a card's tone is a word as well as a border colour; every text sits on a
+ * surface from tokens.css's contrast table, so it passes in every palette and both modes.
+ * Boundary: reads tokens.css only; the frame is assistant.css, the provenance badge feedback.css.
+ */
+.assistant-log__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.assistant-log__list > li {
+  display: grid;
+}
+
+.assistant-msg {
+  max-width: 92%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+
+.assistant-msg p,
+.assistant-rich ul {
+  margin: 0 0 var(--space-2);
+}
+
+.assistant-msg > :last-child,
+.assistant-rich > :last-child {
+  margin-bottom: 0;
+}
+
+.assistant-rich ul {
+  padding-left: 1.2em;
+}
+
+.assistant-msg--bot {
+  justify-self: start;
+  border: 1px solid var(--color-rule);
+  border-bottom-left-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.assistant-msg--user {
+  justify-self: end;
+  border: 1px solid var(--color-accent);
+  border-bottom-right-radius: 6px;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  white-space: pre-wrap;
+}
+
+.assistant-msg--error {
+  justify-self: start;
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  background: var(--color-danger-soft);
+  color: var(--color-text);
+}
+
+.assistant-greeting {
+  justify-self: start;
+}
+
+.assistant-msg__tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-pill);
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.assistant-msg__note {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--color-success);
+  border-radius: var(--radius-field);
+  background: var(--color-success-soft);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.assistant-msg__plan {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.assistant-msg .badge {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.assistant-msg__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.assistant-vote[aria-pressed='true'] {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.assistant-msg__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* The typing bubble: three bouncing dots (still under reduced motion, tokens.css). */
+.assistant-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.assistant-typing__dots {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.assistant-typing__dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: assistant-bounce 1s ease-in-out infinite;
+}
+
+.assistant-typing__dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.assistant-typing__dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes assistant-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.5;
+    transform: translateY(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+/* A tool's card: the tone in words, the border repeats it. */
+.assistant-card {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-field);
+  background: var(--color-bg);
+}
+
+.assistant-card--ok {
+  border-left-color: var(--color-success);
+}
+
+.assistant-card--warn {
+  border-left-color: var(--marigold-deep);
+}
+
+.assistant-card--risk {
+  border-left-color: var(--color-danger);
+}
+
+.assistant-card__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.assistant-card__tone {
+  padding: 0 var(--space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.assistant-card--ok .assistant-card__tone {
+  color: var(--color-success);
+}
+
+.assistant-card--risk .assistant-card__tone {
+  color: var(--color-danger);
+}
+
+.assistant-card__lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--text-sm);
+}
+
+/* Suggested questions. */
+.assistant-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.assistant-chip {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-accent);
+  color: var(--color-link);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-chip:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.assistant-chip[aria-disabled='true'],
+.assistant-try__prompt[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+/* "Try these": a closed list until opened. */
+.assistant-try {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+}
+
+.assistant-try__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  color: var(--color-link);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assistant-try__list {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.assistant-try__prompt {
+  display: grid;
+  gap: var(--space-hair);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.assistant-try__prompt:hover {
+  background: var(--color-bg-alt);
+}
+
+.assistant-try__shows {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

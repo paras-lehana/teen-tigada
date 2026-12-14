@@ -21,31 +21,42 @@ export interface DailyBudget {
   exhaust(model: string): void;
 }
 
+export interface DailyBudgetOptions {
+  readonly dailyLimit: number;
+  readonly now: () => number;
+  /**
+   * Models billed to a credit rather than a free daily allowance (Vertex AI): never counted
+   * against `dailyLimit`, only stopped for the day when Google says their quota is gone.
+   */
+  readonly uncapped?: ReadonlySet<string>;
+}
+
 /**
  * A guard allowing `dailyLimit` requests per model per quota day.
  * @example
  * const budget = createDailyBudget({ dailyLimit: 450, now: Date.now });
  * budget.available('gemini-3.5-flash-lite'); // true
  */
-export function createDailyBudget(options: {
-  readonly dailyLimit: number;
-  readonly now: () => number;
-}): DailyBudget {
+export function createDailyBudget(options: DailyBudgetOptions): DailyBudget {
   const { dailyLimit, now } = options;
+  const uncapped = options.uncapped ?? new Set<string>();
   let day = localDate(now(), QUOTA_TIME_ZONE);
   const used = new Map<string, number>();
+  const spent = new Set<string>();
   /** A new quota day starts with every count at zero. */
   const rollOver = (): void => {
     const today = localDate(now(), QUOTA_TIME_ZONE);
     if (today === day) return;
     used.clear();
+    spent.clear();
     day = today;
   };
   const usedToday = (model: string): number => used.get(model) ?? 0;
   return {
     available(model) {
       rollOver();
-      return usedToday(model) < dailyLimit;
+      if (spent.has(model)) return false;
+      return uncapped.has(model) || usedToday(model) < dailyLimit;
     },
     spend(model) {
       rollOver();
@@ -53,7 +64,7 @@ export function createDailyBudget(options: {
     },
     exhaust(model) {
       rollOver();
-      used.set(model, dailyLimit);
+      spent.add(model);
     },
   };
 }

@@ -55,7 +55,7 @@ export interface JobRunnerDeps {
 }
 
 /** What the reader is told for each fallback (the log keeps the exact reason and hint). */
-const OFFLINE_REASON_OF: Readonly<Record<FallbackReason, OfflineReason>> = {
+export const OFFLINE_REASON_OF: Readonly<Record<FallbackReason, OfflineReason>> = {
   not_configured: 'not_set_up',
   daily_quota: 'quota',
   upstream_error: 'unavailable',

@@ -1,0 +1,173 @@
+/**
+ * The plan passport, wherever it shows: the id, the fresh checks, the facts, the QR code, the
+ * verify page's plan lists and the printed passport.
+ *
+ * Responsibility: a pass or a fail reads from a mark and a word as well as its colour; the QR code
+ * stays dark ink on light paper in every palette and theme (the same two tokens in both), with
+ * crisp modules and a size a phone camera reads; the page and the sheet print cleanly.
+ * Boundary: reads tokens.css only; the tab layouts are toolkit-b.css.
+ */
+.passport-id {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.passport-id__value {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.passport-checks {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.passport-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+}
+
+.passport-check__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.passport-check--pass .passport-check__mark {
+  color: var(--color-success);
+}
+
+.passport-check--fail {
+  border-color: var(--color-danger);
+}
+
+.passport-check--fail .passport-check__mark {
+  color: var(--color-danger);
+}
+
+.passport-facts {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.passport-facts__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.passport-facts dt {
+  color: var(--color-text-muted);
+}
+
+.passport-facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The QR code: ink on paper whatever the theme, so every camera reads it. */
+.passport-qr {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin: 0;
+}
+
+.qr {
+  display: block;
+  width: min(100%, 18rem);
+  height: auto;
+  border-radius: var(--radius-field);
+}
+
+.qr__paper {
+  fill: var(--color-on-ink);
+}
+
+.qr__ink {
+  fill: var(--color-ink);
+}
+
+.passport-qr__note {
+  margin: 0;
+  max-width: var(--reading-width);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The verify page */
+.passport-page h2 {
+  font-size: var(--text-xl);
+}
+
+.passport-page__checks > * + * {
+  margin-top: var(--space-3);
+}
+
+.passport-page__stamp {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.passport-plan {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.passport-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.passport-list__row {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.passport-list .time-chip {
+  background: var(--marigold-soft);
+}
+
+/* The printed passport (the tab's sheet) */
+.passport-print {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.passport-print__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+@media (min-width: 48rem) {
+  .passport-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .qr {
+    width: 7cm;
+    print-color-adjust: exact;
+  }
+
+  .passport-check {
+    break-inside: avoid;
+  }
+}

@@ -17,7 +17,7 @@ export const PRODUCT = {
  * The pages the web app has. The server answers these with the shell and status 200, and any
  * other page path with the same shell (which renders the not-found page) and status 404.
  */
-export const PAGE_PATHS: readonly string[] = ['/', '/about'];
+export const PAGE_PATHS: readonly string[] = ['/', '/about', '/passport'];
 
 /** The public address search engines should index; the aidhunik.com mirror points here. */
 export const SITE_URL = 'https://teen-tigada.lehana.in';
