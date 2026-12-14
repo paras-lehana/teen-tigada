@@ -13,7 +13,12 @@ import type {
   FormFill,
   ToolCard,
 } from '../../core/schemas/assistant.js';
-import type { EventDetails, EventPlan, Review } from '../../core/schemas/planner.js';
+import type {
+  BudgetCategory,
+  EventDetails,
+  EventPlan,
+  Review,
+} from '../../core/schemas/planner.js';
 import type { LlmClient } from '../genai/llm-client.js';
 import type { JobRunner } from '../genai/job-runner.js';
 
@@ -25,6 +30,8 @@ export interface ChatMemory {
   readonly rounds?: number;
   readonly resolved?: number;
   readonly fill: FormFill;
+  /** Budget lines locked on the page; a what-if never moves them. */
+  readonly locks?: readonly BudgetCategory[];
 }
 
 export const EMPTY_MEMORY: ChatMemory = { fill: {} };

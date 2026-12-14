@@ -229,3 +229,38 @@
 .permission__letter[open] > * + * {
   margin-top: var(--space-3);
 }
+
+/* Hand edits from the tools: the Plan B description form, the held-back note, Apply to my plan. */
+.drill__describe {
+  display: grid;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+@media (min-width: 48rem) {
+  .drill__describe {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.drill__held {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-field);
+  background: var(--color-danger-soft);
+}
+
+.apply-plan {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.apply-plan__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

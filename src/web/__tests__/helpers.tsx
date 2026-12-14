@@ -15,6 +15,12 @@ import { App } from '../App.js';
 
 const HTTP_OK = 200;
 
+/**
+ * How long a test waits for a lazily loaded part (the demo tour, the chat panel, the toolkit):
+ * its first load in a test file transforms its modules, which can take a few seconds.
+ */
+export const LAZY_PART_MS = 5_000;
+
 export const GEMINI_PROVENANCE: Provenance = {
   source: 'gemini',
   model: 'gemini-3.5-flash-lite',

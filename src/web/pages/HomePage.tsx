@@ -27,7 +27,11 @@ import { TOUR_LINK_WORDS } from '../tour/tour-steps.js';
 import { tourTarget } from '../tour/tour-targets.js';
 
 export function HomePage(): ReactElement {
-  usePageTitle('Plan your event', '/');
+  usePageTitle(
+    'Plan your event',
+    '/',
+    'Plan a college fest, office party or family function with three AI agents that check each other: a schedule, a budget split in rupees and a checklist.',
+  );
   const { hash } = useLocation();
   const { start } = useTour();
   useEffect(() => {

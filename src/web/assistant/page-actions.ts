@@ -65,9 +65,30 @@ function scrollToElement(element: HTMLElement): void {
 export function openToolkitTab(tool: ToolkitTab): boolean {
   window.dispatchEvent(new CustomEvent(OPEN_TOOL_EVENT, { detail: { tool } }));
   const toolkit = document.getElementById(TOOLKIT_ID);
-  if (toolkit === null) return false;
+  if (toolkit === null) {
+    pending = { tool, at: Date.now() };
+    return false;
+  }
+  pending = undefined;
   scrollToElement(toolkit);
   return true;
+}
+
+/** A tab asked for while the toolkit was not on the page yet (its code still loading), and when. */
+let pending: { readonly tool: ToolkitTab; readonly at: number } | undefined;
+/** A request this recent still opens its tab when the toolkit arrives. */
+const PENDING_TAB_MS = 5_000;
+
+/**
+ * The tab the toolkit opens first: one asked for in the last few seconds (before its code had
+ * arrived), else `fallback`.
+ * @example
+ * firstToolkitTab('what_if'); // 'drill' just after a drill was asked for
+ */
+export function firstToolkitTab(fallback: ToolkitTab): ToolkitTab {
+  return pending !== undefined && Date.now() - pending.at < PENDING_TAB_MS
+    ? pending.tool
+    : fallback;
 }
 
 /**

@@ -5,15 +5,17 @@
  * phone) with the plan and its toolkit below once it exists, and own the page's one polite live
  * region (which agent is working, "Your plan is ready.", a sample filling the form, or what Copy
  * or a toolkit tool did).
+ * The toolkit's code loads only once a run starts (a first visit never needs it) and shows a
+ * small loading line below the plan if the plan arrives first.
  * Boundary: composition only; the run and the typed values live in planner-session.tsx (above
  * the routes, so they outlast this page), markup in the parts.
  */
-import { type ReactElement, useState } from 'react';
+import { type ReactElement, Suspense, lazy, useEffect, useState } from 'react';
 import type { EventDetails } from '../../core/schemas/index.js';
 import { Card } from '../components/Card.js';
 import { LiveRegion } from '../components/LiveRegion.js';
+import { LoadingState } from '../components/LoadingState.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
-import { Toolkit } from '../toolkit/Toolkit.js';
 import { EventForm } from './form/EventForm.js';
 import type { Sample } from './form/samples.js';
 import { AGENTS, SUBMIT_LABEL } from './labels.js';
@@ -22,6 +24,15 @@ import { usePlannerSession } from './planner-session.js';
 import { TeamRoom } from './team/TeamRoom.js';
 import type { TrioState } from './use-trio.js';
 import { tourTarget } from '../tour/tour-targets.js';
+
+/** The eight tools under a finished plan. */
+function loadToolkit() {
+  return import('../toolkit/Toolkit.js');
+}
+
+// Efficiency: the tools are the biggest part of the app and need a plan, so they stay out of the
+// first download; fetching starts with the run, so they are usually there when the plan arrives.
+const Toolkit = lazy(async () => ({ default: (await loadToolkit()).Toolkit }));
 
 /** What the live region says when no note (a sample, an action's outcome) is showing. */
 function statusWords(state: TrioState): string {
@@ -32,6 +43,11 @@ function statusWords(state: TrioState): string {
 export function PlannerJob(): ReactElement {
   const { state, run, retry, values, setValues } = usePlannerSession();
   const [note, setNote] = useState('');
+
+  useEffect(() => {
+    // A failed fetch here only means the tools load when the plan shows them instead.
+    if (state.status === 'running') loadToolkit().catch(() => undefined);
+  }, [state.status]);
 
   function submit(event: EventDetails): void {
     setNote('');
@@ -61,7 +77,9 @@ export function PlannerJob(): ReactElement {
       {state.result === undefined ? null : (
         <div className="planner__plan">
           <PlanView result={state.result} onNotice={setNote} />
-          <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
+          <Suspense fallback={<LoadingState label="Loading the tools for this plan…" />}>
+            <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
+          </Suspense>
         </div>
       )}
       <LiveRegion message={note === '' ? statusWords(state) : note} />

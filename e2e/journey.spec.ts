@@ -21,6 +21,7 @@ import {
   isLive,
   planHeading,
   provenance,
+  blockingViolationsInEachScheme,
   runSample,
   submitButton,
   tabTo,
@@ -79,7 +80,9 @@ test('planning shows the team, who wrote each turn, and a plan that takes focus'
   }
 });
 
-test('the plan does not scroll sideways and its actions work', async ({ page }) => {
+test('the plan does not scroll sideways, its actions work and its amounts can be edited', async ({
+  page,
+}) => {
   await runSample(page);
   const fits = await page.evaluate(
     () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -97,6 +100,21 @@ test('the plan does not scroll sideways and its actions work', async ({ page }) 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download plan' }).click();
   expect((await download).suggestedFilename()).toMatch(/^teen-tigada-plan-\d{4}-\d{2}-\d{2}\.txt$/);
+
+  // Hand edits: a lock toggles, an amount is shared by the other lines, and Undo puts it back.
+  const lock = page.getByRole('button', { name: 'Lock Venue' });
+  await lock.click();
+  await expect(lock).toHaveAttribute('aria-pressed', 'true');
+  await lock.click();
+  await page.getByRole('button', { name: 'Change amounts' }).click();
+  expect(await blockingViolationsInEachScheme(page)).toEqual([]);
+  const venue = page.getByLabel('Venue amount in rupees');
+  await venue.fill('4000');
+  await venue.press('Enter');
+  const edited = page.getByRole('status').filter({ hasText: 'Edited: Venue set to ₹4,000.' });
+  await expect(edited).toBeVisible();
+  await edited.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Edited: Venue set to ₹4,000.')).toHaveCount(0);
 });
 
 test('the keyboard alone reaches the plan', async ({ page }) => {

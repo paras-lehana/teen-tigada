@@ -17,7 +17,7 @@ import {
   useState,
 } from 'react';
 import { TOOLKIT_TABS, type ToolkitTab } from '../../core/schemas/index.js';
-import { OPEN_TOOL_EVENT, TOOLKIT_ID } from '../assistant/page-actions.js';
+import { OPEN_TOOL_EVENT, TOOLKIT_ID, firstToolkitTab } from '../assistant/page-actions.js';
 import { tabAfterKey, toolFromDetail } from './tab-keys.js';
 import type { ToolTab, ToolTabProps } from './types.js';
 import { tourTarget } from '../tour/tour-targets.js';
@@ -63,8 +63,8 @@ export function ToolkitShell({
 }: ToolkitShellProps): ReactElement {
   const baseId = useId();
   const list = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<ToolkitTab>(FIRST_TAB);
-  const [visited, setVisited] = useState<ReadonlySet<ToolkitTab>>(() => new Set([FIRST_TAB]));
+  const [active, setActive] = useState<ToolkitTab>(() => firstToolkitTab(FIRST_TAB));
+  const [visited, setVisited] = useState<ReadonlySet<ToolkitTab>>(() => new Set([active]));
   const [run, setRun] = useState({ result, count: 0 });
   const tabId = (tool: ToolkitTab): string => partId(baseId, 'tab', tool);
   const panelId = (tool: ToolkitTab): string => partId(baseId, 'panel', tool);

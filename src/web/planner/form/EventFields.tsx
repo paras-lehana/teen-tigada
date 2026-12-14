@@ -46,8 +46,8 @@ function WholeNumberField({ value, onChange, ...field }: WholeNumberFieldProps):
 export interface EventFieldsProps {
   readonly values: FormValues;
   readonly errors: FieldErrors;
-  /** India's date today: the earliest date the picker offers. */
-  readonly today: string;
+  /** India's date today: the earliest date the picker offers (absent while a prerendered page hydrates). */
+  readonly today?: string;
   /** The element id for a field (also what focus goes to when it has a problem). */
   readonly idOf: (name: FieldName | 'venue') => string;
   readonly onChange: (name: keyof FormValues, value: string) => void;
@@ -86,7 +86,7 @@ export function EventFields({
             <input
               {...control}
               type="date"
-              min={today}
+              {...(today === undefined ? {} : { min: today })}
               value={values.date}
               onChange={bind('date')}
             />

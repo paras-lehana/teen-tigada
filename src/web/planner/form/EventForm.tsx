@@ -11,6 +11,7 @@ import { type ReactElement, type SubmitEvent, useId, useState } from 'react';
 import type { EventDetails } from '../../../core/schemas/index.js';
 import { Button } from '../../components/Button.js';
 import { indiaNow, indiaToday } from '../../lib/india-time.js';
+import { useHydrated } from '../../lib/use-hydrated.js';
 import { SUBMIT_LABEL } from '../labels.js';
 import { EventFields } from './EventFields.js';
 import {
@@ -53,6 +54,8 @@ export function EventForm({
   const base = useId();
   const [today] = useState(() => indiaToday());
   const [samples] = useState(() => buildSamples(today));
+  // The prerendered form has no date limit; the browser adds today's once it owns the page.
+  const hydrated = useHydrated();
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const idOf = (name: FieldName | 'venue'): string => `${base}-${name}`;
@@ -100,7 +103,13 @@ export function EventForm({
           </Button>
         ))}
       </fieldset>
-      <EventFields values={values} errors={errors} today={today} idOf={idOf} onChange={change} />
+      <EventFields
+        values={values}
+        errors={errors}
+        {...(hydrated ? { today } : {})}
+        idOf={idOf}
+        onChange={change}
+      />
       <div>
         <Button type="submit" variant="primary" busy={busy}>
           {SUBMIT_LABEL}

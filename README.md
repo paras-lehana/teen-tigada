@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.5.2 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.6.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
 
 ## What's new here
 
@@ -19,6 +19,11 @@ more people come?" or "it's raining, what now?" with the right tool. It speaks E
 by voice. Under every plan a **toolkit** tests it: what if, Plan B drills, budget risk, a festival and permissions
 check, the invite and sponsor kit, tasks with reminders, Solo vs Trio and a shareable plan passport. The same brain
 answers in a WhatsApp group and through a key-protected API.
+
+Plans change, so you can change them: lock 🔒 what is booked, change any amount (the rest rebalances and the rules check
+again, with Undo), and apply any what-if or Plan B to the plan. On the day, the **event-day dashboard** (`/live`) keeps
+the clock and runs Plan B, and a **guest QR** gives guests the timings, a chat and a way to report problems that reach
+the dashboard.
 
 ## Try it in 30 seconds
 
@@ -38,7 +43,7 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 
 ```bash
 curl -s https://teen-tigada.lehana.in/api/health
-# {"status":"ok","version":"0.5.2","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.6.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -158,10 +163,10 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,208 automated tests (729 for `src/core`, 219 for `src/server`, 260 for `src/web`) and 50 browser checks with
+1,369 automated tests (827 for `src/core`, 256 for `src/server`, 286 for `src/web`) and 54 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
-tab under a finished plan, and the demo tour. Coverage of `src/core`: 99.5% lines, 90.8% branches (from the run at
-17:50 IST, 14 Dec).
+tab under a finished plan, editing the budget, the demo tour, and the guest page. Coverage of `src/core`: 99.5% lines,
+91.1% branches (from the run at 00:39 IST, 15 Dec).
 
 ```bash
 npm test

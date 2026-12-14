@@ -1,0 +1,9 @@
+# Every page may be crawled except the JSON API, a guest's event link and the organiser's
+# event-day dashboard (both are for one event's people, not for search).
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /guest
+Disallow: /live
+
+Sitemap: https://teen-tigada.lehana.in/sitemap.xml

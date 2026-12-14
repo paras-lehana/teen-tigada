@@ -20,7 +20,7 @@ import { AssistantWidget } from '../assistant/AssistantWidget.js';
 import { LAUNCHER_LABEL } from '../assistant/assistant-words.js';
 import { PlannerJob } from '../planner/PlannerJob.js';
 import { PlannerSessionProvider } from '../planner/planner-session.js';
-import { GEMINI_PROVENANCE, renderAt } from './helpers.js';
+import { GEMINI_PROVENANCE, LAZY_PART_MS, renderAt } from './helpers.js';
 
 export const PANEL_NAME = 'Tigada · Online';
 export const QUESTION_BOX = 'Ask Tigada';
@@ -79,10 +79,10 @@ export function clearPageApis(): void {
   window.sessionStorage.clear();
 }
 
-/** Presses the launcher; returns the panel. */
+/** Presses the launcher; returns the panel once its lazily loaded code has drawn it. */
 export async function openAssistant(user: UserEvent): Promise<HTMLElement> {
   await user.click(screen.getByRole('button', { name: LAUNCHER_LABEL }));
-  return screen.getByRole('dialog', { name: PANEL_NAME });
+  return screen.findByRole('dialog', { name: PANEL_NAME }, { timeout: LAZY_PART_MS });
 }
 
 /** Types a question into the open panel and presses Enter. */

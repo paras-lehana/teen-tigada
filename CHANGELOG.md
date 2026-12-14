@@ -5,6 +5,43 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.6.0] - 2026-12-15
+
+The testers' findings: edit the plan by hand with locks and Undo, the event day (a dashboard for the organiser, a QR
+page for guests), and a faster, findable site.
+
+### Added
+
+- **Edit the plan by hand, with locks and Undo.** In the budget split, "Change amounts" turns every amount into a
+  field ("4,000", "₹4000", "4000rs", "50k" or "2 lakh"); the other unlocked lines share the difference in proportion,
+  the total stays the budget, and the 13 rules check the plan again with no AI call. A padlock on every line locks what
+  is booked or paid: no edit, what-if or Plan B moves a locked line (a drill that needs a locked line moves no money
+  and says why). A note at the top of the plan, and above the toolkit, names the edit, lists exactly what changed
+  ("Food and drinks: ₹60,000 → ₹82,286") and undoes it in one click.
+- **What if on one budget line**: "venue costs 4000rs", "décor cost cuts to 600rs", "set catering to 2 lakh", "cut
+  décor by 20%", "DJ 15k". Every what-if and Plan B now has **Apply to my plan**.
+- **Plan B in your own words**: "Describe what went wrong" ("the speaker is 45 minutes late", "light chali gayi",
+  "juice is running out", "50 extra people came") runs the matching drill.
+- **Event day.** In the Event kit, **Guest QR for the venue**: print it and stick it around the venue. A guest who scans
+  it gets a page with what is on now and next, the day's timings, a chat that answers only from the day's plan ("when
+  is lunch?"), and **Report a problem** (dustbin full, washroom, water or food ran out, too loud, something broken). The
+  QR carries only the event, the date and the timings, never the budget, notes or checklist.
+- **Event-day dashboard** (`/live`) for the organiser: the event clock (now, next, and "pretend the time is…" to try it
+  before the day), "Something happened?" in your words or with quick buttons (speaker late, rain, power cut, food or
+  drinks running out…) that runs the Plan B and applies it with Undo, and the guests' reports within 15 seconds (kept
+  on the server for up to 7 days; a server update clears them).
+
+### Changed
+
+- **Tigada changes the plan on the page**: a what-if asked in the chat ("venue costs 4000", "50 more guests") is
+  applied to the plan on the page as an undoable edit, honouring the locks; before, it only showed a card.
+- **Faster first load.** The home and About pages are prerendered, so a phone shows the real page before the scripts
+  run (first paint 2.8 s → 1.8 s in a throttled lab run at 390×844); the chat panel, the toolkit and the tour load when
+  they are needed (first-load JavaScript 191 → 159 kB gzipped); pages are sent Brotli-compressed; the About page no
+  longer jumps while it loads.
+- **Findable and shareable.** A description on every page, share cards (Open Graph, Twitter) with an image, structured
+  data (WebApplication), `robots.txt` and `sitemap.xml`; guest links and the dashboard are kept out of search.
+
 ## [0.5.2] - 2026-12-14
 
 ### Fixed

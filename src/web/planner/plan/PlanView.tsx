@@ -14,6 +14,9 @@ import { formatDay } from '../../lib/day-format.js';
 import { EVENT_TYPE_LABELS, STANDING_WORDS, VENUE_LABELS } from '../labels.js';
 import type { TrioResult } from '../orchestrate.js';
 import { BudgetSplit } from './BudgetSplit.js';
+import { useBudgetEditing } from './budget-editing.js';
+import { EditNote } from './EditNote.js';
+import { useOptionalPlannerSession } from '../planner-session.js';
 import { CheckedSection } from './CheckedSection.js';
 import { ChecklistSection } from './ChecklistSection.js';
 import { PlanActions } from './PlanActions.js';
@@ -31,6 +34,9 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
   const heading = useRef<HTMLHeadingElement>(null);
   const { event, plan, review, today } = result;
   const standing = planStanding(review);
+  const session = useOptionalPlannerSession();
+  const editing = useBudgetEditing(result);
+  const lastEdit = session?.lastEdit;
 
   const facts = [
     EVENT_TYPE_LABELS[event.eventType],
@@ -40,9 +46,10 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
     formatInr(event.budget),
   ].join(' · ');
 
+  // Focus moves to a new plan once, when it appears; an edit keeps focus where the reader is.
   useEffect(() => {
     heading.current?.focus();
-  }, [result]);
+  }, []);
 
   return (
     <article className="plan stack result" aria-labelledby={headingId} {...tourTarget('plan')}>
@@ -52,6 +59,9 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
         </h2>
         <p className="plan__facts">{facts}</p>
         <p className={`verdict-line verdict-line--${standing}`}>{STANDING_WORDS[standing].line}</p>
+        {session === null || lastEdit === undefined ? null : (
+          <EditNote edit={lastEdit} onUndo={session.undo} />
+        )}
       </header>
       <PlanActions result={result} onNotice={onNotice} />
       <div className="plan__pair">
@@ -59,7 +69,7 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
           <ScheduleTable plan={plan} />
         </Card>
         <Card title="Budget split" headingLevel={3}>
-          <BudgetSplit event={event} plan={plan} />
+          <BudgetSplit event={event} plan={plan} {...(editing === undefined ? {} : { editing })} />
         </Card>
       </div>
       <div className="plan__pair">

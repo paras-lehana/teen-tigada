@@ -11,7 +11,13 @@
 import { z } from 'zod';
 import { provenanceSchema } from './api.js';
 import { lineSchema } from './common.js';
-import { eventDetailsSchema, eventPlanSchema, EVENT_TYPES, VENUE_KINDS } from './planner.js';
+import {
+  BUDGET_CATEGORIES,
+  eventDetailsSchema,
+  eventPlanSchema,
+  EVENT_TYPES,
+  VENUE_KINDS,
+} from './planner.js';
 
 /** One message a person types or says; long enough for a full event brief, short enough for one prompt. */
 export const MAX_ASSISTANT_MESSAGE_CHARS = 1_200;
@@ -73,6 +79,8 @@ export const assistantContextSchema = z.strictObject({
   event: eventDetailsSchema.optional(),
   plan: eventPlanSchema.optional(),
   page: z.enum(['home', 'about', 'passport', 'other']).optional(),
+  /** Budget lines the reader locked on the page: a change never moves them. */
+  locks: z.array(z.enum(BUDGET_CATEGORIES)).max(BUDGET_CATEGORIES.length).optional(),
 });
 export type AssistantContext = z.infer<typeof assistantContextSchema>;
 
@@ -88,10 +96,35 @@ export const formFillSchema = z.strictObject({
 });
 export type FormFill = z.infer<typeof formFillSchema>;
 
+/** One change to the plan, as core's what-if reads and applies it (tools/what-if). */
+export const planChangeSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('guests'), guests: z.number().int() }),
+  z.strictObject({ kind: z.literal('budget'), budget: z.number().int() }),
+  z.strictObject({ kind: z.literal('date'), date: z.string().max(10) }),
+  z.strictObject({ kind: z.literal('start'), startTime: z.string().max(5) }),
+  z.strictObject({
+    kind: z.literal('move_block'),
+    match: z.string().max(80),
+    start: z.string().max(5),
+  }),
+  z.strictObject({ kind: z.literal('venue'), venue: z.enum(VENUE_KINDS) }),
+  z.strictObject({
+    kind: z.literal('line'),
+    category: z.enum(BUDGET_CATEGORIES),
+    amount: z.number().int().min(0),
+  }),
+]);
+
 export const assistantActionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('fill_form'), values: formFillSchema }),
   z.strictObject({ type: z.literal('open_tool'), tool: z.enum(TOOLKIT_TABS) }),
   z.strictObject({ type: z.literal('run_plan') }),
+  /** Apply this change to the page's plan, as an undoable edit named `label`. */
+  z.strictObject({
+    type: z.literal('apply_change'),
+    change: planChangeSchema,
+    label: z.string().trim().min(1).max(120),
+  }),
 ]);
 export type AssistantAction = z.infer<typeof assistantActionSchema>;
 

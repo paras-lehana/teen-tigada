@@ -114,3 +114,136 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
 }
+
+/* Hand edits: "Change amounts", the padlock on each line, the amount field, and the note with
+   Undo on an edited plan. A locked line is marked in words too ("· locked"), never by colour alone. */
+.budget__tools {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.budget__edit {
+  justify-self: start;
+}
+
+.budget__edit[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+}
+
+.budget__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Name | amount (or its field) | padlock on one row: a long name wraps inside its own column, so
+   the field and the lock never drop to a line of their own on a phone. */
+.budget__head:has(.lock-toggle) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+.budget__name:has(.budget__locked) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+/* "Locked" on its own line under the name, lined up with the name's text (past the swatch). */
+.budget__locked {
+  flex-basis: 100%;
+  padding-left: calc(0.75rem + var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.budget__line--locked .budget__amount {
+  font-weight: 700;
+}
+
+.lock-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.lock-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.lock-toggle rect,
+.lock-toggle path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lock-toggle[aria-pressed='true'] {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.lock-toggle[aria-pressed='true'] rect {
+  fill: currentcolor;
+  fill-opacity: 0.18;
+}
+
+.amount-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.amount-field__input {
+  width: 7.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.amount-field__input[readonly] {
+  background: var(--color-bg-alt);
+}
+
+.amount-field__error {
+  max-width: 18rem;
+  font-size: var(--text-sm);
+}
+
+.edit-note {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 5px solid var(--color-accent);
+  border-radius: var(--radius-field);
+  background: var(--color-accent-soft);
+}
+
+.edit-note__title,
+.edit-note__none {
+  margin: 0;
+}
+
+.edit-note__changes {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.edit-note__undo {
+  justify-self: start;
+}

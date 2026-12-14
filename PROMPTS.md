@@ -10,26 +10,27 @@ failover) and Sarvam AI for voice.
 
 ## Timeline
 
-| #   | Time (IST) | Step                                            | Prompt                                                     |
-| --- | ---------- | ----------------------------------------------- | ---------------------------------------------------------- |
-| 1   | 10:12      | Understanding the problem                       | [1](#1-understanding-the-problem)                          |
-| 2   | 10:15      | Choosing the idea                               | [2](#2-choosing-the-idea)                                  |
-| 3   | 10:18      | The contract between the agents                 | [3](#3-the-contract-between-the-agents)                    |
-| 4   | 10:22      | Building the rules and the three agents         | [4](#4-building-the-rules-and-the-three-agents)            |
-| 5   | 10:22      | Building the screens and the team room          | [5](#5-building-the-screens-and-the-team-room)             |
-| 6   | 11:23      | The About page                                  | [6](#6-the-about-page)                                     |
-| 7   | 10:56      | Going live                                      | [7](#7-going-live)                                         |
-| 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections) |
-| 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)        |
-| 10  | 11:47      | A second look: a festive war room               | [8](#8-a-second-look-a-festive-war-room)                   |
-| 11  | 12:35      | A fresh-eyes review of our own code             | [9](#9-a-fresh-eyes-review-of-our-own-code)                |
-| 12  | 13:22      | Checks before the clean-up                      | [10](#10-checks-before-the-clean-up)                       |
-| 13  | 13:41      | The clean-up in six parts                       | [11](#11-the-clean-up-in-six-parts)                        |
-| 14  | 14:03      | Proving nothing changed                         | [12](#12-proving-nothing-changed)                          |
-| 15  | 14:23      | A second review, area by area                   | [13](#13-a-second-review-area-by-area)                     |
-| 16  | 19:40      | A new home page, then every feature checked     | [14](#14-a-new-home-page-then-every-feature-checked)       |
-| 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                  |
-| 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)        |
+| #   | Time (IST) | Step                                            | Prompt                                                                        |
+| --- | ---------- | ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | 10:12      | Understanding the problem                       | [1](#1-understanding-the-problem)                                             |
+| 2   | 10:15      | Choosing the idea                               | [2](#2-choosing-the-idea)                                                     |
+| 3   | 10:18      | The contract between the agents                 | [3](#3-the-contract-between-the-agents)                                       |
+| 4   | 10:22      | Building the rules and the three agents         | [4](#4-building-the-rules-and-the-three-agents)                               |
+| 5   | 10:22      | Building the screens and the team room          | [5](#5-building-the-screens-and-the-team-room)                                |
+| 6   | 11:23      | The About page                                  | [6](#6-the-about-page)                                                        |
+| 7   | 10:56      | Going live                                      | [7](#7-going-live)                                                            |
+| 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections)                    |
+| 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)                           |
+| 10  | 11:47      | A second look: a festive war room               | [8](#8-a-second-look-a-festive-war-room)                                      |
+| 11  | 12:35      | A fresh-eyes review of our own code             | [9](#9-a-fresh-eyes-review-of-our-own-code)                                   |
+| 12  | 13:22      | Checks before the clean-up                      | [10](#10-checks-before-the-clean-up)                                          |
+| 13  | 13:41      | The clean-up in six parts                       | [11](#11-the-clean-up-in-six-parts)                                           |
+| 14  | 14:03      | Proving nothing changed                         | [12](#12-proving-nothing-changed)                                             |
+| 15  | 14:23      | A second review, area by area                   | [13](#13-a-second-review-area-by-area)                                        |
+| 16  | 19:40      | A new home page, then every feature checked     | [14](#14-a-new-home-page-then-every-feature-checked)                          |
+| 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                                     |
+| 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)                           |
+| 19  | 15 Dec     | The testers' findings: edits, event day, speed  | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
 
 ## 1. Understanding the problem
 
@@ -688,6 +689,50 @@ the spotlight had scrolled to the team room; the action now runs first (version 
 | Unit tests (core, server, web)                   | 729, 215, 247                | 729, 219, 260                                 |
 | Browser checks with accessibility scans          | 46                           | 50                                            |
 | Source lines (TypeScript and CSS, without tests) | 29,325                       | 30,345                                        |
+
+## 17. The testers' findings: plans you can edit, the event day, a faster site
+
+**Goal:** the testers found three gaps (Plan B only offered buttons; "venue costs 4000rs" was not understood; a change
+asked in the chat never reached the plan on the page) and suggested locks, editable amounts, an event-day dashboard and
+a QR for guests. The owner added: make the site faster and easier to find.
+
+**Prompt**
+
+```text
+My testers found: Plan B has only suggestions, nothing to type; in What if, "venue costs 4000rs" or "décor cost cuts
+to 600rs" is not understood, and What if should update the budget split; a venue cost changed through the chatbot
+never reaches the main budget. They suggest commitment locks (freeze what is booked, show exact changes, one-click
+Undo), editable prices that re-run the checks, a live event dashboard that mixes What if and Plan B with the chatbot,
+and an event QR that guests scan for timings, a chatbot and complaints that reach the dashboard. Then work on loading
+speed, SEO and snappiness.
+```
+
+**What came back:** first an edit layer under the whole page: every hand edit, what-if or Plan B becomes a new version
+of the plan, judged again by the same 13 rules with no AI call, with the AI's notes kept, one-click Undo, and a note
+naming exactly what changed ("Food and drinks: ₹60,000 → ₹82,286"). Budget lines can be locked; a change to one line is
+shared by the unlocked lines in proportion, in whole rupees, so the total never moves; a what-if keeps locked lines; a
+drill that needs money from a locked line moves none and says why. The what-if reader learned budget lines in English
+and Hinglish (and rupees written after the figure, "600rs"), the Plan B tab got a sentence box read by the same word
+reader as the chat, and a chat what-if now comes back as an action the page applies through the same code, with its
+locks. The event day was built in parallel: a guest page reached by a QR (only the event, date and timings travel in
+it; the chat answers only from those facts, and its answer is dropped for the offline helper if it names a figure the
+facts do not have), problem reports kept in memory for up to 7 days, and a dashboard with the event clock, Plan B and
+the reports. The speed pass prerendered the home and About pages, loaded the chat panel, the toolkit and the tour only
+when needed, and sent pages compressed.
+
+Two things went wrong on the way and were fixed before release: the prerendered form kept the build day as its earliest
+date (it now waits until the browser owns the page), and a development server left running since the day before kept
+restarting on the test port and answered half of one test run with another build.
+
+| Measure                                          | 0.5.2          | 0.6.0              |
+| ------------------------------------------------ | -------------- | ------------------ |
+| "venue costs 4000rs" in What if                  | not understood | applied, with Undo |
+| Budget lines a reader can lock                   | 0              | all                |
+| First paint at 390×844, throttled lab run        | 2.8 s          | 1.8 s              |
+| JavaScript on first load (gzipped)               | 191 kB         | 159 kB             |
+| Unit tests (core, server, web)                   | 729, 219, 260  | 827, 256, 286      |
+| Browser checks with accessibility scans          | 50             | 54                 |
+| Source lines (TypeScript and CSS, without tests) | 30,345         | 34,708             |
 
 ## Prompts inside the app
 

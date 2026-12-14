@@ -43,11 +43,11 @@ export const STOPPED_BODY =
 const TOOL_STEPS: readonly (readonly [ToolkitTab, string])[] = [
   [
     'what_if',
-    'Change one thing (guests, budget, the date or a start time) and see exactly what moves, re-checked by the same rules, with no new AI call.',
+    'Change one thing (guests, the budget, one budget line like “venue costs 40,000”, the date or a start time) and see exactly what moves, re-checked by the same rules with no AI call. Apply to my plan makes it real, with Undo.',
   ],
   [
     'drill',
-    'Rain, a late speaker, a power cut, a vendor who does not turn up: each drill shows the knock-on effects, three recovery steps and messages ready to send.',
+    'Say what went wrong in your own words, or pick it: rain, a late speaker, a power cut, food running out. Each drill shows the knock-on effects, three recovery steps and messages ready to send, and applies to your plan in one click.',
   ],
   [
     'budget_risk',
@@ -135,7 +135,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'plan',
     target: 'plan',
     title: 'The checked plan',
-    body: 'An event-day schedule, a budget split that adds up to your budget, and a checklist with an owner and a due date for each task. Add it to Google Calendar, share it on WhatsApp, copy or print it.',
+    body: 'An event-day schedule, a budget split that adds up to your budget, and a checklist with an owner and a due date for each task. Lock 🔒 what is booked, change any amount (the rest rebalances, Undo is one click), then share or print it.',
     needsPlan: true,
   },
   ...TOOL_STEPS.map(([tool, body]): TourStep => ({

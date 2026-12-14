@@ -23,6 +23,7 @@ import {
   passportChecks,
   planId,
 } from '../../core/tools/passport.js';
+import { clipText } from '../../core/text.js';
 import { realityCheck } from '../../core/tools/reality/reality-check.js';
 import { applyChange, parseChange } from '../../core/tools/what-if/what-if.js';
 import { type ChatMemory, PAGE_SOURCES, type ToolContext, type ToolOutcome } from './types.js';
@@ -64,19 +65,38 @@ export function tabFor(context: ToolContext, tab: ToolkitTab): Pick<ToolOutcome,
   return PAGE_SOURCES.has(context.source) ? { action: { type: 'open_tool', tool: tab } } : {};
 }
 
+/** How long the edit's name may quote the person's words. */
+const MAX_EDIT_QUOTE = 80;
+
+/**
+ * What a what-if does next: on a page, an undoable edit applied to the page's plan (the page runs
+ * the same change through the same code, with its locks); elsewhere, the chat's own plan moves.
+ */
+function whatIfFollowUp(
+  context: ToolContext,
+  impact: ReturnType<typeof applyChange>,
+): Pick<ToolOutcome, 'action' | 'memory'> {
+  if (!impact.applied) return tabFor(context, 'what_if');
+  if (PAGE_SOURCES.has(context.source)) {
+    const label = `Tigada: ${clipText(context.message.trim(), MAX_EDIT_QUOTE)}`;
+    return { action: { type: 'apply_change', change: impact.change, label } };
+  }
+  return { memory: { ...context.memory, event: impact.event, plan: impact.plan } };
+}
+
 export const whatIf = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
   withPlan(context, (event, plan) => {
+    const lines = plan.budget;
     const change =
-      parseChange(context.args.change ?? '', context.today, event) ??
-      parseChange(context.message, context.today, event);
+      parseChange(context.args.change ?? '', context.today, event, lines) ??
+      parseChange(context.message, context.today, event, lines);
     if (change === undefined) return { reply: CHANGE_HELP };
-    const impact = applyChange(event, plan, change, context.today);
-    const keep = impact.applied && !PAGE_SOURCES.has(context.source);
+    const locks = new Set(context.memory.locks ?? []);
+    const impact = applyChange(event, plan, change, context.today, locks);
     return {
       card: whatIfCard(impact),
-      ...tabFor(context, 'what_if'),
+      ...whatIfFollowUp(context, impact),
       suggestions: ['Show the budget risk', 'Run a rain drill', 'Check holidays and permissions'],
-      ...(keep ? { memory: { ...context.memory, event: impact.event, plan: impact.plan } } : {}),
     };
   });
 

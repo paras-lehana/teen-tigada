@@ -2,9 +2,11 @@
  * What if: change one thing about the event and see what it does to the plan.
  *
  * Responsibility: apply one `PlanChange` (guests, budget, date, start, one block's time, indoors
- * or out) to an event and its plan, check the changed event against the form's own schema, let
- * the offline Workhorse repair what the rules now catch, and compare the review before and after.
- * A refused change (out of range, a past date, no such block) moves nothing and says why.
+ * or out, one budget line) to an event and its plan, check the changed event against the form's
+ * own schema, let the offline Workhorse repair what the rules now catch, and compare the review
+ * before and after. Locked budget lines never move: a line edit is absorbed by the unlocked lines,
+ * and any other change keeps the locked lines and refits the rest. A refused change (out of
+ * range, a past date, no such block, a locked line) moves nothing and says why.
  * Boundary: pure; the sentence reader is what-if-parse.ts, the impact words what-if-lines.ts and
  * the rules core/planner's.
  */
@@ -25,6 +27,8 @@ import {
   eventDetailsSchema,
 } from '../../schemas/planner.js';
 import { clipText } from '../../text.js';
+import { type BudgetLocks, setLine } from '../edits/budget-edit.js';
+import { keepLocks } from '../edits/plan-edit.js';
 import { clockWords, findBlock } from '../plan-words.js';
 import { placeBlock, shiftDay, toItems, toSpans } from '../schedule-ops.js';
 import { impactLines } from './what-if-lines.js';
@@ -59,6 +63,7 @@ const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
   start: 'Use a start time like 6 PM or 18:30.',
   move_block: 'Use a time like 1 PM or 13:00.',
   venue: 'Choose indoors or outdoors.',
+  line: 'Use an amount like ₹4,000 or 2 lakh.',
 };
 
 function eventFields(change: PlanChange): Partial<EventDetails> {
@@ -74,6 +79,7 @@ function eventFields(change: PlanChange): Partial<EventDetails> {
     case 'venue':
       return { venue: change.venue };
     case 'move_block':
+    case 'line':
       return {};
   }
 }
@@ -122,9 +128,39 @@ function refused(
   return { ...base, applied: false, after: base.before, resolved: [], added: [], lines: [reason] };
 }
 
+/** The plan after `change` before the rules judge it: a set line, or the Workhorse's repair. */
+function changedPlan(
+  base: Pick<ChangeImpact, 'change' | 'event' | 'plan'>,
+  next: EventDetails,
+  today: string,
+  locks: BudgetLocks,
+): Result<{ readonly plan: EventPlan; readonly movedTitle?: string }, string> {
+  const { change, plan } = base;
+  if (change.kind === 'line') {
+    const budget = setLine(plan.budget, change.category, change.amount, locks);
+    return budget.ok ? ok({ plan: { ...plan, budget: budget.value } }) : budget;
+  }
+  const moved =
+    change.kind === 'move_block' ? movedBlock(plan, change.match, change.start) : undefined;
+  if (moved?.ok === false) return moved;
+  const schedule =
+    change.kind === 'start'
+      ? shiftDay(plan.schedule, change.startTime, next.venue)
+      : (moved?.value.schedule ?? plan.schedule);
+  const draft = { ...plan, schedule };
+  const repaired = repairPlan(next, draft, reviewPlan(next, draft, today), today);
+  const kept = keepLocks(plan, repaired, next.budget, locks);
+  if (!kept.ok) return kept;
+  return ok({
+    plan: kept.value,
+    ...(moved === undefined ? {} : { movedTitle: moved.value.title }),
+  });
+}
+
 /**
- * Applies one change: the event is re-validated, the schedule shifted or the block moved, the
- * plan repaired for every rule the Workhorse can fix, and the impact written out in plain words.
+ * Applies one change: the event is re-validated, the schedule shifted or the block moved (or one
+ * budget line set), the plan repaired for every rule the Workhorse can fix with the locked lines
+ * left as they are, and the impact written out in plain words.
  * @example
  * applyChange(event, plan, { kind: 'guests', guests: 300 }, '2026-12-14').lines[0];
  * // 'Guests 50 → 300: the food floor rises from ₹12,500 to ₹75,000.'
@@ -134,24 +170,19 @@ export function applyChange(
   plan: EventPlan,
   change: PlanChange,
   today: string,
+  locks: BudgetLocks = new Set(),
 ): ChangeImpact {
   const before = reviewPlan(event, plan, today);
   const base = { change, event, plan, before };
   const next = changedEvent(event, change, today);
   if (!next.ok) return refused(base, next.error);
-  const moved =
-    change.kind === 'move_block' ? movedBlock(plan, change.match, change.start) : undefined;
-  if (moved?.ok === false) return refused(base, moved.error);
-  const schedule =
-    change.kind === 'start'
-      ? shiftDay(plan.schedule, change.startTime, next.value.venue)
-      : (moved?.value.schedule ?? plan.schedule);
-  const draft = { ...plan, schedule };
-  const repaired = repairPlan(next.value, draft, reviewPlan(next.value, draft, today), today);
+  const changed = changedPlan(base, next.value, today, locks);
+  if (!changed.ok) return refused(base, changed.error);
+  const repaired = changed.value.plan;
+  const movedTitle = changed.value.movedTitle;
   const after = reviewPlan(next.value, repaired, today);
   const resolved = notIn(before, after);
   const added = notIn(after, before);
-  const movedTitle = moved?.value.title;
   const parts = { change, event, next: next.value, plan, repaired, movedTitle, resolved, added };
   const lines = impactLines({ ...parts, today });
   return {

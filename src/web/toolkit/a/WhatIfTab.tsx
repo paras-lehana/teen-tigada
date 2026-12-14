@@ -10,7 +10,9 @@
 import { type ReactElement, type SubmitEvent, useId, useMemo, useState } from 'react';
 import { Button } from '../../components/Button.js';
 import { Field } from '../../components/Field.js';
+import { useOptionalPlannerSession } from '../../planner/planner-session.js';
 import type { ToolTabProps } from '../types.js';
+import { ApplyToPlan } from './ApplyToPlan.js';
 import { type WhatIfOutcome, whatIfExamples, whatIfOutcome } from './what-if-model.js';
 import { WhatIfResult } from './WhatIfResult.js';
 
@@ -21,10 +23,13 @@ export function WhatIfTab({ result, onNotice }: ToolTabProps): ReactElement {
   const fieldId = useId();
   const [text, setText] = useState('');
   const [outcome, setOutcome] = useState<WhatIfOutcome | undefined>(undefined);
+  const [asked, setAsked] = useState('');
   const examples = useMemo(() => whatIfExamples(result), [result]);
+  const locks = useOptionalPlannerSession()?.locks;
 
   function run(sentence: string): void {
-    const next = whatIfOutcome(result, sentence);
+    const next = whatIfOutcome(result, sentence, locks);
+    setAsked(sentence.trim());
     setOutcome(next);
     onNotice(next.kind === 'impact' ? (next.impact.lines[0] ?? '') : next.message);
   }
@@ -42,13 +47,14 @@ export function WhatIfTab({ result, onNotice }: ToolTabProps): ReactElement {
   return (
     <div className="what-if stack">
       <p className="tool-lead">
-        Change one thing and the Workhorse re-checks the plan against every rule, right here.
+        Change one thing and the Workhorse re-checks the plan against every rule, right here. Locked
+        budget lines stay as they are.
       </p>
       <form className="what-if__form" onSubmit={submit} noValidate>
         <Field
           id={fieldId}
           label="What would you change?"
-          hint="Guests, budget, date, start time, one block's time, or indoors and outdoors."
+          hint="Guests, the budget, one budget line (venue costs 40,000), date, start time, one block's time, or indoors and outdoors."
           error={outcome?.kind === 'error' ? outcome.message : undefined}
         >
           {(control) => (
@@ -79,7 +85,15 @@ export function WhatIfTab({ result, onNotice }: ToolTabProps): ReactElement {
         ))}
       </div>
       {outcome?.kind === 'impact' ? (
-        <WhatIfResult impact={outcome.impact} plan={result.plan} />
+        <>
+          <WhatIfResult impact={outcome.impact} plan={result.plan} />
+          <ApplyToPlan
+            label={`What if: ${asked}`}
+            event={outcome.impact.event}
+            plan={outcome.impact.plan}
+            onNotice={onNotice}
+          />
+        </>
       ) : null}
     </div>
   );

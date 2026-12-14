@@ -130,7 +130,7 @@ async function request<S extends z.ZodType>(
 }
 
 /**
- * GET a same-origin path and validate the reply.
+ * GET a same-origin path and validate the reply; `headers` adds request headers (a key).
  * @example
  * const health = await getJson(API_PATHS.health, healthResponseSchema);
  */
@@ -138,8 +138,12 @@ export function getJson<S extends z.ZodType>(
   path: string,
   schema: S,
   signal?: AbortSignal,
+  headers: Readonly<Record<string, string>> = {},
 ): Promise<ApiResult<z.output<S>>> {
-  return request(path, schema, { headers: JSON_HEADERS, signal: signal ?? null });
+  return request(path, schema, {
+    headers: { ...JSON_HEADERS, ...headers },
+    signal: signal ?? null,
+  });
 }
 
 /**

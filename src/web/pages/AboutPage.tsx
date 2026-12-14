@@ -70,7 +70,11 @@ function ChecksCard(): ReactElement {
 }
 
 export function AboutPage(): ReactElement {
-  usePageTitle('About', '/about');
+  usePageTitle(
+    'About',
+    '/about',
+    'How the Mastermind, Workhorse and Devil’s Advocate plan and check your event, what code checks on every plan, who wrote each answer, and your privacy.',
+  );
   return (
     <div className="stack reading">
       <h1>How {PRODUCT.name} works</h1>

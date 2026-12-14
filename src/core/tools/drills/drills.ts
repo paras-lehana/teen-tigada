@@ -11,7 +11,7 @@
  * the message reader in drill-data.ts.
  */
 import { reviewPlan } from '../../planner/checks.js';
-import { EVENT_PROFILES } from '../../planner/event-types.js';
+import { CATEGORY_LABELS, EVENT_PROFILES } from '../../planner/event-types.js';
 import { type BudgetAmounts, amountsByCategory } from '../../planner/plan-math.js';
 import { repairPlan } from '../../planner/repair.js';
 import {
@@ -72,6 +72,11 @@ export interface DrillResult {
   readonly messages: DrillMessage[];
   /** The rules' review of the plan after the disruption. */
   readonly issues: ReviewIssue[];
+  /** The event and plan after the recovery, ready to apply to the page's plan. */
+  readonly event: EventDetails;
+  readonly plan: EventPlan;
+  /** Set when locked lines kept the money where it was: the moves were not made. */
+  readonly heldBack?: string;
 }
 
 /** A surge with no count given assumes a fifth more guests, and at least ten. */
@@ -147,7 +152,8 @@ function settled(event: EventDetails, plan: EventPlan, today: string): EventPlan
 }
 
 /**
- * Rehearses one disruption against the plan, deterministically.
+ * Rehearses one disruption against the plan, deterministically. A move that would touch a
+ * locked budget line holds all the money back (`heldBack` says why); the schedule still moves.
  * @example
  * runDrill(event, plan, { disruption: 'heavy_rain' }, '2026-12-14').recovery.length; // 3
  */
@@ -156,12 +162,15 @@ export function runDrill(
   plan: EventPlan,
   input: DrillInput,
   today: string,
+  locks: ReadonlySet<BudgetCategory> = new Set(),
 ): DrillResult {
   const made = CASES[input.disruption](drillContext(event, plan, input));
   const next = made.guests === event.guests ? event : { ...event, guests: made.guests };
+  const locked = made.moves.filter((move) => locks.has(move.category));
+  const moves = locked.length === 0 ? made.moves : [];
   const draft: EventPlan = {
     schedule: toItems(made.spans),
-    budget: movedBudget(plan.budget, made.moves),
+    budget: movedBudget(plan.budget, moves),
     checklist: plan.checklist,
   };
   const final = settled(next, draft, today);
@@ -172,8 +181,17 @@ export function runDrill(
     recovery: made.recovery,
     before: plan.schedule,
     after: final.schedule,
-    budgetMoves: made.moves,
+    budgetMoves: moves,
     messages: made.messages,
     issues: reviewPlan(next, final, today),
+    event: next,
+    plan: final,
+    ...(locked.length === 0 ? {} : { heldBack: heldBackWords(locked) }),
   };
+}
+
+/** Why a drill moved no money: the lines it needed are locked. */
+function heldBackWords(locked: readonly BudgetMove[]): string {
+  const names = locked.map((move) => CATEGORY_LABELS[move.category]).join(' and ');
+  return `No money moved: ${names} ${locked.length === 1 ? 'is' : 'are'} locked. Unlock ${locked.length === 1 ? 'it' : 'them'} to let the drill move money, or cover the cost another way.`;
 }

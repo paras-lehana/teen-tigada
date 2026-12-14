@@ -64,13 +64,28 @@ describe('POST /api/assistant/chat', () => {
     });
   });
 
-  it('runs a what-if on the plan on screen and opens its tab', async () => {
+  it('runs a what-if on the plan on screen and asks the page to apply it, with Undo', async () => {
     const body = await chat('What if 50 more guests come?', { event: EVENT, plan: PLAN });
     expect(body).toMatchObject({
       tool: 'what_if',
       card: { title: 'What changes' },
-      action: { type: 'open_tool', tool: 'what_if' },
+      action: {
+        type: 'apply_change',
+        change: { kind: 'guests', guests: EVENT.guests + 50 },
+        label: 'Tigada: What if 50 more guests come?',
+      },
     });
+  });
+
+  it('changes one budget line, and leaves a line the page locked alone', async () => {
+    const free = await chat('venue costs 4000rs', { event: EVENT, plan: PLAN });
+    expect(free.action).toMatchObject({
+      type: 'apply_change',
+      change: { kind: 'line', category: 'venue', amount: 4000 },
+    });
+    const locked = await chat('venue costs 4000rs', { event: EVENT, plan: PLAN, locks: ['venue'] });
+    expect(locked.action).toEqual({ type: 'open_tool', tool: 'what_if' });
+    expect(locked.card?.lines.join(' ')).toMatch(/locked/i);
   });
 
   it('rehearses a disruption without changing the plan', async () => {

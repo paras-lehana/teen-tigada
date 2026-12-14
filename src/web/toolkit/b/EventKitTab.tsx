@@ -10,6 +10,7 @@
 import { type ChangeEvent, type ReactElement, useId, useMemo, useState } from 'react';
 import { buildEventKit } from '../../../core/tools/event-kit.js';
 import { Field } from '../../components/Field.js';
+import { GuestQrSection } from '../../live/GuestQrSection.js';
 import type { ToolTabProps } from '../types.js';
 import { InvitePart, SponsorPart } from './KitMessages.js';
 import { PosterPart } from './KitPoster.js';
@@ -82,6 +83,7 @@ export function EventKitTab({ result, onNotice }: ToolTabProps): ReactElement {
         <CrewPart volunteers={kit.volunteers} />
         <RegistrationPart registration={kit.registration} onNotice={onNotice} />
       </div>
+      <GuestQrSection result={result} name={name} onNotice={onNotice} />
     </div>
   );
 }

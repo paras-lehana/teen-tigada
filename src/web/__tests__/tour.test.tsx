@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TRIO_PATHS } from '../planner/api.js';
 import { TOUR_LABEL, TOUR_STEPS, WAITING_TITLE } from '../tour/tour-steps.js';
 import { clearPageApis, stubPageApis } from './assistant-helpers.js';
-import { HEALTH_REPLY, jsonResponse, renderApp, stubFetch } from './helpers.js';
+import { HEALTH_REPLY, LAZY_PART_MS, jsonResponse, renderApp, stubFetch } from './helpers.js';
 import { advocateReply, mastermindReply, workhorseReply } from './planner-helpers.js';
 
 const FIRST = 'Teen Tigada in two minutes';
@@ -19,6 +19,11 @@ afterEach(clearPageApis);
 
 function card(title: string): HTMLElement {
   return screen.getByRole('dialog', { name: title });
+}
+
+/** The first step's card, once the tour's lazily loaded code has drawn it. */
+function firstCard(): Promise<HTMLElement> {
+  return screen.findByRole('dialog', { name: FIRST }, { timeout: LAZY_PART_MS });
 }
 
 async function next(user: UserEvent, times = 1): Promise<void> {
@@ -59,7 +64,7 @@ describe('the demo tour', () => {
     const button = screen.getByRole('button', { name: TOUR_LABEL });
     await user.click(button);
 
-    const first = card(FIRST);
+    const first = await firstCard();
     expect(first).toHaveTextContent(`Demo tour · step 1 of ${String(STEP_COUNT)}`);
     expect(screen.getByRole('heading', { name: FIRST })).toHaveFocus();
     expect(within(first).queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
@@ -78,6 +83,7 @@ describe('the demo tour', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(screen.getByRole('button', { name: TOUR_LABEL }));
+    await firstCard();
     await user.click(screen.getByRole('button', { name: 'End the tour' }));
     expect(screen.queryByRole('dialog', { name: FIRST })).not.toBeInTheDocument();
   });
@@ -87,6 +93,7 @@ describe('the demo tour', () => {
     const user = userEvent.setup();
     renderApp('/');
     await user.click(screen.getByRole('button', { name: /take the 2-minute demo tour/i }));
+    await firstCard();
     await next(user, 2);
     expect(card('Your event in four answers')).toHaveTextContent('college fest sample');
     expect(screen.getByLabelText('Number of guests')).toHaveValue('300');
@@ -107,6 +114,8 @@ describe('the demo tour', () => {
 
     release();
     expect(await screen.findByRole('dialog', { name: 'The checked plan' })).toBeInTheDocument();
+    // The toolkit loads lazily; a person reads this step while it does, so the test waits too.
+    await screen.findByRole('tablist', { name: 'Toolkit tools' }, { timeout: LAZY_PART_MS });
     await next(user);
     expect(card('What if')).toBeInTheDocument();
     expect(await screen.findByRole('tab', { name: 'What if' })).toHaveAttribute(
@@ -125,10 +134,10 @@ describe('the demo tour', () => {
     expect(screen.queryByRole('dialog', { name: 'Your turn' })).not.toBeInTheDocument();
   });
 
-  it('starts by itself from a shared /?tour link', () => {
+  it('starts by itself from a shared /?tour link', async () => {
     stubFetch();
     renderApp('/?tour');
-    expect(card(FIRST)).toBeInTheDocument();
+    expect(await firstCard()).toBeInTheDocument();
   });
 
   it('goes home first when started from another page', async () => {
@@ -139,7 +148,7 @@ describe('the demo tour', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: /plan your event with/i }),
     ).toBeInTheDocument();
-    expect(card(FIRST)).toBeInTheDocument();
+    expect(await firstCard()).toBeInTheDocument();
   });
 
   it('uses a plan already on the page instead of replacing it', async () => {
@@ -153,6 +162,7 @@ describe('the demo tour', () => {
     const calls = fetchMock.mock.calls.length;
 
     await user.click(screen.getByRole('button', { name: TOUR_LABEL }));
+    await firstCard();
     await next(user, 2);
     expect(card('Your event in four answers')).toHaveTextContent('already on the page');
     expect(screen.getByLabelText('Number of guests')).toHaveValue('30');

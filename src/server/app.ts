@@ -19,6 +19,7 @@ import { createGatewayTransport } from './genai/gateway.js';
 import { createJobRunner } from './genai/job-runner.js';
 import { type LlmClient, createLlmClient, createOfflineLlmClient } from './genai/llm-client.js';
 import { clientKeyOf } from './http/client-ip.js';
+import { createLiveStore } from './live/live-store.js';
 import { sendError } from './http/respond.js';
 import type { Logger } from './logger.js';
 import { createErrorHandler } from './middleware/error-handler.js';
@@ -31,6 +32,7 @@ import { permissionsPolicy, securityHeaders } from './middleware/security-header
 import { registerArenaRoute } from './routes/arena.js';
 import { registerAssistantRoutes } from './routes/assistant.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
+import { registerLiveRoutes } from './routes/live.js';
 import { registerToolApi } from './routes/tool-api.js';
 import { registerTrioRoutes } from './routes/trio.js';
 import { registerVoiceRoute } from './routes/voice.js';
@@ -141,6 +143,17 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   registerTrioRoutes(api, { runner, aiGuards, now });
   registerAssistantRoutes(api, assistantDeps);
   registerArenaRoute(api, { llm, aiGuards, newNonce: deps.newNonce });
+  // Event day: the guest QR's live event, guest reports and the guest chat (the fast model).
+  const { brain } = assistant;
+  const chat = {
+    llm: brain.llm,
+    store: createLiveStore({ now }),
+    shield: brain.shield,
+    logger,
+    newNonce: deps.newNonce,
+    now,
+  };
+  registerLiveRoutes(api, { chat, aiGuards });
   registerToolApi(api, {
     brain: assistant.brain,
     keyHashes: config.services.apiKeyHashes,

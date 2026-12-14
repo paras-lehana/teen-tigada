@@ -142,7 +142,9 @@ echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 # app. Raise it only with a reason in the commit message. 0.4.0 raised it from 13,000 to 31,000:
 # the eight toolkit engines and tabs, the assistant (router, word reader, cards, widget, voice,
 # WhatsApp and the tool API), the passport page and the palettes took the source to 29,268 lines.
-BUDGET=31000
+# 0.6.0 raised it to 36,000: hand edits with locks and Undo, the event-day dashboard, the guest page
+# and its chat and reports, and the prerender took the source to 34,708 lines.
+BUDGET=36000
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"

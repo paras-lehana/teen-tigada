@@ -52,7 +52,7 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   plan_event:
     'The person asks to plan / make the plan now and gives (or already gave) event type, date, guests and budget. Same args as fill_form.',
   what_if:
-    'A change to the current plan: more or fewer guests, a new budget, date, start time, moving a block ("move lunch to 1 PM"), indoor/outdoor. args: change = the change in the person’s words.',
+    'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), indoor/outdoor. On the website the change is applied to the plan on the page, with Undo. args: change = the change in the person’s words.',
   drill:
     'Something goes wrong on the day: speaker late, rain, power cut, vendor no-show, projector down, more guests turn up, food short. args: change = the problem in the person’s words, delayMinutes, extraGuests.',
   budget_risk:

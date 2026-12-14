@@ -14,6 +14,7 @@ import {
   applyChange,
   parseChange,
 } from '../../../core/tools/what-if/what-if.js';
+import type { BudgetLocks } from '../../../core/tools/edits/budget-edit.js';
 import type { TrioResult } from '../../planner/orchestrate.js';
 
 export type WhatIfOutcome =
@@ -22,7 +23,7 @@ export type WhatIfOutcome =
 
 export const WHAT_IF_EMPTY = 'Type one change first, such as “make it 300 guests”.';
 export const WHAT_IF_UNCLEAR =
-  'I could not read that as one change. Try “budget 2 lakh”, “start at 6 PM” or “make it outdoor”.';
+  'I could not read that as one change. Try “budget 2 lakh”, “venue costs 40,000”, “cut décor by 20%”, “start at 6 PM” or “make it outdoor”.';
 
 /** Meals a person would move, most likely first ("tea" is left out: it is often part of a title). */
 const MOVABLE_MEALS = ['lunch', 'dinner', 'snacks', 'breakfast'] as const;
@@ -37,11 +38,15 @@ const EVENING_START = '18:00';
  * whatIfOutcome(result, 'make it 300 guests').kind; // 'impact'
  * whatIfOutcome(result, 'purple elephants').kind; // 'error'
  */
-export function whatIfOutcome(result: TrioResult, sentence: string): WhatIfOutcome {
+export function whatIfOutcome(
+  result: TrioResult,
+  sentence: string,
+  locks: BudgetLocks = new Set(),
+): WhatIfOutcome {
   if (sentence.trim() === '') return { kind: 'error', message: WHAT_IF_EMPTY };
-  const change = parseChange(sentence, result.today, result.event);
+  const change = parseChange(sentence, result.today, result.event, result.plan.budget);
   if (change === undefined) return { kind: 'error', message: WHAT_IF_UNCLEAR };
-  const impact = applyChange(result.event, result.plan, change, result.today);
+  const impact = applyChange(result.event, result.plan, change, result.today, locks);
   if (impact.applied) return { kind: 'impact', impact };
   return { kind: 'error', message: impact.lines[0] ?? WHAT_IF_UNCLEAR };
 }
@@ -67,5 +72,7 @@ export function whatIfExamples(result: TrioResult): string[] {
   const { event } = result;
   const start = event.startTime === EVENING_START ? 'start at 4 PM' : 'start at 6 PM';
   const venue = event.venue === 'outdoor' ? 'make it indoors' : 'make it outdoor';
-  return ['50 more guests', 'cut the budget by 20%', ...mealExample(result), start, venue];
+  const decor = result.plan.budget.some((line) => line.category === 'decor' && line.amount > 0);
+  const line = decor ? ['cut décor by 20%'] : [];
+  return ['50 more guests', 'cut the budget by 20%', ...line, ...mealExample(result), start, venue];
 }

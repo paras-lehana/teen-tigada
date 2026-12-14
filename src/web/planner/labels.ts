@@ -7,13 +7,7 @@
  * submit button's label that other sentences quote. Boundary: words, plus each verdict's class
  * word; no logic and no markup.
  */
-import type {
-  BudgetCategory,
-  IssueSeverity,
-  IssueSource,
-  PlanArea,
-  VenueKind,
-} from '../../core/schemas/index.js';
+import type { IssueSeverity, IssueSource, PlanArea, VenueKind } from '../../core/schemas/index.js';
 
 export { EVENT_TYPE_LABELS } from '../../core/planner/event-type-labels.js';
 
@@ -22,15 +16,7 @@ export const VENUE_LABELS: Readonly<Record<VenueKind, string>> = {
   outdoor: 'Outdoor (open air)',
 };
 
-export const BUDGET_LINE_NAMES: Readonly<Record<BudgetCategory, string>> = {
-  venue: 'Venue',
-  food: 'Food and drinks',
-  decor: 'Decor',
-  entertainment: 'Entertainment',
-  logistics: 'Logistics',
-  printing_gifts: 'Printing and gifts',
-  contingency: 'Contingency (spare money)',
-};
+export { BUDGET_LINE_NAMES } from '../../core/planner/line-names.js';
 
 export const AREA_LABELS: Readonly<Record<PlanArea, string>> = {
   schedule: 'Schedule',

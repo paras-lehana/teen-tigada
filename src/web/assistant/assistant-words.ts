@@ -82,6 +82,9 @@ export const TOO_MANY_QUESTIONS = 'Too many questions in a minute — try again 
 export const TOO_LONG_QUESTION = 'That question is too long. Keep it under 1,200 characters.';
 export const FILLED_FORM_NOTE = `I filled the form — check it and press ${SUBMIT_LABEL}.`;
 export const FILLED_FORM_ELSEWHERE_NOTE = `I filled the form on the home page — check it and press ${SUBMIT_LABEL}.`;
+export const APPLIED_CHANGE_NOTE =
+  'Done: I changed your plan. The exact changes and Undo are above the toolkit.';
+export const NO_PLAN_TO_CHANGE_NOTE = 'There is no plan on this page to change yet.';
 export const PLAN_NOW_LABEL = 'Plan it now';
 export const NO_PLANNER_NOTE = `Open the home page and press ${SUBMIT_LABEL} to plan it.`;
 export const PRIVACY_NOTE =

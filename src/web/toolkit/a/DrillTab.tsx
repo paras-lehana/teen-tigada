@@ -12,11 +12,14 @@ import {
   DISRUPTIONS,
   DISRUPTION_LABELS,
   type Disruption,
+  type DrillInput,
   type DrillResult,
+  matchDisruption,
   runDrill,
 } from '../../../core/tools/drills/drills.js';
 import { Button } from '../../components/Button.js';
 import { Field } from '../../components/Field.js';
+import { useOptionalPlannerSession } from '../../planner/planner-session.js';
 import { ToolIcon } from '../ToolIcon.js';
 import type { ToolTabProps } from '../types.js';
 import {
@@ -26,6 +29,8 @@ import {
   drillInput,
   drillStartFigure,
 } from './drill-model.js';
+import { ApplyToPlan } from './ApplyToPlan.js';
+import { DrillDescribe } from './DrillDescribe.js';
 import { DrillReport } from './DrillReport.js';
 
 export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
@@ -34,6 +39,13 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
   const [figure, setFigure] = useState('');
   const [error, setError] = useState<string | undefined>(undefined);
   const [drill, setDrill] = useState<DrillResult | undefined>(undefined);
+  const locks = useOptionalPlannerSession()?.locks;
+
+  function rehearse(input: DrillInput): void {
+    const made = runDrill(result.event, result.plan, input, result.today, locks);
+    setDrill(made);
+    onNotice(`${made.title}: three recovery steps ready.`);
+  }
 
   function run(disruption: Disruption, typed: string): void {
     const read = drillInput(disruption, typed);
@@ -43,9 +55,20 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
       return;
     }
     setError(undefined);
-    const made = runDrill(result.event, result.plan, read.input, result.today);
-    setDrill(made);
-    onNotice(`${made.title}: three recovery steps ready.`);
+    rehearse(read.input);
+  }
+
+  /** Free text: the same word reader the assistant uses; undefined when it named no problem. */
+  function describe(text: string): string | undefined {
+    const input = matchDisruption(text);
+    if (input === undefined) return undefined;
+    setChosen(input.disruption);
+    setFigure(
+      String(input.extraGuests ?? input.delayMinutes ?? drillStartFigure(input.disruption)),
+    );
+    setError(undefined);
+    rehearse(input);
+    return DISRUPTION_LABELS[input.disruption];
   }
 
   function choose(disruption: Disruption): void {
@@ -63,9 +86,11 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
   return (
     <div className="drill stack">
       <p className="tool-lead">
-        Pick what goes wrong. The Devil&apos;s Advocate traces what it knocks over, and the
-        Workhorse gives a three-step recovery with messages ready to send.
+        Say what went wrong, or pick it. The Devil&apos;s Advocate traces what it knocks over, and
+        the Workhorse gives a three-step recovery with messages ready to send. Locked budget lines
+        stay as they are.
       </p>
+      <DrillDescribe onDescribe={describe} />
       <div className="tool-chips drill__picks" role="group" aria-label="What goes wrong">
         {DISRUPTIONS.map((disruption) => (
           <button
@@ -102,7 +127,18 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
           <Button type="submit">Run the drill again</Button>
         </form>
       )}
-      {drill === undefined ? null : <DrillReport drill={drill} onNotice={onNotice} />}
+      {drill === undefined ? null : (
+        <>
+          <DrillReport drill={drill} onNotice={onNotice} />
+          {drill.heldBack === undefined ? null : <p className="drill__held">{drill.heldBack}</p>}
+          <ApplyToPlan
+            label={`Plan B: ${drill.title}`}
+            event={drill.event}
+            plan={drill.plan}
+            onNotice={onNotice}
+          />
+        </>
+      )}
     </div>
   );
 }

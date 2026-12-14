@@ -80,6 +80,13 @@ function headline(parts: ImpactParts): string {
         : `Venue ${event.venue} → indoor: no ${QUIET_FROM_12H} loudspeaker limit and no weather worry.`;
     case 'move_block':
       return movedLine(parts, change.start);
+    case 'line': {
+      const label = capitalised(CATEGORY_LABELS[change.category]);
+      const from = amountsByCategory(parts.plan.budget)[change.category];
+      const gap = Math.abs(from - change.amount);
+      const where = from > change.amount ? 'goes to' : 'comes from';
+      return `${label} ${formatInr(from)} → ${formatInr(change.amount)}: the ${formatInr(gap)} ${where} the other unlocked lines, so the total stays ${formatInr(parts.next.budget)}.`;
+    }
   }
 }
 

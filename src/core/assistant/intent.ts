@@ -99,6 +99,7 @@ function addChange(args: RouterArgs, change: PlanChange | undefined): RouterArgs
     case 'venue':
       return { venue: change.venue, ...args };
     case 'move_block':
+    case 'line':
       return args;
   }
 }

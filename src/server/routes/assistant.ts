@@ -45,6 +45,7 @@ export function memoryFrom(context: AssistantContext | undefined): ChatMemory {
   return {
     ...(context?.event === undefined ? {} : { event: context.event }),
     ...(context?.plan === undefined ? {} : { plan: context.plan }),
+    ...(context?.locks === undefined ? {} : { locks: context.locks }),
     fill: {},
   };
 }

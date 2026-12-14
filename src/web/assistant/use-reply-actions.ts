@@ -3,16 +3,26 @@
  *
  * Responsibility: `fill_form` writes the values into the planner session (the form shows them),
  * closes the sheet on a phone and jumps to the form, or goes to the home page when the form is
- * not here; `open_tool` opens a toolkit tab; `run_plan` never runs by itself (the reply shows a
- * "Plan it now" button that calls `planNow`). Each returns the line to show under the reply.
- * Boundary: the DOM effects are page-actions.ts's; the plan run is the planner's own submit.
+ * not here; `open_tool` opens a toolkit tab; `apply_change` runs the change through core's
+ * what-if with the page's locks and applies it to the page's plan as an undoable edit, then opens
+ * the What if tab (the note with the exact changes and Undo sits above the toolkit); `run_plan`
+ * never runs by itself (the reply shows a "Plan it now" button that calls `planNow`). Each returns
+ * the line to show under the reply. Boundary: the DOM effects are page-actions.ts's; the plan run
+ * is the planner's own submit, the edits the planner session's.
  */
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { AssistantAction } from '../../core/schemas/index.js';
+import { applyChange } from '../../core/tools/what-if/what-if.js';
 import { jumpToPlanner } from '../home/PlanLink.js';
 import { usePlannerSession } from '../planner/planner-session.js';
-import { FILLED_FORM_ELSEWHERE_NOTE, FILLED_FORM_NOTE, openedToolNote } from './assistant-words.js';
+import {
+  APPLIED_CHANGE_NOTE,
+  FILLED_FORM_ELSEWHERE_NOTE,
+  FILLED_FORM_NOTE,
+  NO_PLAN_TO_CHANGE_NOTE,
+  openedToolNote,
+} from './assistant-words.js';
 import { formValuesFrom, isPhone, openToolkitTab, submitPlanner } from './page-actions.js';
 
 export interface ReplyActions {
@@ -28,7 +38,8 @@ export interface ReplyActions {
  * const { apply, planNow } = useReplyActions(closeSheet);
  */
 export function useReplyActions(closeSheet: () => void): ReplyActions {
-  const { setValues } = usePlannerSession();
+  const { setValues, state, locks, applyEdit } = usePlannerSession();
+  const { result } = state;
   const navigate = useNavigate();
 
   return useMemo(() => {
@@ -41,6 +52,16 @@ export function useReplyActions(closeSheet: () => void): ReplyActions {
       if (action.type === 'open_tool') {
         leaveSheet();
         return openedToolNote(action.tool, openToolkitTab(action.tool));
+      }
+      if (action.type === 'apply_change') {
+        if (result === undefined) return NO_PLAN_TO_CHANGE_NOTE;
+        const { event, plan, today } = result;
+        const impact = applyChange(event, plan, action.change, today, locks);
+        if (!impact.applied) return impact.lines[0];
+        applyEdit({ event: impact.event, plan: impact.plan, label: action.label });
+        leaveSheet();
+        openToolkitTab('what_if');
+        return APPLIED_CHANGE_NOTE;
       }
       setValues((current) => formValuesFrom(action.values, current));
       leaveSheet();
@@ -57,5 +78,5 @@ export function useReplyActions(closeSheet: () => void): ReplyActions {
     }
 
     return { apply, planNow };
-  }, [closeSheet, navigate, setValues]);
+  }, [closeSheet, navigate, setValues, result, locks, applyEdit]);
 }

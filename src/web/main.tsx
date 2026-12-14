@@ -1,13 +1,14 @@
 /**
  * The browser entry point.
  *
- * Responsibility: apply the saved palette and theme before the first paint (no flash of the wrong theme, and no
- * inline script, which the CSP forbids), load the stylesheets in cascade order, and mount the app
- * in a router.
+ * Responsibility: apply the saved palette and theme before the app renders (no inline script,
+ * which the CSP forbids), load the stylesheets in cascade order, and mount the app in a router.
+ * On a page the build rendered ahead of time ("/", "/about": the server sends its real markup),
+ * React hydrates it: it adopts that markup instead of drawing it again.
  * Boundary: wiring only, excluded from coverage; behaviour lives in App and below.
  */
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { StrictMode, startTransition } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App.js';
 import { applySavedTheme } from './lib/theme.js';
@@ -44,16 +45,29 @@ import './styles/home/shield-try.css';
 import './styles/assistant/assistant.css';
 import './styles/assistant/assistant-messages.css';
 import './styles/tour.css';
+import './styles/live/live.css';
 
 applySavedTheme();
 
 const container = document.getElementById('root');
 if (container !== null) {
-  createRoot(container).render(
+  const app = (
     <StrictMode>
       <BrowserRouter>
         <App />
       </BrowserRouter>
-    </StrictMode>,
+    </StrictMode>
   );
+  if (container.hasChildNodes()) {
+    // Adopting the markup keeps everything in place: nothing moves (CLS 0), focus and scroll stay
+    // where a quick visitor put them, and a lazily loaded page keeps its markup on screen while
+    // its code arrives. Hydration never refreshes an attribute, so markup must not depend on the
+    // visitor or the day; what does (the demo tour of a /?tour link) draws right after it.
+    // In a transition, React hydrates in short slices and lets the browser answer input between them.
+    startTransition(() => {
+      hydrateRoot(container, app);
+    });
+  } else {
+    createRoot(container).render(app);
+  }
 }

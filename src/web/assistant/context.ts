@@ -6,7 +6,7 @@
  * the reader is on. Boundary: pure apart from reading India's clock; the planner session and the
  * route are passed in.
  */
-import type { AssistantContext } from '../../core/schemas/index.js';
+import type { BudgetCategory, AssistantContext } from '../../core/schemas/index.js';
 import { indiaNow } from '../lib/india-time.js';
 import { type FormValues, validateForm } from '../planner/form/form-model.js';
 import type { TrioState } from '../planner/use-trio.js';
@@ -38,6 +38,7 @@ export function buildContext(
   values: FormValues,
   state: TrioState,
   pathname: string,
+  locks: ReadonlySet<BudgetCategory> = new Set(),
 ): AssistantContext {
   const now = indiaNow();
   const checked = validateForm(values, now.date, now.clock);
@@ -47,5 +48,6 @@ export function buildContext(
     page: pageOf(pathname),
     ...(event === undefined ? {} : { event }),
     ...(finished === undefined ? {} : { plan: finished.plan }),
+    ...(finished === undefined || locks.size === 0 ? {} : { locks: [...locks] }),
   };
 }
