@@ -676,9 +676,11 @@ plan (the rules, the shield, Tigada, the themes); a step that needs the plan wai
 itself. The site allows no inline styles, so the spotlight is an SVG mask drawn with geometry attributes, and the card
 docks to the free side of the screen instead of floating at computed coordinates. Checking it at 390 px found one
 more thing: the header's new button squeezed the name into three lines ("Teen / Tigad / a"), so on phones under 480 px
-the "Home" link steps aside (the name already links home).
+the "Home" link steps aside (the name already links home). Walking the tour on the live site found one more: on a
+phone, "Watch the three agents work" showed the form, because pressing "Plan my event" scrolled to the planner after
+the spotlight had scrolled to the team room; the action now runs first (version 0.5.1).
 
-| Measure                                          | 0.4.3                        | 0.5.0                                         |
+| Measure                                          | 0.4.3                        | 0.5.1                                         |
 | ------------------------------------------------ | ---------------------------- | --------------------------------------------- |
 | WhatsApp group messages Tigada answers           | only those starting "Tigada" | every message with words, and voice notes     |
 | A skipped group message in the log               | nothing                      | one line with the reason, never the text      |

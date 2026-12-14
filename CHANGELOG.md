@@ -5,6 +5,14 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.5.1] - 2026-12-14
+
+### Fixed
+
+- Demo tour on a phone: at "Watch the three agents work" the page showed the form instead of the team room, because
+  pressing "Plan my event" scrolled to the planner after the spotlight had scrolled to the team room. The step's action
+  now runs first and the spotlight scrolls last (found by walking the tour on the live site at 390×844).
+
 ## [0.5.0] - 2026-12-14
 
 A demo tour for anyone who wants to see every feature, and the team's WhatsApp group as Tigada's own chat.

@@ -95,6 +95,9 @@ describe('the demo tour', () => {
     await waitFor(() => {
       expect(fetchMock.mock.calls.map((call) => String(call[0]))).toContain(TRIO_PATHS.mastermind);
     });
+    // The spotlight's scroll to the team room comes after the planner's own scroll to the form.
+    const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.contexts;
+    expect(scrolled.at(-1)).toHaveAttribute('data-tour', 'team');
     await next(user, 5);
     const waiting = card(WAITING_TITLE);
     const wait = within(waiting).getByRole('button', { name: 'Waiting for the plan…' });

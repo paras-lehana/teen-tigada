@@ -88,17 +88,20 @@ function ActiveTour({ index, tour }: ActiveTourProps): ReactElement {
   if (step === undefined) throw new Error('The tour has no steps.');
   const waiting = step.needsPlan === true && !hasPlan;
   const shown = shownFor(step, waiting, state.status, plannedAtStart);
-  const { spot, view } = useSpotlight(shown.target, `${String(index)}:${String(waiting)}`);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const actedOn = useRef<number | null>(null);
   const { end } = tour;
 
   // Each step acts once on arrival; a step that needs the plan acts when the plan is there.
+  // Declared before the spotlight, so its effect runs first: pressing "Plan my event" scrolls
+  // to the planner, and the spotlight's scroll to the team room must come after it, not before.
   useEffect(() => {
     if (waiting || step.action === undefined || actedOn.current === index) return;
     actedOn.current = index;
     runTourAction(step.action, { setValues, status: state.status, hasPlan });
   }, [index, waiting, step, setValues, state.status, hasPlan]);
+
+  const { spot, view } = useSpotlight(shown.target, `${String(index)}:${String(waiting)}`);
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
