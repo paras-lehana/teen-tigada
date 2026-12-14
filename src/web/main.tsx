@@ -43,6 +43,7 @@ import './styles/toolkit/passport.css';
 import './styles/home/shield-try.css';
 import './styles/assistant/assistant.css';
 import './styles/assistant/assistant-messages.css';
+import './styles/tour.css';
 
 applySavedTheme();
 

@@ -4,8 +4,9 @@
  * Responsibility: mount before the API's 32 kB JSON parser with room for a voice note, check the
  * shared secret header in constant time, validate the body, answer 202 at once (WhatAsk waits only
  * 15 seconds and never retries), and let the WhatsApp door answer in the background. A refused
- * secret is 403 and is logged without the header's value. Boundary: wiring only; the door decides
- * what to answer and sends it.
+ * secret is 403 and is logged without the header's value; every message is logged as answered,
+ * limited, failed or skipped with a reason, never with its text. Boundary: wiring only; the door
+ * decides what to answer and sends it.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import express, { type RequestHandler, type Router } from 'express';
@@ -65,9 +66,12 @@ export function registerWhatsAppRoute(router: Router, deps: WhatsAppRouteDeps): 
       res.status(202).json({ queued: true });
       const started = now();
       void door.handle(message).then(
-        (outcome) => {
-          if (outcome !== 'ignored') {
-            logger.log('INFO', 'whatsapp answer', { outcome, ms: now() - started });
+        (result) => {
+          // Every message gets one line, a skip with its reason too, so a quiet group is explainable.
+          if (result.outcome === 'ignored') {
+            logger.log('INFO', 'whatsapp skipped', { reason: result.reason, type: message.type });
+          } else {
+            logger.log('INFO', 'whatsapp answer', { outcome: result.outcome, ms: now() - started });
           }
         },
         () => {

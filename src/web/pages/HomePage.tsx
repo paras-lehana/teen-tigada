@@ -4,9 +4,10 @@
  * Responsibility: the order a first-time visitor needs. The hero states the job, proves it with
  * an example run and offers the action; "How it works" names the three agents; the planner does
  * the job; the rule list, "Try to break it" (the assistant's shield, tested live) and the
- * questions answer the doubts; the closing band repeats the action. Arriving from another page
- * with #plan (the About page's closing link) jumps to the planner's first field. Boundary: composition only. The planner owns its state, and the words
- * live in home/home-content.ts.
+ * questions answer the doubts; the closing band repeats the action; a quiet link under the
+ * hero's actions starts the demo tour. Arriving from another page with #plan (the About page's
+ * closing link) jumps to the planner's first field. Boundary: composition only. The planner owns
+ * its state, and the words live in home/home-content.ts.
  */
 import { type ReactElement, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -21,16 +22,20 @@ import { TryToBreakIt } from '../home/TryToBreakIt.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { usePageTitle } from '../lib/use-page-title.js';
 import { PlannerJob } from '../planner/PlannerJob.js';
+import { useTour } from '../tour/tour-context.js';
+import { TOUR_LINK_WORDS } from '../tour/tour-steps.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 export function HomePage(): ReactElement {
   usePageTitle('Plan your event', '/');
   const { hash } = useLocation();
+  const { start } = useTour();
   useEffect(() => {
     if (hash === `#${ELEMENT_IDS.planner}`) jumpToPlanner();
   }, [hash]);
   return (
     <div className="home">
-      <section className="hero no-print" aria-labelledby="hero-title">
+      <section className="hero no-print" aria-labelledby="hero-title" {...tourTarget('hero')}>
         <div className="hero__copy">
           <p className="hero__eyebrow">Teen tigada, kaam bigada? Not this time.</p>
           <h1 id="hero-title" className="hero__title">
@@ -47,6 +52,11 @@ export function HomePage(): ReactElement {
               Meet the three agents
             </a>
           </div>
+          <p className="hero__tour">
+            <button type="button" className="tour-link" onClick={start}>
+              {TOUR_LINK_WORDS}
+            </button>
+          </p>
           <ul className="hero__proofs plain-list" aria-label="On every plan">
             {HERO_PROOFS.map((proof) => (
               <li key={proof} className="hero__proof">

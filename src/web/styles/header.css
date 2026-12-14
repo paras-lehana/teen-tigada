@@ -105,3 +105,55 @@
       100% 2px;
   }
 }
+
+/* The header's two buttons (Demo tour, Theme): an outlined pill with an icon and a word. */
+.theme-picker__button,
+.tour-button {
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.theme-picker__button svg,
+.tour-button svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* A phone keeps the icons only; each button is still named by its word. */
+@media (max-width: 47.9375rem) {
+  .theme-picker__button,
+  .tour-button {
+    padding: 0;
+  }
+
+  .theme-picker__word,
+  .tour-button__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A phone has no room for the name, both links and both buttons on one row: the brand already
+   links home, so "Home" steps aside below 480 px, and the smallest phones get a smaller name. */
+@media (max-width: 29.9375rem) {
+  .site-header__inner {
+    gap: var(--space-2);
+  }
+
+  .site-nav__home {
+    display: none;
+  }
+}
+
+@media (max-width: 23.9375rem) {
+  .brand {
+    font-size: var(--text-base);
+  }
+}

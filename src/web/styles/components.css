@@ -21,6 +21,7 @@
 .button,
 .icon-button,
 .theme-picker__button,
+.tour-button,
 .assistant-text-button,
 .assistant-chip,
 .assistant-composer__input {
@@ -31,7 +32,8 @@
 }
 
 .button,
-.theme-picker__button {
+.theme-picker__button,
+.tour-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

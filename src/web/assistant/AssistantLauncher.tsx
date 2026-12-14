@@ -10,6 +10,7 @@
 import type { ReactElement, Ref } from 'react';
 import { LAUNCHER_BAR, LAUNCHER_LABEL } from './assistant-words.js';
 import { TrioMark } from './TrioMark.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 export interface AssistantLauncherProps {
   readonly ref: Ref<HTMLButtonElement>;
@@ -30,6 +31,7 @@ export function AssistantLauncher({
       ref={ref}
       type="button"
       className="assistant-launcher"
+      {...tourTarget('tigada')}
       aria-label={LAUNCHER_LABEL}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}

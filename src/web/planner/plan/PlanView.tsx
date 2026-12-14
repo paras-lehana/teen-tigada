@@ -19,6 +19,7 @@ import { ChecklistSection } from './ChecklistSection.js';
 import { PlanActions } from './PlanActions.js';
 import { planStanding } from './plan-view-model.js';
 import { ScheduleTable } from './ScheduleTable.js';
+import { tourTarget } from '../../tour/tour-targets.js';
 
 export interface PlanViewProps {
   readonly result: TrioResult;
@@ -44,7 +45,7 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
   }, [result]);
 
   return (
-    <article className="plan stack result" aria-labelledby={headingId}>
+    <article className="plan stack result" aria-labelledby={headingId} {...tourTarget('plan')}>
       <header className="plan__head">
         <h2 id={headingId} ref={heading} tabIndex={-1}>
           Your event plan

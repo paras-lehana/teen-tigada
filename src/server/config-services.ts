@@ -109,7 +109,7 @@ export interface WhatsAppConfig {
   readonly groupId: string;
   /** The same group as notify knows it; answers are sent here. */
   readonly groupAlias: string;
-  /** The number the assistant writes from; a reply to its message counts as a question. */
+  /** The number the assistant writes from; its own messages are never answered. */
   readonly selfNumber: string | undefined;
   readonly inboundSecret: string;
   readonly dailyAnswers: number;

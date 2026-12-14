@@ -5,6 +5,29 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.5.0] - 2026-12-14
+
+A demo tour for anyone who wants to see every feature, and the team's WhatsApp group as Tigada's own chat.
+
+### Added
+
+- **Demo tour**: "Demo tour" in the header on every page, "Take the 2-minute demo tour" under the hero, and `/?tour` as
+  a link to share. 18 steps: the job and the three agents; the tour fills the college fest sample and presses "Plan my
+  event"; the rules, "Try to break it", Tigada and the themes while the agents work; then the checked plan and each of
+  the eight toolkit tabs. A step that needs the plan waits on the team room ("Waiting for the plan…") and carries on by
+  itself when it arrives. The page dims around the part being shown (an SVG spotlight, no inline styles); the card
+  docks on the free side of the screen; "End the tour" or Escape leaves and focus goes back to where the tour started.
+  A plan already on the page is used, never replaced.
+
+### Changed
+
+- **WhatsApp**: the team group is Tigada's chat. Every message with words, and every voice note, from anyone but the
+  number itself gets an answer from the same brain and prompt as the website; no "Tigada" or tag is needed (a leading
+  name or @-mention is taken off). Photos, stickers, reactions and emoji-only messages are skipped, and every skip is
+  logged with its reason, never the text. Follow-up lines in answers no longer start with "Tigada".
+- Phones narrower than 480 px: the header's "Home" link steps aside (the name already links home) so the name, About,
+  Demo tour and Theme fit on one row.
+
 ## [0.4.3] - 2026-12-14
 
 ### Fixed

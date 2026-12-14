@@ -1,13 +1,14 @@
 /**
- * The WhatsApp door: the team group's questions answered by the same assistant as the website.
+ * The WhatsApp door: the team group is the assistant's chat, answered by the same brain as the
+ * website.
  *
- * Responsibility: take one message WhatAsk handed in, keep only the configured group's messages
- * that start with the assistant's name or reply to it (a voice note is transcribed first and must
- * start with the name too), keep today's answers under the daily cap (one polite line when it is
- * reached), show typing dots while the assistant thinks, send the answer, and remember the group's
- * thread and plan so a follow-up ("what if 50 more come?") works. Answers go one at a time, in
- * order. Boundary: the answer itself is the brain's; sending is notify.ts's; nothing is stored on
- * disk and message text is never logged.
+ * Responsibility: take one message WhatAsk handed in and answer every message with words in the
+ * configured group, from anyone but the number itself (a voice note is transcribed first); keep
+ * today's answers under the daily cap (one polite line when it is reached), show typing dots while
+ * the assistant thinks, send the answer, and remember the group's thread and plan so a follow-up
+ * ("what if 50 more come?") works. Answers go one at a time, in order. A message it does not
+ * answer comes back with the reason, so the route can log why. Boundary: the answer itself is the
+ * brain's; sending is notify.ts's; nothing is stored on disk and message text is never logged.
  */
 import { z } from 'zod';
 import { INDIA_TIME_ZONE, localDate } from '../../core/dates.js';
@@ -33,13 +34,19 @@ export const inboundSchema = z.object({
   chat_id: z.string().max(80),
   type: z.string().max(30),
   text: z.string().max(8_000).nullish(),
-  quoted_author: z.string().max(20).nullish(),
+  /** True for the number's own messages, when WhatAsk says so. */
+  from_me: z.boolean().nullish(),
   media_b64: z.string().max(MAX_INBOUND_AUDIO_CHARS).nullish(),
   media_mime: z.string().max(80).nullish(),
 });
 export type InboundMessage = z.infer<typeof inboundSchema>;
 
-export type DoorOutcome = 'answered' | 'ignored' | 'limited' | 'failed';
+/** Why a message got no answer: never its text, so the log stays free of what people wrote. */
+export type SkipReason = 'other_chat' | 'own_message' | 'not_text' | 'no_words' | 'unheard';
+
+export type DoorResult =
+  | { readonly outcome: 'answered' | 'limited' | 'failed' }
+  | { readonly outcome: 'ignored'; readonly reason: SkipReason };
 
 export interface DoorDeps {
   readonly whatsapp: WhatsAppConfig;
@@ -53,7 +60,7 @@ export interface DoorDeps {
 
 export interface WhatsAppDoor {
   /** Answers one message (queued behind earlier ones) and says what happened. */
-  handle(message: InboundMessage): Promise<DoorOutcome>;
+  handle(message: InboundMessage): Promise<DoorResult>;
 }
 
 interface Asked {
@@ -70,16 +77,38 @@ interface GroupState {
 }
 
 const VOICE_TYPES: ReadonlySet<string> = new Set(['voice', 'audio']);
+/** Types that carry typed words (a message with a link arrives as a link preview). */
+const TEXT_TYPES: ReadonlySet<string> = new Set(['text', 'link_preview']);
 
 function firstName(name: string | null | undefined): string {
   return (name ?? '').trim().split(/\s+/)[0] ?? '';
+}
+
+function skipped(reason: SkipReason): DoorResult {
+  return { outcome: 'ignored', reason };
+}
+
+/**
+ * Why a message is not for the door before reading it, or undefined when it may be answered:
+ * another chat, the number's own messages (its phone, its web app or its own answers coming
+ * back), or a kind with no words (a photo, a sticker, a reaction).
+ */
+function notForDoor(message: InboundMessage, whatsapp: WhatsAppConfig): SkipReason | undefined {
+  if (message.chat_id !== whatsapp.groupId) return 'other_chat';
+  const own =
+    message.event === 'owner_reply' ||
+    message.from_me === true ||
+    message.from === whatsapp.selfNumber;
+  if (own) return 'own_message';
+  if (!TEXT_TYPES.has(message.type) && !VOICE_TYPES.has(message.type)) return 'not_text';
+  return undefined;
 }
 
 /**
  * The door for the configured group.
  * @example
  * const door = createWhatsAppDoor({ whatsapp, brain, notify, voice, now: Date.now, siteUrl });
- * await door.handle(inboundSchema.parse(body)); // 'answered'
+ * await door.handle(inboundSchema.parse(body)); // { outcome: 'answered' }
  */
 export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
   const { whatsapp, notify } = deps;
@@ -92,20 +121,19 @@ export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
   };
   let queue: Promise<unknown> = Promise.resolve();
 
-  const askedIn = async (message: InboundMessage): Promise<Asked | undefined> => {
-    const repliesToUs =
-      whatsapp.selfNumber !== undefined && message.quoted_author === whatsapp.selfNumber;
+  /** The question in a message with words or a voice note, or why there is none. */
+  const askedIn = async (message: InboundMessage): Promise<Asked | SkipReason> => {
     if (!VOICE_TYPES.has(message.type)) {
-      const question = questionIn(message.text ?? '', repliesToUs);
-      return question === undefined ? undefined : { question };
+      const question = questionIn(message.text ?? '');
+      return question === undefined ? 'no_words' : { question };
     }
     const media = message.media_b64 ?? '';
-    if (media === '' || !deps.voice.configured) return undefined;
+    if (media === '' || !deps.voice.configured) return 'unheard';
     const audio = Uint8Array.from(Buffer.from(media, 'base64'));
     const heard = await deps.voice.transcribe(audio, message.media_mime ?? 'audio/ogg');
-    if (!heard.ok) return undefined;
-    const question = questionIn(heard.value, repliesToUs);
-    return question === undefined ? undefined : { question, transcript: heard.value };
+    if (!heard.ok) return 'unheard';
+    const question = questionIn(heard.value);
+    return question === undefined ? 'unheard' : { question, transcript: heard.value };
   };
 
   /** True when today's allowance still has room; the first refusal of the day says so once. */
@@ -124,12 +152,13 @@ export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
     return false;
   };
 
-  const answer = async (message: InboundMessage): Promise<DoorOutcome> => {
-    if (message.event === 'owner_reply' || message.chat_id !== whatsapp.groupId) return 'ignored';
+  const answer = async (message: InboundMessage): Promise<DoorResult> => {
+    const away = notForDoor(message, whatsapp);
+    if (away !== undefined) return skipped(away);
     const asked = await askedIn(message);
-    if (asked === undefined) return 'ignored';
+    if (typeof asked === 'string') return skipped(asked);
     const today = localDate(deps.now(), INDIA_TIME_ZONE);
-    if (!(await withinCap(today))) return 'limited';
+    if (!(await withinCap(today))) return { outcome: 'limited' };
     const dots = notify.typing(message.message_id);
     try {
       const asker = firstName(message.name);
@@ -153,7 +182,7 @@ export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
         { role: 'user' as const, text: clipText(`${asker}: ${asked.question}`, TURN_CHARS) },
         { role: 'assistant' as const, text: clipText(result.reply.reply, TURN_CHARS) },
       ].slice(-MAX_ASSISTANT_HISTORY);
-      return sent ? 'answered' : 'failed';
+      return { outcome: sent ? 'answered' : 'failed' };
     } finally {
       dots.stop();
       await dots.settle();

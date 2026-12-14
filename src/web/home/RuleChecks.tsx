@@ -12,13 +12,18 @@ import {
   RULE_CHECKS,
 } from '../../core/planner/check-catalogue.js';
 import { RISK_REVIEW_WORDS, RULE_COUNT } from './home-content.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 /** The groups in the order the page shows them. */
 const GROUPS: readonly CheckGroup[] = ['money', 'time', 'tasks'];
 
 export function RuleChecks(): ReactElement {
   return (
-    <section className="home-section checks-home no-print" aria-labelledby="checks-home-title">
+    <section
+      className="home-section checks-home no-print"
+      aria-labelledby="checks-home-title"
+      {...tourTarget('rules')}
+    >
       <p className="kicker">What code checks</p>
       <h2 id="checks-home-title">
         {RULE_COUNT} rules checked in code on every plan, not left to the AI

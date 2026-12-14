@@ -1,13 +1,11 @@
 /**
  * The toolkit under a finished plan: eight tools in one row of tabs, one open at a time.
  *
- * Responsibility: the WAI-ARIA tabs pattern (one tab stop with a roving tabindex, Left, Right,
- * Home and End, aria-selected and aria-controls, a focusable panel named by its tab); opening the
- * tab the assistant asks for through the `tt:open-tool` window event; keeping each visited tool
- * mounted (hidden) so its answer survives a look at another tab, while a new plan starts every
- * tool afresh. On a phone the tab row scrolls sideways and keeps the open tab in view.
- * Boundary: the tools arrive as a registry (registry.ts in the app, stand-ins in tests); each
- * tool runs its own engine and announces through `onNotice`.
+ * Responsibility: the WAI-ARIA tabs pattern (roving tabindex; Left, Right, Home, End; a focusable
+ * panel named by its tab); the tab the assistant or the demo tour asks for (`tt:open-tool`); each
+ * visited tool kept mounted (hidden) so its answer survives a look at another tab, every tool fresh
+ * for a new plan; on a phone the tab row scrolls sideways, keeping the open tab in view. Boundary:
+ * the tools come as a registry (registry.ts; stand-ins in tests) and announce through `onNotice`.
  */
 import {
   type KeyboardEvent,
@@ -22,6 +20,7 @@ import { TOOLKIT_TABS, type ToolkitTab } from '../../core/schemas/index.js';
 import { OPEN_TOOL_EVENT, TOOLKIT_ID } from '../assistant/page-actions.js';
 import { tabAfterKey, toolFromDetail } from './tab-keys.js';
 import type { ToolTab, ToolTabProps } from './types.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 /** One tool in the row: the tab's words and the panel's component. */
 export interface ToolEntry {
@@ -99,7 +98,12 @@ export function ToolkitShell({
   }
 
   return (
-    <section id={TOOLKIT_ID} className="card toolkit no-print" aria-labelledby={`${baseId}-title`}>
+    <section
+      id={TOOLKIT_ID}
+      className="card toolkit no-print"
+      aria-labelledby={`${baseId}-title`}
+      {...tourTarget('toolkit')}
+    >
       <h2 id={`${baseId}-title`}>Toolkit</h2>
       <p className="tool-lead">
         Test this plan before the day: change one thing, rehearse a problem, check the money and the

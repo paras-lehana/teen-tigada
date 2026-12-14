@@ -105,19 +105,21 @@ function message(text: string, extra: Partial<InboundMessage> = {}): InboundMess
 describe('questionIn', () => {
   it.each([
     ['Tigada, plan a fest', 'plan a fest'],
-    ['@Tigada what can you do?', 'what can you do?'],
     ['hey tigada: budget risk', 'budget risk'],
     ['*Tigada* rain drill', 'rain drill'],
     ['तिगाड़ा बजट बताओ', 'बजट बताओ'],
+    ['@919999999999 plan a fest', 'plan a fest'],
+    ['@919999999999 Tigada, what if it rains?', 'what if it rains?'],
+    ['lunch at 1?', 'lunch at 1?'],
+    ['Tigadaa is a nice name', 'Tigadaa is a nice name'],
     ['Tigada', 'What can you do?'],
   ])('%s → %s', (text, question) => {
-    expect(questionIn(text, false)).toBe(question);
+    expect(questionIn(text)).toBe(question);
   });
 
-  it('ignores messages that do not name it, unless they reply to it', () => {
-    expect(questionIn('lunch at 1?', false)).toBeUndefined();
-    expect(questionIn('Tigadaa is a nice name', false)).toBeUndefined();
-    expect(questionIn('and with 50 more?', true)).toBe('and with 50 more?');
+  it('skips a message with no words: an emoji, punctuation or nothing', () => {
+    for (const text of ['👍', '🙏🎉', '!!!', '...', '', '   '])
+      expect(questionIn(text)).toBeUndefined();
   });
 });
 
@@ -134,7 +136,7 @@ describe('groupText', () => {
     });
     expect(text).toContain('*Tigada* → Riya');
     expect(text).toContain('*Budget risk*\n• Within budget in 80% of runs.');
-    expect(text).toContain('› Tigada Run a rain drill');
+    expect(text).toContain('› Run a rain drill');
     expect(text).toContain('_Answered with gemini-3.1-flash-lite in 1.2 s._');
   });
 
@@ -145,59 +147,73 @@ describe('groupText', () => {
 });
 
 describe('createWhatsAppDoor', () => {
-  it('ignores other chats, unnamed messages and the owner typing on the phone', async () => {
+  it('skips other chats, the number itself and messages with no words, saying why', async () => {
     const { door, notify } = doorWith();
-    expect(await door.handle(message('Tigada hi', { chat_id: '120363999999999999@g.us' }))).toBe(
-      'ignored',
-    );
-    expect(await door.handle(message('see you at 5'))).toBe('ignored');
-    expect(await door.handle(message('Tigada hi', { event: 'owner_reply' }))).toBe('ignored');
+    const cases: readonly [InboundMessage, string][] = [
+      [message('hi', { chat_id: '120363999999999999@g.us' }), 'other_chat'],
+      [message('hi', { event: 'owner_reply' }), 'own_message'],
+      [message('hi', { from_me: true }), 'own_message'],
+      [message('hi', { from: SELF }), 'own_message'],
+      [message('', { type: 'image' }), 'not_text'],
+      [message('👍', { type: 'reaction' }), 'not_text'],
+      [message('🙏'), 'no_words'],
+    ];
+    for (const [inbound, reason] of cases) {
+      expect(await door.handle(inbound)).toEqual({ outcome: 'ignored', reason });
+    }
     expect(notify.events).toEqual([]);
+  });
+
+  it('answers any message with words from a person, no name needed', async () => {
+    const { door, notify } = doorWith();
+    expect(await door.handle(message('what can you do?'))).toEqual({ outcome: 'answered' });
+    expect(
+      await door.handle(message('https://example.test is our venue', { type: 'link_preview' })),
+    ).toEqual({
+      outcome: 'answered',
+    });
+    expect(notify.sent).toHaveLength(2);
   });
 
   it('shows typing, stops it before the answer and pauses after it', async () => {
     const { door, notify } = doorWith();
-    expect(await door.handle(message('Tigada, what can you do?'))).toBe('answered');
+    expect(await door.handle(message('Tigada, what can you do?'))).toEqual({ outcome: 'answered' });
     expect(notify.events).toEqual([`typing:m${String(seq)}`, 'stop', 'send', 'stop', 'pause']);
     expect(notify.sent[0]).toContain('*Tigada* → Riya');
   });
 
-  it('answers a reply to its own message without the name', async () => {
-    const { door } = doorWith();
-    expect(await door.handle(message('what can you do?', { quoted_author: SELF }))).toBe(
-      'answered',
-    );
-  });
-
   it('keeps to the daily cap and says so once', async () => {
     const { door, notify } = doorWith();
-    for (let i = 0; i < 2; i += 1) await door.handle(message('Tigada hi'));
-    expect(await door.handle(message('Tigada hi'))).toBe('limited');
-    expect(await door.handle(message('Tigada hi'))).toBe('limited');
+    for (let i = 0; i < 2; i += 1) await door.handle(message('hi'));
+    expect(await door.handle(message('hi'))).toEqual({ outcome: 'limited' });
+    expect(await door.handle(message('hi'))).toEqual({ outcome: 'limited' });
     expect(notify.sent).toHaveLength(3);
     expect(notify.sent[2]).toContain('https://example.test');
   });
 
-  it('answers a voice note that starts with its name and shows what it heard', async () => {
-    const { door, notify } = doorWith(fakeVoice('Tigada what can you do'));
+  it('answers a voice note and shows what it heard; a silent one is skipped', async () => {
+    const { door, notify } = doorWith(fakeVoice('what can you do'));
     const voice = message('', { type: 'voice', media_b64: 'T2dnUw==', media_mime: 'audio/ogg' });
-    expect(await door.handle(voice)).toBe('answered');
-    expect(notify.sent[0]).toContain('_Heard:_ “Tigada what can you do”');
-    const { door: other } = doorWith(fakeVoice('just a note to the team'));
-    expect(await other.handle(message('', { type: 'voice', media_b64: 'T2dnUw==' }))).toBe(
-      'ignored',
-    );
+    expect(await door.handle(voice)).toEqual({ outcome: 'answered' });
+    expect(notify.sent[0]).toContain('_Heard:_ “what can you do”');
+    const { door: other } = doorWith(fakeVoice('…'));
+    expect(await other.handle(message('', { type: 'voice', media_b64: 'T2dnUw==' }))).toEqual({
+      outcome: 'ignored',
+      reason: 'unheard',
+    });
+    expect(await other.handle(message('', { type: 'voice' }))).toEqual({
+      outcome: 'ignored',
+      reason: 'unheard',
+    });
   });
 
   it('plans on the server, then builds on that plan', async () => {
     const { door, notify } = doorWith();
     const date = addDaysIso('2026-12-09', 60);
-    await door.handle(
-      message(`Tigada plan a birthday party on ${date} for 40 people, budget 60000`),
-    );
+    await door.handle(message(`plan a birthday party on ${date} for 40 people, budget 60000`));
     expect(notify.sent[0]).toContain('Birthday party');
     expect(notify.sent[0]).toContain('40 guests');
-    await door.handle(message('Tigada what if 10 more guests come?'));
+    await door.handle(message('what if 10 more guests come?'));
     expect(notify.sent[1]).toContain('*What changes*');
   });
 });

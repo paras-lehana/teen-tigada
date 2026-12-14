@@ -21,6 +21,7 @@ import { PlanView } from './plan/PlanView.js';
 import { usePlannerSession } from './planner-session.js';
 import { TeamRoom } from './team/TeamRoom.js';
 import type { TrioState } from './use-trio.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 /** What the live region says when no note (a sample, an action's outcome) is showing. */
 function statusWords(state: TrioState): string {
@@ -43,7 +44,7 @@ export function PlannerJob(): ReactElement {
 
   return (
     <div className="planner" id={ELEMENT_IDS.planner}>
-      <div className="planner__form no-print">
+      <div className="planner__form no-print" {...tourTarget('form')}>
         <Card title="Your event">
           <EventForm
             busy={state.status === 'running'}
@@ -54,7 +55,7 @@ export function PlannerJob(): ReactElement {
           />
         </Card>
       </div>
-      <div className="planner__team no-print">
+      <div className="planner__team no-print" {...tourTarget('team')}>
         <TeamRoom state={state} onRetry={retry} />
       </div>
       {state.result === undefined ? null : (

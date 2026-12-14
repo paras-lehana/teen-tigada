@@ -4,7 +4,7 @@
  * and the WhatsApp inbound route. Every expected card comes from core's own engines.
  */
 import request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { INDIA_TIME_ZONE, addDaysIso, localDate } from '../../core/dates.js';
 import { workhorseOffline } from '../../core/planner/offline.js';
 import { assistantReplySchema, shieldTryReplySchema } from '../../core/schemas/assistant.js';
@@ -193,5 +193,20 @@ describe('POST /api/whatsapp/inbound', () => {
       .send(message);
     expect(queued.status).toBe(202);
     expect(logs.lines.join('\n')).not.toContain(INBOUND_SECRET);
+  });
+
+  it('logs a message it skips with the reason and never the text', async () => {
+    const { app, logs } = makeApp({ env: WHATSAPP_ENV });
+    const text = 'our secret venue is the rooftop';
+    await request(app)
+      .post('/api/whatsapp/inbound')
+      .set('x-whatask-secret', INBOUND_SECRET)
+      .send({ ...message, text });
+    await vi.waitFor(() => {
+      expect(logs.lines.join('\n')).toContain('whatsapp skipped');
+    });
+    const joined = logs.lines.join('\n');
+    expect(joined).toContain('other_chat');
+    expect(joined).not.toContain(text);
   });
 });

@@ -10,6 +10,7 @@ import { type ReactElement, useCallback, useId, useRef, useState } from 'react';
 import { ThemePanel } from './ThemePanel.js';
 import { usePopoverDismiss } from './use-popover-dismiss.js';
 import { useThemeChoice } from './use-theme-choice.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 /** A painter's palette with three paint dots (24 x 24). */
 const PALETTE_ICON =
@@ -29,7 +30,7 @@ export function ThemePicker(): ReactElement {
   usePopoverDismiss(open, wrapperRef, close);
 
   return (
-    <div className="theme-picker" ref={wrapperRef}>
+    <div className="theme-picker" ref={wrapperRef} {...tourTarget('theme')}>
       <button
         ref={buttonRef}
         type="button"

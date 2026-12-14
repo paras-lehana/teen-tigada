@@ -2,10 +2,10 @@
  * How an assistant reply reads in a WhatsApp group.
  *
  * Responsibility: turn one assistant reply into WhatsApp text: who it answers, the reply, the
- * tool's card as a bold title with bullet lines, follow-ups written so they can be copied back
- * into the group (each starts with the assistant's name), and one italic line saying who
- * answered (the model and its time, or the offline rules). Also find the question in a group
- * message: it must start with the assistant's name, or reply to the assistant's own message.
+ * tool's card as a bold title with bullet lines, follow-ups that can be copied back into the
+ * group as they are, and one italic line saying who answered (the model and its time, or the
+ * offline rules). Also find the question in a group message: the group is the assistant's chat,
+ * so every message with words is a question; a leading "Tigada" or @-mention is taken off.
  * Boundary: pure text; no sending, no model.
  */
 import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
@@ -13,21 +13,28 @@ import type { Provenance } from '../../core/schemas/api.js';
 import type { AssistantReply } from '../../core/schemas/assistant.js';
 import { MAX_ASSISTANT_MESSAGE_CHARS } from '../../core/schemas/assistant.js';
 
-/** "Tigada", "@Tigada", "*Tigada*," or "hey tigada:" at the start, in Latin or Devanagari. */
+/** "Tigada", "*Tigada*," or "hey tigada:" at the start, in Latin or Devanagari. */
 const NAME_AT_START =
   /^\W*(?:(?:hey|hi|hello|ok|oye|arre|अरे|हे)\W+)?(?:tigada|tigara|tigda|तिगाड़ा|तिगाडा|टिगाडा|तिगड़ा)(?![a-z])[\s,:;!.?\-–—*]*/i;
+/** WhatsApp writes an @-mention as "@" and the phone number: "@919876543210 plan a fest". */
+const MENTIONS_AT_START = /^(?:\s*@\d{6,15}\b[\s,:;.\-–—]*)+/;
+/** A letter or a digit in any script: a message of emoji or punctuation alone is a reaction. */
+const HAS_WORDS = /[\p{L}\p{N}]/u;
 
 /**
- * The question in a group message (the name taken off), or undefined when it is not for the
- * assistant. A bare "Tigada" asks what it can do.
+ * The question in a group message, with a leading @-mention and the assistant's name taken off;
+ * undefined when it has no words (an emoji or a "👍" is a reaction, not a question). A message
+ * that is only the name asks what it can do.
  * @example
- * questionIn('Tigada, plan a fest', false); // 'plan a fest'
- * questionIn('lunch at 1?', false); // undefined
+ * questionIn('Tigada, plan a fest'); // 'plan a fest'
+ * questionIn('lunch at 1?'); // 'lunch at 1?'
+ * questionIn('👍'); // undefined
  */
-export function questionIn(text: string, repliesToAssistant: boolean): string | undefined {
-  const named = NAME_AT_START.exec(text);
-  if (named === null && !repliesToAssistant) return undefined;
-  const rest = named === null ? text : text.slice(named[0].length);
+export function questionIn(text: string): string | undefined {
+  if (!HAS_WORDS.test(text)) return undefined;
+  const unmentioned = text.replace(MENTIONS_AT_START, '');
+  const named = NAME_AT_START.exec(unmentioned);
+  const rest = named === null ? unmentioned : unmentioned.slice(named[0].length);
   const question = rest.trim().slice(0, MAX_ASSISTANT_MESSAGE_CHARS);
   return question === '' ? 'What can you do?' : question;
 }
@@ -47,11 +54,6 @@ export function provenanceLine(provenance: Provenance): string {
   return provenance.latencyMs === undefined
     ? `_Answered with ${model} (saved answer)._`
     : `_Answered with ${model} in ${seconds(provenance.latencyMs)}._`;
-}
-
-/** A follow-up the reader can copy back into the group as it is. */
-function followUp(suggestion: string): string {
-  return NAME_AT_START.test(suggestion) ? suggestion : `${ASSISTANT_NAME} ${suggestion}`;
 }
 
 export interface GroupAnswer {
@@ -76,9 +78,7 @@ export function groupText({ reply, askerName, transcript }: GroupAnswer): string
     );
   }
   if (reply.suggestions.length > 0) {
-    parts.push(
-      ['Try next:', ...reply.suggestions.slice(0, 3).map((s) => `› ${followUp(s)}`)].join('\n'),
-    );
+    parts.push(['Try next:', ...reply.suggestions.slice(0, 3).map((s) => `› ${s}`)].join('\n'));
   }
   parts.push(provenanceLine(reply.provenance));
   return parts.join('\n\n');

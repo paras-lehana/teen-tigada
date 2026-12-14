@@ -1,15 +1,19 @@
 /**
- * The site header: brand mark and link, main navigation, the theme picker and the toran.
+ * The site header: brand mark and link, main navigation, the demo tour button, the theme picker
+ * and the toran.
  *
  * Responsibility: the banner landmark on every page, with the three-dot brand mark (one dot per
- * agent) and the marigold garland strip under it (both decoration, aria-hidden). NavLink marks the current page with
- * aria-current, so it is announced and underlined, not only coloured. Boundary: add a page by
+ * agent) and the marigold garland strip under it (both decoration, aria-hidden). NavLink marks the
+ * current page with aria-current, so it is announced and underlined, not only coloured. Under
+ * 480 px the "Home" link steps aside (the brand links home) so the name, About and the two
+ * buttons fit on one row. Boundary: add a page by
  * adding a row to NAV_ITEMS and a route in App.tsx.
  */
 import type { ReactElement } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { PRODUCT } from '../../core/product.js';
 import { ThemePicker } from '../theme/ThemePicker.js';
+import { TourButton } from '../tour/TourButton.js';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home' },
@@ -34,7 +38,7 @@ export function Header(): ReactElement {
         <nav className="site-nav" aria-label="Main">
           <ul className="plain-list">
             {NAV_ITEMS.map((item) => (
-              <li key={item.to}>
+              <li key={item.to} className={item.to === '/' ? 'site-nav__home' : undefined}>
                 <NavLink to={item.to} end={item.to === '/'}>
                   {item.label}
                 </NavLink>
@@ -42,6 +46,7 @@ export function Header(): ReactElement {
             ))}
           </ul>
         </nav>
+        <TourButton />
         <ThemePicker />
       </div>
       <div className="toran" aria-hidden="true" />

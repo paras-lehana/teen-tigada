@@ -29,6 +29,7 @@ failover) and Sarvam AI for voice.
 | 15  | 14:23      | A second review, area by area                   | [13](#13-a-second-review-area-by-area)                     |
 | 16  | 19:40      | A new home page, then every feature checked     | [14](#14-a-new-home-page-then-every-feature-checked)       |
 | 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                  |
+| 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)        |
 
 ## 1. Understanding the problem
 
@@ -646,6 +647,45 @@ break it" box used 15 px text, which makes iPhone Safari zoom the page; it is 16
 Our own size check's ceiling went from 13,000 to 31,000 lines, with the reason written in the commit. Each folder
 still holds at most 20 source files, so three folders were split into subfolders (drills, reality and what-if under
 the tools; voice and messages under the assistant; one folder per area for the styles).
+
+## 16. The group as Tigada's chat, and a demo tour
+
+**Goal:** the team uses its WhatsApp group as the chatbot itself (it saves the number's per-chat allowance), so every
+message there should get an answer, and anyone (a teammate, a judge) should be able to see every feature without
+knowing where to click.
+
+**Prompt**
+
+```text
+Why is it not answering in the group? The group is the chatbot, the same as the website's, so answer every message
+from a person there, no tag needed, just never the bot's own number. Use the same brain and prompt as the website, so
+a change in one place changes both. Then make a demo walkthrough with spotlights and highlights that anyone can
+choose to see the features.
+```
+
+**What came back:** the messages had arrived; the group door answered only messages that started with "Tigada" (and
+an @-mention arrives as "@" and a phone number, so even a tag did not count), and it logged nothing when it skipped
+one, so a quiet group looked like a broken one. Now every message with words, and every voice note, from anyone but
+the number itself goes to the same `converse()` the website uses; photos, stickers, reactions and emoji-only
+messages are skipped, and every skip is logged with its reason, never the text.
+
+The demo tour has 18 steps and drives the real app the way a visitor would: it fills the college fest sample through
+the form's own state, presses the planner's own submit, and opens each toolkit tab through the same event the
+assistant uses, so it shows the live product, not a recording. While the agents work it shows the parts that need no
+plan (the rules, the shield, Tigada, the themes); a step that needs the plan waits on the team room and carries on by
+itself. The site allows no inline styles, so the spotlight is an SVG mask drawn with geometry attributes, and the card
+docks to the free side of the screen instead of floating at computed coordinates. Checking it at 390 px found one
+more thing: the header's new button squeezed the name into three lines ("Teen / Tigad / a"), so on phones under 480 px
+the "Home" link steps aside (the name already links home).
+
+| Measure                                          | 0.4.3                        | 0.5.0                                         |
+| ------------------------------------------------ | ---------------------------- | --------------------------------------------- |
+| WhatsApp group messages Tigada answers           | only those starting "Tigada" | every message with words, and voice notes     |
+| A skipped group message in the log               | nothing                      | one line with the reason, never the text      |
+| Guided tour                                      | none                         | 18 steps, from the header, the hero or /?tour |
+| Unit tests (core, server, web)                   | 729, 215, 247                | 729, 219, 260                                 |
+| Browser checks with accessibility scans          | 46                           | 50                                            |
+| Source lines (TypeScript and CSS, without tests) | 29,325                       | 30,345                                        |
 
 ## Prompts inside the app
 

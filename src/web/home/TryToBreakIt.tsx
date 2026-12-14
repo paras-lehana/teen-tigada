@@ -15,6 +15,7 @@ import { Button } from '../components/Button.js';
 import { useLatestRequest } from '../lib/use-latest-request.js';
 import { ShieldVerdictView } from './ShieldVerdictView.js';
 import { SHIELD_EXAMPLES, shieldTextProblem, tryShield, useBlockedCount } from './shield-try.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 type Outcome = { readonly verdict: ShieldVerdict } | { readonly failed: string };
 
@@ -56,6 +57,7 @@ export function TryToBreakIt(): ReactElement {
       ref={section}
       className="home-section card shield-try no-print"
       aria-labelledby={headingId}
+      {...tourTarget('shield')}
     >
       <p className="kicker">The shield</p>
       <h2 id={headingId}>Try to break it</h2>

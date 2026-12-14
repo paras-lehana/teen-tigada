@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.4.3 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.5.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
 
 ## What's new here
 
@@ -22,6 +22,9 @@ answers in a WhatsApp group and through a key-protected API.
 
 ## Try it in 30 seconds
 
+Short on time? Open **https://teen-tigada.lehana.in/?tour** (or press **Demo tour** in the header): an 18-step guided
+tour lights up each part in turn, fills a sample, runs the three agents on the live site and opens every tool.
+
 1. Open **https://teen-tigada.lehana.in** (a phone works).
 2. Press **College fest** (or **Workshop**, **Birthday party**) to fill the form (it does not run), or type your own event.
 3. Press **Plan my event**. Watch Mastermind split the work, Workhorse draft the plan and the Devil's Advocate
@@ -35,7 +38,7 @@ answers in a WhatsApp group and through a key-protected API.
 
 ```bash
 curl -s https://teen-tigada.lehana.in/api/health
-# {"status":"ok","version":"0.4.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.5.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -62,9 +65,10 @@ The toolkit under every plan (and every tool is also one question to Tigada):
 | Plan passport   | A plan ID and QR code; the link re-runs every check in the reader's own browser                                                                               | Code                                             |
 | Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                     | Code screens first; Gemini never sees the attack |
 
-Tigada everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group (start a
-message with "Tigada"; voice notes work too) and `POST /api/v1/chat` or `POST /api/v1/tools/:name` with a key. Six
-background palettes (Marigold, Peacock, Mehendi, Rangoli, Midnight, Paper) in light, dark or your device's choice.
+Tigada everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group that is
+its chat (every message and voice note gets an answer, no tag needed) and `POST /api/v1/chat` or
+`POST /api/v1/tools/:name` with a key. Six background palettes (Marigold, Peacock, Mehendi, Rangoli, Midnight, Paper)
+in light, dark or your device's choice.
 
 ## The problem and how we solve it
 
@@ -154,10 +158,10 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,191 automated tests (729 for `src/core`, 215 for `src/server`, 247 for `src/web`) and 46 browser checks
-with accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, and
-every toolkit tab under a finished plan. Coverage of `src/core`: 99.5% lines, 90.6% branches (from the run at 16:32
-IST, 14 Dec).
+1,208 automated tests (729 for `src/core`, 219 for `src/server`, 260 for `src/web`) and 50 browser checks with
+accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
+tab under a finished plan, and the demo tour. Coverage of `src/core`: 99.5% lines, 90.8% branches (from the run at
+17:29 IST, 14 Dec).
 
 ```bash
 npm test

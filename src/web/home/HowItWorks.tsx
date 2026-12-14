@@ -10,10 +10,16 @@ import { TrioArt } from '../components/TrioArt.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { AgentAvatar } from '../planner/team/AgentAvatar.js';
 import { STEPS } from './home-content.js';
+import { tourTarget } from '../tour/tour-targets.js';
 
 export function HowItWorks(): ReactElement {
   return (
-    <section className="home-section how no-print" aria-labelledby="how-title" id={ELEMENT_IDS.how}>
+    <section
+      className="home-section how no-print"
+      aria-labelledby="how-title"
+      id={ELEMENT_IDS.how}
+      {...tourTarget('how')}
+    >
       <div className="how__art">
         <TrioArt />
       </div>
