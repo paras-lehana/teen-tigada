@@ -626,18 +626,21 @@ chat closes after filling the form so the form can be seen, while the test was s
 Run against the live site, one chat reply stalled on its way to the browser and the chat kept its busy line for 90
 seconds. The same sentence and four rewordings, answered fresh 17 times on the live server by each of the three
 models (once by the word reader), filled the form every time, so the fix went into the page: every request now ends
-within 100 s with a plain "please try again" (version 0.4.1).
+within 100 s with a plain "please try again" (version 0.4.1). Reading the 14 saved demo answers then showed one more
+thing: Tigada's lead line is written before the tool runs, and over a rain drill it said the Devil's Advocate
+suggested moving indoors while the drill's steps said cover up and start later. The router now writes only what it is
+doing, never the result (version 0.4.2).
 
-| Measure                                          | 0.3.2         | 0.4.1                                                        |
+| Measure                                          | 0.3.2         | 0.4.2                                                        |
 | ------------------------------------------------ | ------------- | ------------------------------------------------------------ |
 | Ways to ask                                      | the form      | the form, a chat, voice, a WhatsApp group, an API with a key |
 | Tools the assistant runs                         | no assistant  | 12                                                           |
 | Toolkit tabs under a plan                        | 0             | 8                                                            |
 | Colour palettes (each light or dark)             | 1             | 6                                                            |
 | Rules code checks on every plan                  | 13            | 13                                                           |
-| Unit tests (core, server, web)                   | 412, 147, 164 | 723, 215, 247                                                |
+| Unit tests (core, server, web)                   | 412, 147, 164 | 729, 215, 247                                                |
 | Browser checks with accessibility scans          | 32            | 46                                                           |
-| Source lines (TypeScript and CSS, without tests) | 12,599        | 29,317                                                       |
+| Source lines (TypeScript and CSS, without tests) | 12,599        | 29,325                                                       |
 
 Our own size check's ceiling went from 13,000 to 31,000 lines, with the reason written in the commit. Each folder
 still holds at most 20 source files, so three folders were split into subfolders (drills, reality and what-if under
@@ -652,13 +655,13 @@ The app's own prompts are part of the product, so they are shown as they are. Th
 browser sends back) are cleaned of personal details and fenced as data with a fresh marker per request, and the reply
 must match a fixed JSON shape before code checks it.
 
-| Job              | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                                                                     |
-| ---------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                                                                         |
-| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue                                                    |
-| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                                                                         |
-| Tigada's router  | `POST /api/assistant/chat`  | One tool per message with its arguments, never a number the tool will compute; events and Teen Tigada only, other topics declined in one line; the reply in the person's language (Hinglish in Roman letters); the thread and the message fenced as data; the reply's length set by where it is read (chat, voice, WhatsApp, API) |
-| Solo plan        | `POST /api/arena/solo`      | Deliberately one plain line ("plan this event in one reply") and none of the trio's rules, so the arena compares the trio with a plain AI call; both plans are then scored by the same 13 rules                                                                                                                                   |
+| Job              | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                                                                                                                                       |
+| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue                                                                                                                  |
+| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                                                                                                                                       |
+| Tigada's router  | `POST /api/assistant/chat`  | One tool per message with its arguments, never a number the tool will compute, and a lead line that says what it is doing, never the result; events and Teen Tigada only, other topics declined in one line; the reply in the person's language (Hinglish in Roman letters); the thread and the message fenced as data; the reply's length set by where it is read (chat, voice, WhatsApp, API) |
+| Solo plan        | `POST /api/arena/solo`      | Deliberately one plain line ("plan this event in one reply") and none of the trio's rules, so the arena compares the trio with a plain AI call; both plans are then scored by the same 13 rules                                                                                                                                                                                                 |
 
 The Devil's Advocate's rules, as the code sends them:
 

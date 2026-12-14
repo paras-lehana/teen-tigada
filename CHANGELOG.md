@@ -5,6 +5,17 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.4.2] - 2026-12-14
+
+### Fixed
+
+- Tigada's one-line lead above a tool's card is written before the tool runs, and once it described a result the card
+  did not show (a rain drill's lead said the Devil's Advocate suggested moving indoors; the steps said cover up and
+  start at 5:30 PM). The router's rules now say the lead line only says what is being done, never the result or what
+  an agent decided.
+- Budget risk: the verdict rounds the likely total to ₹100 and now says "about" before it, so it no longer reads as a
+  second exact figure beside the card's.
+
 ## [0.4.1] - 2026-12-14
 
 ### Fixed

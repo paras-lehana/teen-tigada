@@ -120,7 +120,8 @@ describe('simulateBudget', () => {
       atMedian.verdict.startsWith(`${tenths} in 10 runs stay within ${formatInr(report.p50)}`),
     ).toBe(true);
     expect(report.verdict).toContain(formatInr(event.budget));
-    expect(report.verdict).toContain(formatInr(Math.round(report.p50 / 100) * 100));
+    // The verdict rounds to ₹100, so it says "about" beside the exact figures on the card.
+    expect(report.verdict).toContain(`about ${formatInr(Math.round(report.p50 / 100) * 100)}`);
     expect(simulateBudget(10_000_000, assumptions).verdict).toMatch(/^Every run stays/);
     expect(simulateBudget(1, assumptions).verdict).toMatch(/^No run stays/);
   });

@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.4.1 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.4.2 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
 
 ## What's new here
 
@@ -154,9 +154,9 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,185 automated tests (723 for `src/core`, 215 for `src/server`, 247 for `src/web`) and 46 browser checks
+1,191 automated tests (729 for `src/core`, 215 for `src/server`, 247 for `src/web`) and 46 browser checks
 with accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, and
-every toolkit tab under a finished plan. Coverage of `src/core`: 99.5% lines, 90.6% branches (from the run at 16:04
+every toolkit tab under a finished plan. Coverage of `src/core`: 99.5% lines, 90.6% branches (from the run at 16:23
 IST, 14 Dec).
 
 ```bash

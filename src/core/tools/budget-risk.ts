@@ -197,7 +197,7 @@ function verdictOf(report: Omit<RiskReport, 'verdict'>): string {
   const mover = report.drivers[0];
   const moves =
     mover === undefined ? 'no line moves it' : `the ${mover.label} line moves the total most`;
-  return `${shareWords(report.withinBudget)} within ${formatInr(report.budget)}; the likely total is ${likely}; ${moves}.`;
+  return `${shareWords(report.withinBudget)} within ${formatInr(report.budget)}; the likely total is about ${likely}; ${moves}.`;
 }
 
 /**
@@ -205,7 +205,7 @@ function verdictOf(report: Omit<RiskReport, 'verdict'>): string {
  * stays within `budget`. Same budget, assumptions, runs and seed → the same report.
  * @example
  * simulateBudget(50_000, defaultAssumptions(event, plan)).verdict;
- * // '8 in 10 runs stay within ₹50,000; the likely total is ₹46,200; the food line moves the total most.'
+ * // '8 in 10 runs stay within ₹50,000; the likely total is about ₹46,200; the food line moves the total most.'
  */
 export function simulateBudget(
   budget: number,
