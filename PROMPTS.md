@@ -623,17 +623,21 @@ Requests": the new checks planned a sample event 18 times from one address, past
 requests a minute. The limit stayed; each answer is now scanned in both colour schemes instead of being planned
 twice, so the suite asks for 12 plans and runs in under a minute. And one failure was the test's: on a phone the
 chat closes after filling the form so the form can be seen, while the test was still waiting for a reply inside it.
+Run against the live site, one chat reply stalled on its way to the browser and the chat kept its busy line for 90
+seconds. The same sentence and four rewordings, answered fresh 17 times on the live server by each of the three
+models (once by the word reader), filled the form every time, so the fix went into the page: every request now ends
+within 100 s with a plain "please try again" (version 0.4.1).
 
-| Measure                                          | 0.3.2         | 0.4.0                                                        |
+| Measure                                          | 0.3.2         | 0.4.1                                                        |
 | ------------------------------------------------ | ------------- | ------------------------------------------------------------ |
 | Ways to ask                                      | the form      | the form, a chat, voice, a WhatsApp group, an API with a key |
 | Tools the assistant runs                         | no assistant  | 12                                                           |
 | Toolkit tabs under a plan                        | 0             | 8                                                            |
 | Colour palettes (each light or dark)             | 1             | 6                                                            |
 | Rules code checks on every plan                  | 13            | 13                                                           |
-| Unit tests (core, server, web)                   | 412, 147, 164 | 723, 215, 245                                                |
+| Unit tests (core, server, web)                   | 412, 147, 164 | 723, 215, 247                                                |
 | Browser checks with accessibility scans          | 32            | 46                                                           |
-| Source lines (TypeScript and CSS, without tests) | 12,599        | 29,259                                                       |
+| Source lines (TypeScript and CSS, without tests) | 12,599        | 29,317                                                       |
 
 Our own size check's ceiling went from 13,000 to 31,000 lines, with the reason written in the commit. Each folder
 still holds at most 20 source files, so three folders were split into subfolders (drills, reality and what-if under

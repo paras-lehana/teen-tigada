@@ -62,8 +62,13 @@ export function renderAssistant(options: RenderAssistantOptions = {}): RenderRes
   );
 }
 
-/** jsdom has no media queries and no scrolling: a desktop answer and a no-op scroll. */
+/**
+ * jsdom has no media queries and no scrolling: a desktop answer and a no-op scroll. Each test
+ * also starts with no saved thread: the last test's widget can still save its thread after that
+ * test's afterEach and before it unmounts.
+ */
 export function stubPageApis(): void {
+  window.sessionStorage.clear();
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }));
   Element.prototype.scrollIntoView = vi.fn();
 }

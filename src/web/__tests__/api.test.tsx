@@ -2,12 +2,14 @@
  * The API client: same-origin relative paths, replies checked against core's contracts, and every
  * failure turned into a known code with words a reader can act on.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { healthResponseSchema } from '../../core/schemas/index.js';
 import {
   API_PATHS,
   NETWORK_ERROR_MESSAGE,
   NETWORK_STATUS,
+  REQUEST_DEADLINE_MS,
+  TOO_SLOW_MESSAGE,
   UNREADABLE_RESPONSE_MESSAGE,
   fetchHealth,
   getJson,
@@ -22,6 +24,65 @@ import {
   workhorseReply,
 } from './planner-helpers.js';
 
+const TOO_SLOW = {
+  ok: false,
+  error: { code: 'UPSTREAM_TIMEOUT', message: TOO_SLOW_MESSAGE, status: NETWORK_STATUS },
+} as const;
+
+function abortError(): DOMException {
+  return new DOMException('The operation was aborted.', 'AbortError');
+}
+
+/** A fetch whose reply never comes: it only ends when its signal aborts, as a browser's does. */
+function untilAborted(_path: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  return new Promise((_resolve, reject) => {
+    const { signal } = init ?? {};
+    if (signal?.aborted === true) reject(abortError());
+    signal?.addEventListener('abort', () => {
+      reject(abortError());
+    });
+  });
+}
+
+/** A reply whose headers arrive but whose body stops halfway until its signal aborts. */
+function stalledBody(_path: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"status":'));
+      init?.signal?.addEventListener('abort', () => {
+        controller.error(abortError());
+      });
+    },
+  });
+  return Promise.resolve(
+    new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }),
+  );
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('the request deadline', () => {
+  it.each([
+    ['no reply at all', untilAborted],
+    ['a reply that stalls halfway', stalledBody],
+  ])('ends %s with words instead of waiting forever', async (_name, reply) => {
+    vi.useFakeTimers();
+    stubFetch().mockImplementationOnce(reply);
+    const pending = fetchHealth();
+    await vi.advanceTimersByTimeAsync(REQUEST_DEADLINE_MS - 1);
+    let settled = false;
+    void pending.then(() => {
+      settled = true;
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await pending).toEqual(TOO_SLOW);
+  });
+});
+
 describe('getJson and fetchHealth', () => {
   it('returns a reply that matches the contract', async () => {
     const fetchMock = stubFetch(jsonResponse(HEALTH_REPLY));
@@ -32,11 +93,19 @@ describe('getJson and fetchHealth', () => {
     expect(init?.method).toBeUndefined();
   });
 
-  it('passes the abort signal through', async () => {
+  it('lets the caller cancel the request', async () => {
     const fetchMock = stubFetch(jsonResponse(HEALTH_REPLY));
     const controller = new AbortController();
     await getJson(API_PATHS.health, healthResponseSchema, controller.signal);
-    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+    const sent = fetchMock.mock.calls[0]?.[1]?.signal;
+    expect(sent?.aborted).toBe(false);
+    controller.abort();
+    const cancelled = stubFetch();
+    cancelled.mockImplementationOnce(untilAborted);
+    expect(await getJson(API_PATHS.health, healthResponseSchema, controller.signal)).toEqual({
+      ok: false,
+      error: { code: 'UNAVAILABLE', message: NETWORK_ERROR_MESSAGE, status: NETWORK_STATUS },
+    });
   });
 
   it.each([

@@ -5,6 +5,15 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.4.1] - 2026-12-14
+
+### Fixed
+
+- Every request from the page now ends within 100 s (past the server's longest answer and the proxy's limit). On the
+  live site one chat reply stalled on its way to the browser and the chat showed its busy line for good; such a reply
+  now ends with "The reply took too long to arrive. Please try again." The server keeps the answer, so asking again
+  is instant.
+
 ## [0.4.0] - 2026-12-14
 
 The final round: a team of three, eight new tools under every plan, and Tigada, one assistant for the website, voice,
