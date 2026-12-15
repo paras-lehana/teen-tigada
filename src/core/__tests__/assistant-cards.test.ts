@@ -45,6 +45,14 @@ const PLAN = goodPlan(EVENT);
 const valid = (card: ToolCard): ToolCard => toolCardSchema.parse(card);
 
 describe('plan cards', () => {
+  it('says how many fix rounds only when it knows, and a first-draft approval in words', () => {
+    const verdictOf = (rounds?: number): string | undefined =>
+      planCard(EVENT, PLAN, { verdict: 'approved', issues: [] }, rounds).lines[0];
+    expect(verdictOf(1)).toBe('Approved by the Devil’s Advocate after 1 fix round.');
+    expect(verdictOf(0)).toBe('Approved by the Devil’s Advocate on the first draft.');
+    expect(verdictOf()).toBe('Approved by the Devil’s Advocate.');
+  });
+
   it('keeps the minutes of a block, so a half hour never reads as a whole one', () => {
     expect(blockLine({ start: '18:30', end: '19:00', title: 'Guests arrive' })).toBe(
       '6:30 PM–7:00 PM Guests arrive',

@@ -5,6 +5,14 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.9.1] - 2026-12-16
+
+### Fixed
+
+- A plan opened by its ID (in the chat or on WhatsApp) no longer claims "after 0 fix rounds" when the saved copy does not
+  know how many rounds it took: the card then just says "Approved by the Devil's Advocate." A plan approved without a
+  fix says "on the first draft".
+
 ## [0.9.0] - 2026-12-16
 
 The Trishund logo, and the product's own subdomains.

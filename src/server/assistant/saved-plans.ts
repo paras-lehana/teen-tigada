@@ -47,7 +47,7 @@ export function memoryOf({ id, rev, shared }: SavedPlan): ChatMemory {
 
 function cardOf(saved: SavedPlan): Pick<ToolOutcome, 'card'> {
   const { event, plan, review, rounds } = saved.shared;
-  return { card: planCard(event, plan, review, rounds ?? 0) };
+  return { card: planCard(event, plan, review, rounds) };
 }
 
 /** The chat's memory on the newest saved version; a deleted plan stays, without its ID. */

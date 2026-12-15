@@ -56,6 +56,16 @@ export function eventTitle(event: EventDetails): string {
 }
 
 /**
+ * How many fix rounds the verdict came after, in words: "after 1 fix round", "on the first draft",
+ * or nothing when the count is not known (a plan saved from the website does not carry it).
+ */
+function roundsWords(rounds: number | undefined, approved: boolean): string {
+  if (rounds === undefined) return '';
+  if (rounds === 0) return approved ? ' on the first draft' : '';
+  return ` after ${String(rounds)} fix round${rounds === 1 ? '' : 's'}`;
+}
+
+/**
  * The checked plan: the verdict, the first blocks of the day, the money and the checklist.
  * @example
  * planCard(event, plan, { verdict: 'approved', issues: [] }, 1).tone; // 'ok'
@@ -64,13 +74,13 @@ export function planCard(
   event: EventDetails,
   plan: EventPlan,
   review: Review,
-  rounds: number,
+  rounds?: number,
 ): ToolCard {
   const approved = review.verdict === 'approved';
-  const rounded = `${String(rounds)} fix round${rounds === 1 ? '' : 's'}`;
+  const after = roundsWords(rounds, approved);
   const verdict = approved
-    ? `Approved by the Devil’s Advocate after ${rounded}.`
-    : `${String(review.issues.length)} issue(s) still open after ${rounded}.`;
+    ? `Approved by the Devil’s Advocate${after}.`
+    : `${String(review.issues.length)} issue(s) still open${after}.`;
   const more = plan.schedule.length - SCHEDULE_LINES;
   return toolCard(
     eventTitle(event),
