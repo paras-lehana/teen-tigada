@@ -760,7 +760,10 @@ ways, so a place can be opened from any page and shared.
 
 Writing down every feature for a full product description at the same time found two more: the Plan B box suggested
 "juice is running out" but did not understand it, and the chat did not remove phone numbers before calling the model
-(the notes did). Both are fixed and tested.
+(the notes did). Both are fixed and tested. Filming the live site for the launch video found two more, fixed in 0.6.2: with the AI
+answering, its advice on an approved plan made any edit read "some problems are still open", and a block that only ended
+later read "nothing needed to change". The offline tests had missed the first because the offline helper leaves no such
+advice.
 
 | Measure                                          | 0.6.0          | 0.6.1              |
 | ------------------------------------------------ | -------------- | ------------------ |

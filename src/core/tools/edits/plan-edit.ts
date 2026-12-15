@@ -10,6 +10,7 @@ import { formatInr } from '../../format.js';
 import { reviewPlan, verdictFor } from '../../planner/checks.js';
 import { type Result, err, ok } from '../../result.js';
 import type { BudgetCategory, EventDetails, EventPlan, Review } from '../../schemas/planner.js';
+import { scheduleChanges } from '../plan-words.js';
 import {
   type BudgetLocks,
   type LineMove,
@@ -28,7 +29,9 @@ export interface PlanEdit {
 }
 
 /**
- * The review of an edited plan: every rule run again, the model's notes kept as they were.
+ * The review of an edited plan: every rule run again, the model's notes kept as advice. Only the
+ * rules decide the verdict, as on every review after the first (risks.ts), so a note on an approved
+ * plan never turns an edit into an open problem.
  * @example
  * reviewEdited(event, plan, lastReview, '2026-12-14').verdict; // 'approved'
  */
@@ -39,8 +42,8 @@ export function reviewEdited(
   today: string,
 ): Review {
   const notes = previous.issues.filter((issue) => issue.source === 'model');
-  const issues = [...reviewPlan(event, plan, today), ...notes];
-  return { verdict: verdictFor(issues), issues };
+  const rules = reviewPlan(event, plan, today);
+  return { verdict: verdictFor(rules), issues: [...rules, ...notes] };
 }
 
 /**
@@ -100,7 +103,7 @@ const EVENT_FIELDS: readonly (readonly [keyof EventDetails, string, (value: unkn
 /**
  * What an edit changed, in plain lines: event fields, budget lines, schedule blocks.
  * @example
- * diffWords(before, after); // ['Guests: 300 → 380', 'Food: ₹45,000 → ₹57,000', '2 schedule blocks moved']
+ * diffWords(before, after); // ['Guests: 300 → 380', 'Food: ₹45,000 → ₹57,000', '"Lunch" now starts at 1:00 PM (was 12:15 PM).']
  */
 export function diffWords(
   before: { readonly event: EventDetails; readonly plan: EventPlan },
@@ -112,9 +115,5 @@ export function diffWords(
     return was === now ? [] : [`${label}: ${show(was ?? '—')} → ${show(now ?? '—')}`];
   });
   const money = lineMoves(before.plan.budget, after.plan.budget).map(moveWords);
-  const was = new Map(before.plan.schedule.map((item) => [item.title, item.start]));
-  const moved = after.plan.schedule.filter((item) => was.get(item.title) !== item.start).length;
-  const blocks =
-    moved === 0 ? [] : [`${String(moved)} schedule block${moved === 1 ? '' : 's'} moved`];
-  return [...fields, ...money, ...blocks];
+  return [...fields, ...money, ...scheduleChanges(before.plan.schedule, after.plan.schedule)];
 }

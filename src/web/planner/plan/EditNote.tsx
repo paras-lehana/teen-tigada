@@ -11,6 +11,8 @@ import type { AppliedEdit } from '../use-plan-edits.js';
 
 /** The note stays short; the plan itself shows the rest. */
 const MAX_CHANGES = 6;
+/** A label that quotes a person's words may end with its own mark ("ab kya?"). */
+const ENDS_ITSELF = /[.!?]$/;
 
 export interface EditNoteProps {
   readonly edit: AppliedEdit;
@@ -25,7 +27,11 @@ export function EditNote({ edit, onUndo, announce = true }: EditNoteProps): Reac
   return (
     <div className="edit-note" role={announce ? 'status' : undefined}>
       <p className="edit-note__title">
-        <strong>Edited: {edit.label}.</strong> The rules checked the plan again, with no AI call.
+        <strong>
+          Edited: {edit.label}
+          {ENDS_ITSELF.test(edit.label) ? '' : '.'}
+        </strong>{' '}
+        The rules checked the plan again, with no AI call.
       </p>
       {shown.length === 0 ? (
         <p className="edit-note__none">No figure changed.</p>

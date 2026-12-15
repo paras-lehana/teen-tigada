@@ -67,10 +67,10 @@ export function useDayHelp(
   function apply(): void {
     if (answer === undefined || answer.kind === 'error') return;
     const made = answer.kind === 'drill' ? answer.drill : answer.impact;
-    const label = answer.kind === 'drill' ? answer.drill.title : `Change: ${asked}`;
+    const label = answer.kind === 'drill' ? answer.drill.title : `“${asked}”`;
     edits.applyEdit({ event: made.event, plan: made.plan, label });
     setApplied(true);
-    onNotice(`${label} is now your plan.`);
+    onNotice(`Applied to your plan: ${label}`);
   }
 
   function undo(): void {

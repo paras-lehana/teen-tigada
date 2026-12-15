@@ -28,7 +28,7 @@ export function PlanBApplied({
     <div className="live-applied stack">
       <p className="tool-status tool-status--ok">
         <ToolIcon name="check" />
-        {edit.label} is now your plan.
+        Applied to your plan: {edit.label}
       </p>
       <h3>What changed</h3>
       {edit.changes.length === 0 ? (

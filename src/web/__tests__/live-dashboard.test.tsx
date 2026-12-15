@@ -97,7 +97,7 @@ describe('something happened', () => {
     const drill = runDrill(EVENT, PLAN, input, TODAY);
     expect(screen.getByRole('heading', { name: drill.title })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Apply to my plan' }));
-    expect(screen.getAllByText(`${drill.title} is now your plan.`)[0]).toBeVisible();
+    expect(screen.getAllByText(`Applied to your plan: ${drill.title}`)[0]).toBeVisible();
     expect(screen.getByRole('heading', { name: 'What changed' })).toBeVisible();
     expect(screen.getByText(guestsLine(drill.event.guests))).toBeVisible();
     expect(dayRows()).toHaveLength(drill.plan.schedule.length);

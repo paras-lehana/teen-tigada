@@ -5,6 +5,18 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.6.2] - 2026-12-15
+
+### Fixed
+
+- **An edit no longer turns an approved plan into "some problems are still open".** With the AI answering, its advice
+  stays on an approved plan as notes; a hand edit, a what-if or a Plan B counted those notes as problems. Now only the
+  13 rules decide the verdict after an edit, as they already did on every review after the first.
+- **The "what changed" note names every block that moved or got longer** ("Live Band Performance" now ends at 7:30 PM,
+  was 7:00 PM). A block that only ended later read as "Nothing in the plan needed to change".
+
+Both were found while filming the live site for the launch video.
+
 ## [0.6.1] - 2026-12-15
 
 The testers' second round: guests write freely, the dashboard takes changes as well as problems and is always one press

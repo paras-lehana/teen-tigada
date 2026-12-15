@@ -95,6 +95,34 @@ describe('plan edits', () => {
     });
   });
 
+  it('keeps an approved plan approved when only the AI’s advice is left on it', () => {
+    const advice: ReviewIssue = {
+      id: 'model-advice',
+      area: 'checklist',
+      severity: 'medium',
+      source: 'model',
+      fixBy: 'workhorse',
+      message: 'Evening dew can damage the sound system.',
+      fix: 'Keep a canopy over the stage.',
+    };
+    const before: Review = { verdict: 'approved', issues: [advice] };
+    expect(reviewEdited(event, plan, before, TODAY)).toMatchObject({ verdict: 'approved' });
+    const broken = { ...plan, budget: plan.budget.map((line) => ({ ...line, amount: 100 })) };
+    expect(reviewEdited(event, broken, before, TODAY).verdict).toBe('send_back');
+  });
+
+  it('names a block that only ends later', () => {
+    const last = plan.schedule.at(-1);
+    if (last === undefined) throw new Error('the fixture has blocks');
+    const longer = {
+      ...plan,
+      schedule: [...plan.schedule.slice(0, -1), { ...last, end: '20:07' }],
+    };
+    expect(diffWords({ event, plan }, { event, plan: longer })).toEqual([
+      expect.stringContaining(`"${last.title}" now ends at 8:07 PM`),
+    ]);
+  });
+
   it('puts locked lines back after a repair and says what changed', () => {
     const repaired: EventPlan = {
       ...plan,
