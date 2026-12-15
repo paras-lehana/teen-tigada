@@ -67,6 +67,8 @@ test.describe('event day: the organiser', () => {
     await page.getByRole('button', { name: 'Apply to my plan' }).click();
     await expect(page.getByRole('button', { name: 'Undo this change' })).toBeVisible();
 
+    // From the top: anywhere else, the sticky header half-covers whatever has scrolled under it.
+    await page.evaluate(() => window.scrollTo(0, 0));
     expect(await blockingViolationsInEachScheme(page)).toEqual([]);
 
     const menu = page.getByRole('navigation', { name: 'Plan menu' });
