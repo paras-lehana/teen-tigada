@@ -3,7 +3,14 @@
  * engine, and the tone that matches the result. Expected values come from the engines.
  */
 import { describe, expect, it } from 'vitest';
-import { passportCard, planCard, realityCard, riskCard, whatIfCard } from '../assistant/cards.js';
+import {
+  blockLine,
+  passportCard,
+  planCard,
+  realityCard,
+  riskCard,
+  whatIfCard,
+} from '../assistant/cards.js';
 import {
   arenaCard,
   drillCard,
@@ -38,6 +45,15 @@ const PLAN = goodPlan(EVENT);
 const valid = (card: ToolCard): ToolCard => toolCardSchema.parse(card);
 
 describe('plan cards', () => {
+  it('keeps the minutes of a block, so a half hour never reads as a whole one', () => {
+    expect(blockLine({ start: '18:30', end: '19:00', title: 'Guests arrive' })).toBe(
+      '6:30 PM–7:00 PM Guests arrive',
+    );
+    expect(blockLine({ start: '09:05', end: '12:00', title: 'Setup' })).toBe(
+      '9:05 AM–12:00 PM Setup',
+    );
+  });
+
   it('shows the verdict, the day and the money', () => {
     const card = valid(planCard(EVENT, PLAN, { verdict: 'approved', issues: [] }, 2));
     expect(card.tone).toBe('ok');

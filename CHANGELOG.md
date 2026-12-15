@@ -22,6 +22,11 @@ The Trishund logo, and the product's own subdomains.
 - **chat.trishund.in opens the chat on arrival** (and `/?chat` does the same on any of the site's addresses; the flag
   then drops from the address).
 
+### Fixed
+
+- Schedule lines in the assistant's cards (the chat and WhatsApp) keep their minutes: a block from 18:30 to 19:00
+  reads "6:30 PM–7:00 PM", not "6 PM–7 PM".
+
 ### Changed
 
 - The header's link to the method page reads "How it works" (the page is the same, `/about`), so it is not confused

@@ -7,7 +7,6 @@
  * reader should relax (ok), look (warn) or act (risk). Boundary: pure formatting; the engines in
  * core/tools compute every number.
  */
-import { minutesOfDay, twelveHourClock } from '../dates.js';
 import { formatInr } from '../format.js';
 import { EVENT_TYPE_LABELS } from '../planner/event-type-labels.js';
 import { budgetTotal } from '../planner/plan-math.js';
@@ -15,7 +14,7 @@ import { MAX_CARD_LINES, type ToolCard } from '../schemas/assistant.js';
 import type { EventDetails, EventPlan, Review, ScheduleItem } from '../schemas/planner.js';
 import type { RiskReport } from '../tools/budget-risk.js';
 import type { PassportCheck } from '../tools/passport.js';
-import { indianDate } from '../tools/plan-words.js';
+import { clockWords, indianDate } from '../tools/plan-words.js';
 import type { RealityCheck } from '../tools/reality/reality-check.js';
 import type { ChangeImpact } from '../tools/what-if/what-if.js';
 
@@ -42,13 +41,13 @@ export const toolCard = (
 });
 
 /**
- * "6:00 PM–7:30 PM Welcome" for one schedule block.
+ * "6:00 PM–7:30 PM Welcome" for one schedule block, minutes included (a half-hour block must not
+ * read as a whole hour).
  * @example
  * blockLine({ start: '18:00', end: '19:30', title: 'Welcome', owner: 'Hosts' }); // '6:00 PM–7:30 PM Welcome'
  */
 export function blockLine(item: Pick<ScheduleItem, 'start' | 'end' | 'title'>): string {
-  const from = twelveHourClock(minutesOfDay(item.start));
-  return `${from}–${twelveHourClock(minutesOfDay(item.end))} ${item.title}`;
+  return `${clockWords(item.start)}–${clockWords(item.end)} ${item.title}`;
 }
 
 /** "College fest · 20 Feb 2027 · 300 guests". */
