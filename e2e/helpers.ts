@@ -134,13 +134,14 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING_IMPACTS: ReadonlySet<string> = new Set(['serious', 'critical']);
 
 /**
- * The serious and critical axe violations on the settled page, one readable line each.
+ * The serious and critical axe violations on the settled page, one readable line each. `within`
+ * scans one part only, for an open drop-down: whatever it happens to half-cover is not a target then.
  * @example
  * expect(await blockingViolations(page)).toEqual([]);
  */
-export async function blockingViolations(page: Page): Promise<string[]> {
+export async function blockingViolations(page: Page, within = 'html'): Promise<string[]> {
   await settle(page);
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const results = await new AxeBuilder({ page }).include(within).withTags(WCAG_TAGS).analyze();
   return results.violations
     .filter((violation) => BLOCKING_IMPACTS.has(violation.impact ?? ''))
     .map((violation) => `${violation.id}: ${violation.help} (${String(violation.nodes.length)})`);
@@ -154,11 +155,14 @@ export async function blockingViolations(page: Page): Promise<string[]> {
  * await runSample(page);
  * expect(await blockingViolationsInEachScheme(page)).toEqual([]);
  */
-export async function blockingViolationsInEachScheme(page: Page): Promise<string[]> {
+export async function blockingViolationsInEachScheme(
+  page: Page,
+  within = 'html',
+): Promise<string[]> {
   const found: string[] = [];
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme });
-    for (const violation of await blockingViolations(page))
+    for (const violation of await blockingViolations(page, within))
       found.push(`${colorScheme}: ${violation}`);
   }
   return found;

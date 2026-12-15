@@ -67,10 +67,12 @@ test.describe('event day: the organiser', () => {
     await page.getByRole('button', { name: 'Apply to my plan' }).click();
     await expect(page.getByRole('button', { name: 'Undo this change' })).toBeVisible();
 
+    expect(await blockingViolationsInEachScheme(page)).toEqual([]);
+
     const menu = page.getByRole('navigation', { name: 'Plan menu' });
     const goTo = menu.getByRole('button', { name: /^Go to/ });
     if (await goTo.isVisible()) await goTo.click();
-    expect(await blockingViolationsInEachScheme(page)).toEqual([]);
+    expect(await blockingViolationsInEachScheme(page, '.workspace-nav')).toEqual([]);
     await menu.getByRole('link', { name: 'Budget', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Budget split' })).toBeFocused();
     await expect(page.getByRole('heading', { name: 'Budget split' })).toBeInViewport();
