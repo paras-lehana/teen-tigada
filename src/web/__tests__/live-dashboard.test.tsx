@@ -16,6 +16,7 @@ import { DAY_DRILL_CHOICES } from '../live/DayDrill.js';
 import { EventDayBoard } from '../live/EventDayBoard.js';
 import { rememberLive } from '../live/live-memory.js';
 import type { TrioResult } from '../planner/orchestrate.js';
+import { savePlan, savedPlan } from '../planner/saved-plan.js';
 import { usePlanEdits } from '../planner/use-plan-edits.js';
 import { jsonResponse, renderApp, renderAt, stubFetch } from './helpers.js';
 import { eventFixture } from './planner-helpers.js';
@@ -30,6 +31,7 @@ const BASE: TrioResult = {
   today: TODAY,
 };
 const LIVE = { guestId: 'AbCdEfGhIjKlMnOpQrStUv', organiserKey: 'k'.repeat(43) };
+const HAPPENED = 'What happened, or what should change?';
 const DAY_PLAN = 'The day’s plan, by the event clock';
 
 /** The dashboard over the real edit layer, as the planner session wires it. */
@@ -75,6 +77,7 @@ describe('something happened', () => {
       'heavy_rain',
       'power_cut',
       'food_short',
+      'drinks_short',
       'guest_surge',
       'vendor_no_show',
       'projector_down',
@@ -94,7 +97,7 @@ describe('something happened', () => {
     const drill = runDrill(EVENT, PLAN, input, TODAY);
     expect(screen.getByRole('heading', { name: drill.title })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Apply to my plan' }));
-    expect(screen.getByText(`Plan B: ${drill.title} is now your plan.`)).toBeVisible();
+    expect(screen.getAllByText(`${drill.title} is now your plan.`)[0]).toBeVisible();
     expect(screen.getByRole('heading', { name: 'What changed' })).toBeVisible();
     expect(screen.getByText(guestsLine(drill.event.guests))).toBeVisible();
     expect(dayRows()).toHaveLength(drill.plan.schedule.length);
@@ -107,7 +110,7 @@ describe('something happened', () => {
     const user = userEvent.setup();
     stubFetch();
     renderAt(<Board />);
-    const field = screen.getByLabelText('What happened?');
+    const field = screen.getByLabelText(HAPPENED);
     await user.type(field, 'hello there');
     await user.click(screen.getByRole('button', { name: 'Get a Plan B' }));
     expect(field).toHaveAccessibleDescription(/I could not tell what happened/);
@@ -140,21 +143,45 @@ describe('guest reports', () => {
     expect(screen.queryByText('Near gate 2')).toBeNull();
   });
 
-  it('says where to make a guest QR when this device has none', () => {
+  it('links to the guest QR when this device has none', () => {
     stubFetch();
     renderAt(<Board />);
-    expect(screen.getByText(/No guest QR for this plan on this device yet/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Make the guest QR' })).toHaveAttribute(
+      'href',
+      '/#guest-qr',
+    );
   });
 });
 
 describe('dashboard page', () => {
-  it('asks for a plan first and links to the planner', async () => {
+  it('opens from the header on a sample party when there is no plan', async () => {
+    const user = userEvent.setup();
     stubFetch();
-    renderApp('/live');
+    renderApp('/');
+    await user.click(screen.getByRole('link', { name: 'Event day' }));
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Event-day dashboard' }),
     ).toBeVisible();
-    expect(screen.getByText(/There is no plan on this page yet/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Plan my event' })).toHaveAttribute('href', '/#plan');
+    expect(screen.queryByRole('button', { name: /Open my last plan/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Try it with a sample party' }));
+    expect(screen.getByRole('heading', { name: 'Event clock' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Live dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(savedPlan(TODAY)).toBeUndefined();
+  });
+
+  it('opens the last plan this device made', async () => {
+    const user = userEvent.setup();
+    savePlan(BASE);
+    stubFetch();
+    renderApp('/live');
+    await user.click(await screen.findByRole('button', { name: /^Open my last plan/ }));
+    expect(
+      screen.getByText(new RegExp(`for ${EVENT.guests.toLocaleString('en-IN')} guests`)),
+    ).toBeVisible();
+    expect(screen.queryByText(/This is a sample event/)).toBeNull();
   });
 });

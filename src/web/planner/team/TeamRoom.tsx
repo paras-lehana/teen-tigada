@@ -57,6 +57,12 @@ export function TeamRoom({ state, onRetry }: TeamRoomProps): ReactElement {
           <p>{`Fill in the form or try a sample, then press ${SUBMIT_LABEL}.`}</p>
         </EmptyState>
       ) : null}
+      {state.status === 'done' && turns.length === 0 ? (
+        <p>
+          This plan was opened without a new run. Press {SUBMIT_LABEL} to set the team to work
+          again.
+        </p>
+      ) : null}
       {active === null ? null : (
         <LoadingState key={active} label={AGENTS[active].busy} slowHint={AGENT_SLOW_HINT} />
       )}

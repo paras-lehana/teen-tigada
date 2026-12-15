@@ -2,7 +2,8 @@
  * The planner as one block for the home page: the form, the team room and the finished plan.
  *
  * Responsibility: wire the form to the run, put the form beside the team room (stacked on a
- * phone) with the plan and its toolkit below once it exists, and own the page's one polite live
+ * phone) with the plan, its toolkit and the plan menu below once it exists, offer the device's
+ * last plan while there is none, and own the page's one polite live
  * region (which agent is working, "Your plan is ready.", a sample filling the form, or what Copy
  * or a toolkit tool did).
  * The toolkit's code loads only once a run starts (a first visit never needs it) and shows a
@@ -16,6 +17,7 @@ import { Card } from '../components/Card.js';
 import { LiveRegion } from '../components/LiveRegion.js';
 import { LoadingState } from '../components/LoadingState.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
+import { useHydrated } from '../lib/use-hydrated.js';
 import { EventForm } from './form/EventForm.js';
 import type { Sample } from './form/samples.js';
 import { AGENTS, SUBMIT_LABEL } from './labels.js';
@@ -23,6 +25,8 @@ import { PlanView } from './plan/PlanView.js';
 import { usePlannerSession } from './planner-session.js';
 import { TeamRoom } from './team/TeamRoom.js';
 import type { TrioState } from './use-trio.js';
+import { SavedPlanOffer } from './SavedPlanOffer.js';
+import { Workspace } from '../workspace/Workspace.js';
 import { tourTarget } from '../tour/tour-targets.js';
 
 /** The eight tools under a finished plan. */
@@ -41,7 +45,8 @@ function statusWords(state: TrioState): string {
 }
 
 export function PlannerJob(): ReactElement {
-  const { state, run, retry, values, setValues } = usePlannerSession();
+  const { state, run, retry, open, values, setValues } = usePlannerSession();
+  const hydrated = useHydrated();
   const [note, setNote] = useState('');
 
   useEffect(() => {
@@ -60,6 +65,7 @@ export function PlannerJob(): ReactElement {
 
   return (
     <div className="planner" id={ELEMENT_IDS.planner}>
+      {hydrated && state.status === 'idle' ? <SavedPlanOffer onOpen={open} /> : null}
       <div className="planner__form no-print" {...tourTarget('form')}>
         <Card title="Your event">
           <EventForm
@@ -76,10 +82,12 @@ export function PlannerJob(): ReactElement {
       </div>
       {state.result === undefined ? null : (
         <div className="planner__plan">
-          <PlanView result={state.result} onNotice={setNote} />
-          <Suspense fallback={<LoadingState label="Loading the tools for this plan…" />}>
-            <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
-          </Suspense>
+          <Workspace page="plan">
+            <PlanView result={state.result} onNotice={setNote} />
+            <Suspense fallback={<LoadingState label="Loading the tools for this plan…" />}>
+              <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
+            </Suspense>
+          </Workspace>
         </div>
       )}
       <LiveRegion message={note === '' ? statusWords(state) : note} />

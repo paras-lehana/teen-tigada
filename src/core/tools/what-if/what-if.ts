@@ -1,7 +1,7 @@
 /**
  * What if: change one thing about the event and see what it does to the plan.
  *
- * Responsibility: apply one `PlanChange` (guests, budget, date, start, one block's time, indoors
+ * Responsibility: apply one `PlanChange` (guests, budget, date, start, one block's start or end, indoors
  * or out, one budget line) to an event and its plan, check the changed event against the form's
  * own schema, let the offline Workhorse repair what the rules now catch, and compare the review
  * before and after. Locked budget lines never move: a line edit is absorbed by the unlocked lines,
@@ -10,7 +10,7 @@
  * Boundary: pure; the sentence reader is what-if-parse.ts, the impact words what-if-lines.ts and
  * the rules core/planner's.
  */
-import { MINUTES_PER_DAY, PAST_DATE_MESSAGE, isPastDate, minutesOfDay } from '../../dates.js';
+import { PAST_DATE_MESSAGE, isPastDate } from '../../dates.js';
 import { formatInr } from '../../format.js';
 import { reviewPlan } from '../../planner/checks.js';
 import { repairPlan } from '../../planner/repair.js';
@@ -23,16 +23,14 @@ import {
   MIN_BUDGET_INR,
   MIN_GUESTS,
   type ReviewIssue,
-  type ScheduleItem,
   eventDetailsSchema,
 } from '../../schemas/planner.js';
-import { clipText } from '../../text.js';
 import { type BudgetLocks, setLine } from '../edits/budget-edit.js';
 import { keepLocks } from '../edits/plan-edit.js';
-import { clockWords, findBlock } from '../plan-words.js';
-import { placeBlock, shiftDay, toItems, toSpans } from '../schedule-ops.js';
+import { shiftDay } from '../schedule-ops.js';
 import { impactLines } from './what-if-lines.js';
 import type { PlanChange } from './what-if-parse.js';
+import { blockChange } from './what-if-schedule.js';
 
 export { type PlanChange, parseChange } from './what-if-parse.js';
 export { parseClock, parseDay } from './what-if-when.js';
@@ -53,8 +51,6 @@ export interface ChangeImpact {
   readonly lines: string[];
 }
 
-const MAX_QUOTED_MATCH = 40;
-
 /** Why a change was refused, by its kind; each names the range the form itself accepts. */
 const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
   guests: `Guests must be a whole number from ${MIN_GUESTS} to ${MAX_GUESTS}.`,
@@ -62,6 +58,7 @@ const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
   date: 'That date does not exist.',
   start: 'Use a start time like 6 PM or 18:30.',
   move_block: 'Use a time like 1 PM or 13:00.',
+  end_block: 'Use a time like 8 PM or 20:00.',
   venue: 'Choose indoors or outdoors.',
   line: 'Use an amount like ₹4,000 or 2 lakh.',
 };
@@ -79,6 +76,7 @@ function eventFields(change: PlanChange): Partial<EventDetails> {
     case 'venue':
       return { venue: change.venue };
     case 'move_block':
+    case 'end_block':
     case 'line':
       return {};
   }
@@ -93,27 +91,6 @@ function changedEvent(
   if (!parsed.success) return err(REFUSALS[change.kind]);
   if (change.kind === 'date' && isPastDate(parsed.data.date, today)) return err(PAST_DATE_MESSAGE);
   return ok(parsed.data);
-}
-
-interface MovedBlock {
-  readonly schedule: ScheduleItem[];
-  readonly title: string;
-}
-
-function movedBlock(plan: EventPlan, match: string, start: string): Result<MovedBlock, string> {
-  const index = findBlock(plan.schedule, match);
-  const block = plan.schedule[index];
-  if (block === undefined) {
-    const example = plan.schedule[0]?.title ?? '';
-    return err(
-      `No block in the schedule matches "${clipText(match, MAX_QUOTED_MATCH)}". Try a word from its title, such as "${example}".`,
-    );
-  }
-  const spans = placeBlock(toSpans(plan.schedule), index, minutesOfDay(start));
-  if (spans.some((span) => span.to >= MINUTES_PER_DAY)) {
-    return err(`Moving "${block.title}" to ${clockWords(start)} would run the day past midnight.`);
-  }
-  return ok({ schedule: toItems(spans), title: block.title });
 }
 
 function notIn(issues: readonly ReviewIssue[], others: readonly ReviewIssue[]): ReviewIssue[] {
@@ -140,8 +117,7 @@ function changedPlan(
     const budget = setLine(plan.budget, change.category, change.amount, locks);
     return budget.ok ? ok({ plan: { ...plan, budget: budget.value } }) : budget;
   }
-  const moved =
-    change.kind === 'move_block' ? movedBlock(plan, change.match, change.start) : undefined;
+  const moved = blockChange(plan, change, next.venue);
   if (moved?.ok === false) return moved;
   const schedule =
     change.kind === 'start'

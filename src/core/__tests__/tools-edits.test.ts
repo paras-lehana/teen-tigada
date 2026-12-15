@@ -131,7 +131,7 @@ describe('budget lines in what-if sentences', () => {
     ['DJ 15k', 'entertainment', 15_000],
     ['venue for 300 guests costs 4000', 'venue', 4_000],
   ] as const)('reads "%s"', (sentence, category, amount) => {
-    expect(parseChange(sentence, TODAY, event, plan.budget)).toEqual({
+    expect(parseChange(sentence, TODAY, event, plan)).toEqual({
       kind: 'line',
       category,
       amount,
@@ -140,18 +140,18 @@ describe('budget lines in what-if sentences', () => {
 
   it('reads a step from the current line, and leaves times and moves alone', () => {
     const decor = amountOf(plan.budget, 'decor');
-    expect(parseChange('cut decor by 20%', TODAY, event, plan.budget)).toEqual({
+    expect(parseChange('cut decor by 20%', TODAY, event, plan)).toEqual({
       kind: 'line',
       category: 'decor',
       amount: Math.round(decor * 0.8),
     });
-    expect(parseChange('decor down by 1000', TODAY, event, plan.budget)).toEqual({
+    expect(parseChange('decor down by 1000', TODAY, event, plan)).toEqual({
       kind: 'line',
       category: 'decor',
       amount: decor - 1_000,
     });
-    expect(parseChange('move lunch to 1 PM', TODAY, event, plan.budget)?.kind).toBe('move_block');
-    expect(parseChange('lunch at 2 pm', TODAY, event, plan.budget)).toBeUndefined();
+    expect(parseChange('move lunch to 1 PM', TODAY, event, plan)?.kind).toBe('move_block');
+    expect(parseChange('lunch at 2 pm', TODAY, event, plan)).toBeUndefined();
     expect(namedLine('just words')).toBeUndefined();
     expect(amountAfterLine('venue at 6 pm', 5)).toBeUndefined();
   });

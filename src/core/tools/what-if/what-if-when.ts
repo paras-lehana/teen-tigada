@@ -1,13 +1,14 @@
 /**
- * Reads a clock time or a calendar date out of a short English or Hinglish sentence.
+ * Reads a clock time, a length of time or a calendar date out of a short English or Hinglish sentence.
  *
  * Responsibility: "1 pm", "6.30 p.m.", "18:30", "shaam 6 baje", "noon" as HH:MM, and
  * "20 Jan 2027", "5th March", "March 5", "2027-01-20", "20/01/2027" as YYYY-MM-DD (a date
- * without a year is the next such day on or after today). Anything unsure reads as nothing: a
+ * without a year is the next such day on or after today), and "30 min", "half an hour" as minutes.
+ * Anything unsure reads as nothing: a
  * bare hour ("at 6") has no AM or PM, and a day that does not exist (31 February) is no date.
  * Boundary: pure reading (any letter case); what-if-parse.ts decides what the time or date is for.
  */
-import { HOURS_PER_HALF_DAY, twoDigits } from '../../dates.js';
+import { HOURS_PER_HALF_DAY, MINUTES_PER_HOUR, twoDigits } from '../../dates.js';
 import { isoDateSchema } from '../../schemas/common.js';
 import { MONTH_NAMES } from '../plan-words.js';
 
@@ -72,6 +73,26 @@ export function parseClock(sentence: string): string | undefined {
   const plain = CLOCK_24H.exec(text);
   if (plain !== null) return clock(Number(plain[1]), Number(plain[2]));
   return NOON.test(text) ? '12:00' : undefined;
+}
+
+/**
+ * The first length of time in a sentence, in minutes.
+ * @example
+ * parseMinutes('30 min late'); // 30
+ * parseMinutes('aadha ghanta'); // 30
+ */
+export function parseMinutes(sentence: string): number | undefined {
+  const text = sentence.toLowerCase();
+  const minutes = /(\d+)\s*(?:(?:more|extra|aur)\s+)?min\w*/.exec(text);
+  if (minutes !== null) return Number(minutes[1]);
+  const hours = /(\d+(?:\.\d+)?)\s*(?:(?:more|extra|aur)\s+)?(?:hours?|hrs?|ghante|ghanta)\b/.exec(
+    text,
+  );
+  if (hours !== null) return Math.round(Number(hours[1]) * MINUTES_PER_HOUR);
+  if (/\b(?:half\s+an\s+hour|aadha\s+ghanta)\b/.test(text)) return MINUTES_PER_HOUR / 2;
+  return /\b(?:an(?:other)?\s+(?:extra\s+)?hour|ek\s+ghanta)\b/.test(text)
+    ? MINUTES_PER_HOUR
+    : undefined;
 }
 
 /** YYYY-MM-DD when the day exists, otherwise nothing. */

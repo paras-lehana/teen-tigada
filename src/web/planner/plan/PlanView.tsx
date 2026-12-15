@@ -11,6 +11,7 @@ import { type ReactElement, useEffect, useId, useRef } from 'react';
 import { countOf, formatInr } from '../../../core/format.js';
 import { Card } from '../../components/Card.js';
 import { formatDay } from '../../lib/day-format.js';
+import { ELEMENT_IDS } from '../../lib/element-ids.js';
 import { EVENT_TYPE_LABELS, STANDING_WORDS, VENUE_LABELS } from '../labels.js';
 import type { TrioResult } from '../orchestrate.js';
 import { BudgetSplit } from './BudgetSplit.js';
@@ -46,14 +47,16 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
     formatInr(event.budget),
   ].join(' · ');
 
-  // Focus moves to a new plan once, when it appears; an edit keeps focus where the reader is.
+  // A new plan comes to the top of the screen and takes focus once, when it appears; an edit keeps
+  // both where the reader is.
   useEffect(() => {
-    heading.current?.focus();
+    heading.current?.closest('header')?.scrollIntoView({ block: 'start' });
+    heading.current?.focus({ preventScroll: true });
   }, []);
 
   return (
     <article className="plan stack result" aria-labelledby={headingId} {...tourTarget('plan')}>
-      <header className="plan__head">
+      <header className="plan__head" id={ELEMENT_IDS.planOverview}>
         <h2 id={headingId} ref={heading} tabIndex={-1}>
           Your event plan
         </h2>
@@ -65,18 +68,18 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
       </header>
       <PlanActions result={result} onNotice={onNotice} />
       <div className="plan__pair">
-        <Card title="Schedule" headingLevel={3}>
+        <Card id={ELEMENT_IDS.planSchedule} title="Schedule" headingLevel={3}>
           <ScheduleTable plan={plan} />
         </Card>
-        <Card title="Budget split" headingLevel={3}>
+        <Card id={ELEMENT_IDS.planBudget} title="Budget split" headingLevel={3}>
           <BudgetSplit event={event} plan={plan} {...(editing === undefined ? {} : { editing })} />
         </Card>
       </div>
       <div className="plan__pair">
-        <Card title="Checklist" headingLevel={3}>
+        <Card id={ELEMENT_IDS.planChecklist} title="Checklist" headingLevel={3}>
           <ChecklistSection event={event} plan={plan} today={today} />
         </Card>
-        <Card title="Checked" headingLevel={3}>
+        <Card id={ELEMENT_IDS.planChecked} title="Checked" headingLevel={3}>
           <CheckedSection review={review} />
         </Card>
       </div>

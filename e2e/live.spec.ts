@@ -49,3 +49,32 @@ test.describe('event day: the guest page', () => {
     expect(await blockingViolationsInEachScheme(page)).toEqual([]);
   });
 });
+
+test.describe('event day: the organiser', () => {
+  test('tries the dashboard on a sample party, extends a block and goes to the budget', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Event day' }).click();
+    await page.getByRole('button', { name: 'Try it with a sample party' }).click();
+    await page
+      .getByLabel('What happened, or what should change?')
+      .fill('guest are telling to extend games time to 8pm from 7:30pm');
+    await page.getByRole('button', { name: 'Get a Plan B' }).click();
+    await expect(page.locator('.what-if__headline')).toHaveText(
+      '"Games and activities" now ends at 8:00 PM (was 7:15 PM).',
+    );
+    await page.getByRole('button', { name: 'Apply to my plan' }).click();
+    await expect(page.getByRole('button', { name: 'Undo this change' })).toBeVisible();
+
+    const menu = page.getByRole('navigation', { name: 'Plan menu' });
+    const goTo = menu.getByRole('button', { name: /^Go to/ });
+    if (await goTo.isVisible()) await goTo.click();
+    expect(await blockingViolationsInEachScheme(page)).toEqual([]);
+    await menu.getByRole('link', { name: 'Budget', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Budget split' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Budget split' })).toBeInViewport();
+    const wider = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(wider).toBeLessThanOrEqual(0);
+  });
+});

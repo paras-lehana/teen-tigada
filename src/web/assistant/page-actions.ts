@@ -14,6 +14,8 @@ import type { FormValues } from '../planner/form/form-model.js';
 
 /** The window event the toolkit listens for: `detail.tool` is the tab to open. */
 export const OPEN_TOOL_EVENT = 'tt:open-tool';
+/** The window event the toolkit sends when a tab shows: `detail.tool` is that tab. */
+export const TOOL_SHOWN_EVENT = 'tt:tool-shown';
 /** The toolkit section's id under the finished plan. */
 export const TOOLKIT_ID = 'toolkit';
 /** The widget is a full-height sheet below 768 px (assistant.css). */

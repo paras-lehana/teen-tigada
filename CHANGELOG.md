@@ -5,6 +5,39 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.6.1] - 2026-12-15
+
+The testers' second round: guests write freely, the dashboard takes changes as well as problems and is always one press
+away, and a menu lists every part of the plan.
+
+### Added
+
+- **The programme changes when you ask**, in the dashboard's box, in What if and in the chat: "extend games time to 8pm
+  from 7:30pm", "games 8 baje tak", "30 more minutes for dinner", "dinner should end at 9", "start the games at 7 pm".
+  Later blocks move only as far as they must, a bare hour ("to 8") takes the half of the day that fits the block, and
+  what cannot work is refused in plain words (an outdoor day must end by 10 PM).
+- **A plan menu**: a sidebar beside the plan on a computer, a "Go to" drop-down on a phone, with every part of the
+  plan, the eight tools, the live dashboard and the guest QR, marking where you are.
+- **Event day in the header**, and **Try it with a sample party** on the dashboard, so it works without a plan.
+- **Your last plan on this device**: the planner and the dashboard offer it again after a reload or the next day, and
+  "Forget it" removes it. A plan whose day has passed is not offered.
+- **A guest's message becomes a change**: "See what it changes" beside a message such as "please extend the games to 8
+  pm" tries it on the plan.
+- A Plan B for **water or drinks running out**, and a question on the home page about the day itself.
+
+### Changed
+
+- **Guests send any message without picking a problem first** ("let's play musical chairs"). "Report a problem" is now
+  "Tell the organisers"; the quick choices are optional.
+
+### Fixed
+
+- The dashboard's box read "extend games time to 8pm" as nothing.
+- "Juice is running out" was suggested by the Plan B box but not understood.
+- Phone numbers, emails and ID numbers typed in the chat are now removed before the model sees the message, as they
+  already were in the form's notes and the guests' chat.
+- "Try to break it" said the planner refuses less than ₹30 a guest; it is the assistant that does, and now it says so.
+
 ## [0.6.0] - 2026-12-15
 
 The testers' findings: edit the plan by hand with locks and Undo, the event day (a dashboard for the organiser, a QR

@@ -98,9 +98,14 @@ export const QUESTIONS: readonly Question[] = [
       'Google’s Gemini, called from our server. Every turn shows the model and how long it took. If the AI is busy or down, an offline helper with fixed rules answers instead and says so, so the planner keeps working.',
   },
   {
+    question: 'Does it help on the day itself?',
+    answer:
+      'Yes. “Event day” at the top opens a dashboard that follows your plan’s clock. Say what happened (“the speaker is late”) or what to change (“extend the games to 8 PM”) and apply the answer with one press, with Undo. Guests scan a QR to see the timings, ask questions and send you messages.',
+  },
+  {
     question: 'What happens to what I type?',
     answer:
-      'Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) are hidden before any text reaches the AI. Our server does not log what you type. The rest goes to the Gemini API free tier, which Google may use to improve its products, so keep private details out of the notes.',
+      'Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) are hidden before any text reaches the AI. Our server does not log what you type, and your last plan is kept only on your own device, where you can forget it. The rest goes to Google’s Gemini, at times on its free tier, which Google may use to improve its products, so keep private details out of the notes.',
   },
   {
     question: 'Which events can it plan?',

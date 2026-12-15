@@ -19,6 +19,10 @@ describe('reportKindIn', () => {
     ['Fan not working', 'broken'],
     ['Pipe leaking near entry', 'broken'],
     ['There is a problem at the parking', 'other'],
+    ['Let’s play musical chairs', 'message'],
+    ['We should play musical chairs', 'message'],
+    ['please start the DJ early', 'message'],
+    ['antakshari khelte hain', 'message'],
   ] as const)('reads "%s" as %s', (text, kind) => {
     expect(reportKindIn(text)).toBe(kind);
   });
@@ -30,6 +34,7 @@ describe('reportKindIn', () => {
     'What time does it end?',
     'No problem, thank you!',
     'Thank you for the lovely event',
+    'Should we eat now?',
     '',
   ])('reads "%s" as no report', (text) => {
     expect(reportKindIn(text)).toBeUndefined();

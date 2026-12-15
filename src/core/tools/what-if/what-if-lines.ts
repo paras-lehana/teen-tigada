@@ -62,6 +62,18 @@ function movedLine(parts: ImpactParts, asked: string): string {
   return `"${title}" was asked for ${clockWords(asked)}; the rules put it at ${clockWords(placed)}.`;
 }
 
+/** When the stretched (or shortened) block now ends, against when it was asked to end. */
+function endedLine(parts: ImpactParts, asked: string): string {
+  const title = parts.movedTitle ?? '';
+  const endOf = (plan: EventPlan): string =>
+    plan.schedule.find((item) => item.title === title)?.end ?? asked;
+  const was = endOf(parts.plan);
+  const ends = endOf(parts.repaired);
+  if (ends === was) return `"${title}" already ends at ${clockWords(was)}.`;
+  const now = `"${title}" now ends at ${clockWords(ends)} (was ${clockWords(was)})`;
+  return ends === asked ? `${now}.` : `${now}; the rules do not allow ${clockWords(asked)}.`;
+}
+
 /** The first line: what changed, and the one figure it moves most. */
 function headline(parts: ImpactParts): string {
   const { change, event, next } = parts;
@@ -80,6 +92,8 @@ function headline(parts: ImpactParts): string {
         : `Venue ${event.venue} → indoor: no ${QUIET_FROM_12H} loudspeaker limit and no weather worry.`;
     case 'move_block':
       return movedLine(parts, change.start);
+    case 'end_block':
+      return endedLine(parts, change.end);
     case 'line': {
       const label = capitalised(CATEGORY_LABELS[change.category]);
       const from = amountsByCategory(parts.plan.budget)[change.category];

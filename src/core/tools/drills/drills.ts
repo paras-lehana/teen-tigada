@@ -2,7 +2,7 @@
  * Plan B drills: rehearse one thing going wrong on the day and get a ready recovery.
  *
  * Responsibility: run one disruption (late speaker, heavy rain, power cut, vendor no-show, dead
- * projector, guest surge, food running short) against an event and its plan, deterministically:
+ * projector, guest surge, food or drinks running out) against an event and its plan, deterministically:
  * the Devil's Advocate's cascade of knock-on effects, the Workhorse's three-step recovery, the
  * schedule before and after (re-laid by the offline repair only when a schedule rule the
  * Workhorse can fix still fails), the money moved, copyable messages for volunteers, a vendor and
@@ -39,7 +39,7 @@ import {
   VENDOR_LINES,
   type VendorLine,
 } from './drill-data.js';
-import { foodShort, vendorNoShow } from './drill-supply.js';
+import { drinksShort, foodShort, vendorNoShow } from './drill-supply.js';
 import { guestSurge } from './drill-surge.js';
 import { powerCut, projectorDown, speakerLate } from './drill-timing.js';
 import { heavyRain } from './drill-weather.js';
@@ -91,6 +91,7 @@ const CASES: Readonly<Record<Disruption, (context: DrillContext) => DrillCase>> 
   projector_down: projectorDown,
   guest_surge: guestSurge,
   food_short: foodShort,
+  drinks_short: drinksShort,
 };
 
 function clamp(value: number, low: number, high: number): number {

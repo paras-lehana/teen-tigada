@@ -70,6 +70,17 @@ describe('guest reports', () => {
     expect(reports[0]?.at).toBe(test.clock.now());
   });
 
+  it('takes any message without a kind, reading the kind from its words, and refuses an empty one', async () => {
+    const test = makeApp();
+    const { guestId } = await liveEvent(test);
+    const idea = await report(test, guestId, { text: 'Let’s play musical chairs' });
+    expect(idea.status).toBe(201);
+    expect(idea.body.report).toMatchObject({ kind: 'message', text: 'Let’s play musical chairs' });
+    const bin = await report(test, guestId, { text: 'The dustbin near gate 2 is full' });
+    expect(bin.body.report).toMatchObject({ kind: 'dustbin' });
+    expect((await report(test, guestId, {})).status).toBe(400);
+  });
+
   it('refuses the list without the key or with a wrong one, and says when an event is gone', async () => {
     const test = makeApp();
     const { guestId, organiserKey } = await liveEvent(test);

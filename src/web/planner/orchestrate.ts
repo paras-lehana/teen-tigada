@@ -26,6 +26,8 @@ export interface TrioResult {
   readonly plan: EventPlan;
   readonly review: Review;
   readonly today: string;
+  /** The dashboard's ready-made example, never a visitor's own plan. */
+  readonly sample?: true;
 }
 
 /** One report: the turns so far, who is working now, and how the run ended (if it did). */

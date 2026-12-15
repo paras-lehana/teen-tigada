@@ -22,7 +22,8 @@
   padding: var(--space-3) var(--space-2);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  /* Not "anywhere": a column keeps room for its longest word ("Entertainer"). */
+  overflow-wrap: break-word;
 }
 
 .table thead th {

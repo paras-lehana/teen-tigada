@@ -60,11 +60,19 @@ export type LiveEventReply = z.infer<typeof liveEventReplySchema>;
 /** Live events this device remembers (organiser side), by "<event type>|<date>". */
 export const liveMemorySchema = z.record(z.string().max(40), liveEventReplySchema);
 
-/** POST /api/live/events/:guestId/reports; with no text, the kind's label is the report. */
-export const reportRequestSchema = z.strictObject({
-  kind: z.enum(REPORT_KINDS),
-  text: userTextFieldSchema(MAX_REPORT_CHARS).optional(),
-});
+/**
+ * POST /api/live/events/:guestId/reports: any message, a picked problem, or both. Without a kind
+ * the server reads it from the words ('message' when they name no problem); without text, the
+ * kind's label is the report.
+ */
+export const reportRequestSchema = z
+  .strictObject({
+    kind: z.enum(REPORT_KINDS).optional(),
+    text: userTextFieldSchema(MAX_REPORT_CHARS).optional(),
+  })
+  .refine((body) => body.kind !== undefined || body.text !== undefined, {
+    error: 'Write a message, or pick what needs fixing.',
+  });
 export type ReportRequest = z.infer<typeof reportRequestSchema>;
 
 /** One filed report, as the organiser's feed reads it. */

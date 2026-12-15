@@ -170,6 +170,25 @@ export function extendBlock(
   return pushed.map((span, i) => (i === index ? longer : span));
 }
 
+/**
+ * The block at `index` ends at `end` minutes. When that runs into the next block, that one and the
+ * blocks after it move back by as much (gaps kept), squeezed to end by `limit`; an earlier end
+ * leaves the others where they are.
+ * @example
+ * endBlockAt(spans, 3, 20 * 60, dayLimit('indoor'))[3].to; // 1200
+ */
+export function endBlockAt(
+  spans: readonly Span[],
+  index: number,
+  end: number,
+  limit: number,
+): Span[] {
+  const next = spans[index + 1];
+  const push = next === undefined ? 0 : Math.max(0, end - next.from);
+  const pushed = pushFrom(spans, index + 1, push, limit);
+  return pushed.map((span, i) => (i === index ? { ...span, to: end } : span));
+}
+
 /** A block the placed one lands inside pauses for it and continues after it. */
 function splitAround(span: Span, placed: Span, room: boolean): Span[] {
   if (span.from >= placed.from || span.to <= placed.from) return [span];

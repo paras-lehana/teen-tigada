@@ -22,6 +22,7 @@ export const DRILL_FIGURE_LABELS: Readonly<Record<Disruption, string>> = {
   projector_down: 'How many minutes to fix the screen?',
   guest_surge: 'How many extra guests?',
   food_short: 'How many minutes to get more food?',
+  drinks_short: 'How many minutes to get more drinks?',
 };
 
 const WHOLE_NUMBER = /^\d{1,5}$/;

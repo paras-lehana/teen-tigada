@@ -32,7 +32,7 @@ const TOOL_WORDS: readonly (readonly [AssistantTool, RegExp])[] = [
   ['tasks', /\btasks?\b|to-?do|\bdeadlines?\b|\bremind(?:er)?s?\b|\boverdue\b|\bwho does\b/],
   [
     'drill',
-    /\bdrill\b|\bplan b\b|\blate\b|\brain(?:s|ing)?\b|\bbaa?rish\b|power cut|\blight (?:chali|gayi|gone)\b|no[- ]show|\bcancell?ed\b|\bprojector\b|\bmic\b|\bcrowd\b|\bsurge\b|food (?:is )?short|ran out of food|khana kam|\bemergency\b/,
+    /\bdrill\b|\bplan b\b|\blate\b|\brain(?:s|ing)?\b|\bbaa?rish\b|power cut|\blight (?:chali|gayi|gone)\b|no[- ]show|\bcancell?ed\b|\bprojector\b|\bmic\b|\bcrowd\b|\bsurge\b|food (?:is )?short|ran out of (?:food|water|drinks|juice)|running out\b|khana kam|\bemergency\b/,
   ],
   [
     'explain_rules',
@@ -43,7 +43,8 @@ const TOOL_WORDS: readonly (readonly [AssistantTool, RegExp])[] = [
 /** Asking for a plan, or saying yes to one ("go ahead", "haan, kar do"). */
 const PLAN_WORDS =
   /\bplan\b|\borgani[sz]e\b|\barrange\b|\bbana(?:o|na|do)?\b|\bkarna hai\b|\bthrow\b|\bhost\b|\byes\b|\bhaa?n\b|\bgo ahead\b|\bkar do\b|\bchalo\b/;
-const WHAT_IF_WORDS = /\bwhat if\b|\bagar\b|\bchange\b|\bmove\b|\bshift\b|\binstead\b|\bmake it\b/;
+const WHAT_IF_WORDS =
+  /\bwhat if\b|\bagar\b|\bchange\b|\bmove\b|\bshift\b|\binstead\b|\bmake it\b|\bextend\b|\bstretch\b|\bshorten\b|\blonger\b/;
 
 /** Words for each kind of event; the first kind whose words appear wins. */
 const EVENT_WORDS: Readonly<Record<EventType, RegExp>> = {
@@ -99,6 +100,7 @@ function addChange(args: RouterArgs, change: PlanChange | undefined): RouterArgs
     case 'venue':
       return { venue: change.venue, ...args };
     case 'move_block':
+    case 'end_block':
     case 'line':
       return args;
   }

@@ -22,7 +22,7 @@ import {
   liveIdSchema,
   reportRequestSchema,
 } from '../../core/live/live-contracts.js';
-import { REPORT_KIND_LABELS } from '../../core/live/report-words.js';
+import { REPORT_KIND_LABELS, reportKindIn } from '../../core/live/report-words.js';
 import { screenText } from '../../core/tools/shield.js';
 import { abortOnClose, sendError } from '../http/respond.js';
 import { type GuestChatDeps, answerGuest } from '../live/guest-chat.js';
@@ -67,7 +67,8 @@ export function registerLiveRoutes(router: Router, deps: LiveRouteDeps): void {
         sendError(res, appError('NOT_FOUND', EVENT_GONE));
         return;
       }
-      const text = input.text ?? REPORT_KIND_LABELS[input.kind];
+      const kind = input.kind ?? reportKindIn(input.text ?? '') ?? 'message';
+      const text = input.text ?? REPORT_KIND_LABELS[kind];
       const verdict = screenText(text);
       shield.record(verdict);
       const reason = verdict.reasons[0];
@@ -75,7 +76,7 @@ export function registerLiveRoutes(router: Router, deps: LiveRouteDeps): void {
         sendError(res, appError('VALIDATION_FAILED', reason.explanation));
         return;
       }
-      const filed = store.file(guestId, { kind: input.kind, text });
+      const filed = store.file(guestId, { kind, text });
       if (filed.ok) res.status(201).json({ report: filed.value });
       else if (filed.error === 'event_full') sendError(res, appError('RATE_LIMITED', EVENT_FULL));
       else sendError(res, appError('NOT_FOUND', EVENT_GONE));

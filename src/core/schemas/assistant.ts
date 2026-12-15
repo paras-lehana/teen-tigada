@@ -107,6 +107,11 @@ export const planChangeSchema = z.discriminatedUnion('kind', [
     match: z.string().max(80),
     start: z.string().max(5),
   }),
+  z.strictObject({
+    kind: z.literal('end_block'),
+    match: z.string().max(80),
+    end: z.string().max(5),
+  }),
   z.strictObject({ kind: z.literal('venue'), venue: z.enum(VENUE_KINDS) }),
   z.strictObject({
     kind: z.literal('line'),

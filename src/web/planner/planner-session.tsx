@@ -5,8 +5,8 @@
  * what the reader typed for the whole visit, so going to the About page and back keeps the form,
  * the transcript and the plan (and a run in progress finishes meanwhile). `state.result` is the
  * plan as edited, so every reader (the plan, the toolkit, the assistant, the tour) sees the same
- * one. Boundary: state only; App.tsx mounts the provider around the routes and PlannerJob reads
- * it. Nothing is stored beyond the open tab.
+ * one. The last plan is also kept on this device (saved-plan.ts), so a later visit can open it.
+ * Boundary: state only; App.tsx mounts the provider around the routes and PlannerJob reads it.
  */
 import {
   type Dispatch,
@@ -15,10 +15,12 @@ import {
   type SetStateAction,
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
 import { EMPTY_FORM, type FormValues } from './form/form-model.js';
+import { savePlan } from './saved-plan.js';
 import { type PlanEdits, usePlanEdits } from './use-plan-edits.js';
 import { type TrioController, useTrio } from './use-trio.js';
 
@@ -35,14 +37,17 @@ export interface PlannerSessionProviderProps {
 }
 
 export function PlannerSessionProvider({ children }: PlannerSessionProviderProps): ReactElement {
-  const { state: runState, run, retry } = useTrio();
+  const { state: runState, run, retry, open } = useTrio();
   const edits = usePlanEdits(runState.result);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const { result } = edits;
   const state = useMemo(() => ({ ...runState, result }), [runState, result]);
+  useEffect(() => {
+    if (result !== undefined) savePlan(result);
+  }, [result]);
   const session = useMemo(
-    () => ({ state, run, retry, values, setValues, ...edits }),
-    [state, run, retry, values, edits],
+    () => ({ state, run, retry, open, values, setValues, ...edits }),
+    [state, run, retry, open, values, edits],
   );
   return (
     <PlannerSessionContext.Provider value={session}>{children}</PlannerSessionContext.Provider>

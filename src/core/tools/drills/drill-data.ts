@@ -4,11 +4,11 @@
  * Responsibility: the fixed list of disruptions and their reader labels, the vendors a no-show
  * can be about (by the budget line that pays them), the delay each drill assumes when none is
  * given, and `matchDisruption`, which reads English or Hinglish ("speaker is late", "baarish",
- * "light chali gayi", "caterer cancelled", "50 extra people") into a drill input with any minutes,
+ * "light chali gayi", "caterer cancelled", "50 extra people", "juice is running out") into a drill input with any minutes,
  * extra guests or vendor it mentions. Boundary: data and reading only; drills.ts runs the drill.
  */
-import { MINUTES_PER_HOUR } from '../../dates.js';
 import { asciiDigits, sanitizeUserText } from '../../text.js';
+import { parseMinutes } from '../what-if/what-if-when.js';
 
 /** Every disruption a Plan B drill can rehearse. */
 export const DISRUPTIONS = [
@@ -19,6 +19,7 @@ export const DISRUPTIONS = [
   'projector_down',
   'guest_surge',
   'food_short',
+  'drinks_short',
 ] as const;
 export type Disruption = (typeof DISRUPTIONS)[number];
 
@@ -31,6 +32,7 @@ export const DISRUPTION_LABELS: Readonly<Record<Disruption, string>> = {
   projector_down: 'Projector or screen stops working',
   guest_surge: 'More guests than expected',
   food_short: 'Food runs short',
+  drinks_short: 'Water or drinks run out',
 };
 
 /** The budget lines whose vendor can fail to turn up. */
@@ -68,6 +70,7 @@ export const DEFAULT_DELAY: Readonly<Record<Disruption, number>> = {
   projector_down: 15,
   guest_surge: 0,
   food_short: 20,
+  drinks_short: 20,
 };
 
 /** A message is one short sentence; anything longer is cut before reading. */
@@ -82,6 +85,11 @@ const SUPPLIER_WORD =
   /\b(?:caterer|catering|halwai|decorator|tent\w*|cab|bus|transport|supplier)\b/;
 const LATE_WORD =
   /\b(?:late|delay\w*|stuck|running\s+behind|der\s+se|der\s+ho\w*|traffic|not\s+(?:here|arrived)|nahi\s+pahunch\w*)\b/;
+
+const DRINK_WORD =
+  /\b(?:juices?|drinks?|water|paani|pani|tea|chai|coffee|cold\s*drinks?|lassi|sharbat|nimbu\s*pani|ice)\b/;
+const RUNNING_OUT =
+  /\b(?:short|(?:running|run|ran|runs)\s+out|finish\w*|over|khatam|khatm|kam|low|empty|not\s+enough|no\s+more)\b/;
 
 /** Which disruption a message names, checked in this order (root causes first). */
 const MATCHERS: readonly (readonly [Disruption, (text: string) => boolean])[] = [
@@ -109,6 +117,7 @@ const MATCHERS: readonly (readonly [Disruption, (text: string) => boolean])[] = 
         text,
       ),
   ],
+  ['drinks_short', (text) => DRINK_WORD.test(text) && RUNNING_OUT.test(text)],
   [
     'guest_surge',
     (text) =>
@@ -119,15 +128,6 @@ const MATCHERS: readonly (readonly [Disruption, (text: string) => boolean])[] = 
   ['projector_down', (text) => /\b(?:projector|screen|hdmi|slides?|display)\b/.test(text)],
   ['speaker_late', (text) => LATE_WORD.test(text)],
 ];
-
-function delayIn(text: string): number | undefined {
-  const minutes = /(\d+)\s*(?:min\w*|mins?)\b/.exec(text);
-  if (minutes !== null) return Number(minutes[1]);
-  const hours = /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|ghante|ghanta)\b/.exec(text);
-  if (hours !== null) return Math.round(Number(hours[1]) * MINUTES_PER_HOUR);
-  if (/\b(?:half\s+an\s+hour|aadha\s+ghanta)\b/.test(text)) return MINUTES_PER_HOUR / 2;
-  return /\b(?:an\s+hour|ek\s+ghanta)\b/.test(text) ? MINUTES_PER_HOUR : undefined;
-}
 
 function extraIn(text: string): number | undefined {
   const count =
@@ -148,7 +148,7 @@ function vendorIn(text: string): VendorLine | undefined {
 }
 
 function detailsFor(text: string, disruption: Disruption): Omit<DrillInput, 'disruption'> {
-  const delay = disruption === 'guest_surge' ? undefined : delayIn(text);
+  const delay = disruption === 'guest_surge' ? undefined : parseMinutes(text);
   const extra = disruption === 'guest_surge' ? extraIn(text) : undefined;
   const vendor = disruption === 'vendor_no_show' ? vendorIn(text) : undefined;
   return {

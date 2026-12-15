@@ -45,7 +45,7 @@ export const QUIET_UNTIL_12H = twelveHourClock(QUIET_HOURS_END);
 /** Longer than 14 hours, volunteers, vendors and guests run out: the day should be split. */
 export const MAX_EVENT_MINUTES = 14 * MINUTES_PER_HOUR;
 /** Each block keeps at least this long before scaling, so no block shrinks to nothing. */
-const MIN_BLOCK_MINUTES = 10;
+export const MIN_BLOCK_MINUTES = 10;
 /** No single block is planned longer than four hours; longer ones are clipped first. */
 const MAX_BLOCK_MINUTES = 4 * MINUTES_PER_HOUR;
 /** A block with no usable times (end not after start) is given half an hour. */

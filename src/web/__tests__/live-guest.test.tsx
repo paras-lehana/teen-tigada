@@ -2,7 +2,7 @@
  * The guest page as a guest uses it: opened from a guest QR's link in its own shell (no planner
  * header), now and next by India's clock, the day's plan with the block on now marked, another
  * day, a broken link, the guest chat (facts and id sent, the answer with its provenance) and
- * "Report a problem". Expected words come from core's own functions over the same facts.
+ * "Tell the organisers". Expected words come from core's own functions over the same facts.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -129,22 +129,39 @@ describe('guest chat', () => {
   });
 });
 
-describe('report a problem', () => {
-  it('sends the chosen kind and details, then thanks the guest', async () => {
+describe('tell the organisers', () => {
+  it('sends a suggestion in the guest’s own words, with nothing to pick', async () => {
     const user = userEvent.setup();
-    const report = { id: 'r1', kind: 'washroom', text: 'Ladies washroom, ground floor', at: 1 };
+    const text = 'Let’s play musical chairs';
+    const report = { id: 'r1', kind: 'message', text, at: 1 };
     const fetchMock = stubFetch(jsonResponse({ report }, 201));
     openGuestPage();
     const send = await screen.findByRole('button', { name: 'Send to the organisers' });
     await user.click(send);
-    expect(screen.getByRole('alert')).toHaveTextContent('Pick what is wrong first.');
-    await user.click(screen.getByRole('button', { name: 'Washroom needs cleaning' }));
-    expect(screen.getByRole('button', { name: 'Washroom needs cleaning' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Write a message, or pick what needs fixing.',
     );
-    await user.type(screen.getByLabelText(/Details/), 'Ladies washroom, ground floor');
+    await user.type(screen.getByLabelText(/Your message/), text);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.click(send);
+    expect(await screen.findByText('Sent to the organisers: Message. Thank you!')).toBeVisible();
+    expect(sentBody(fetchMock)).toEqual({ text });
+    expect(screen.getByText(/kept on our server for up to 7 days/)).toBeVisible();
+  });
+
+  it('sends a picked problem with its details, and a second press unpicks it', async () => {
+    const user = userEvent.setup();
+    const report = { id: 'r1', kind: 'washroom', text: 'Ladies washroom, ground floor', at: 1 };
+    const fetchMock = stubFetch(jsonResponse({ report }, 201));
+    openGuestPage();
+    const washroom = await screen.findByRole('button', { name: 'Washroom needs cleaning' });
+    await user.click(washroom);
+    await user.click(washroom);
+    expect(washroom).toHaveAttribute('aria-pressed', 'false');
+    await user.click(washroom);
+    expect(washroom).toHaveAttribute('aria-pressed', 'true');
+    await user.type(screen.getByLabelText(/Your message/), 'Ladies washroom, ground floor');
+    await user.click(screen.getByRole('button', { name: 'Send to the organisers' }));
     expect(
       await screen.findByText('Sent to the organisers: Washroom needs cleaning. Thank you!'),
     ).toBeVisible();
@@ -156,7 +173,6 @@ describe('report a problem', () => {
       kind: 'washroom',
       text: 'Ladies washroom, ground floor',
     });
-    expect(screen.getByText(/kept on our server for up to 7 days/)).toBeVisible();
   });
 
   it('asks the guest to tell a volunteer when the link has no event id', async () => {

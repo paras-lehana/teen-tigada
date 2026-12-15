@@ -12,4 +12,12 @@ export const ELEMENT_IDS = {
   planner: 'plan',
   /** The home page's "How it works" section: the hero's second link jumps to it. */
   how: 'how',
+  /** The finished plan's parts: the plan menu jumps to them. */
+  planOverview: 'plan-overview',
+  planSchedule: 'plan-schedule',
+  planBudget: 'plan-budget',
+  planChecklist: 'plan-checklist',
+  planChecked: 'plan-checked',
+  /** The guest QR in the Event kit: the plan menu and the dashboard open it. */
+  guestQr: 'guest-qr',
 } as const;

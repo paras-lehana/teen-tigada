@@ -13,6 +13,7 @@ import type { LiveEventReply } from '../../core/live/live-contracts.js';
 import { EVENT_TYPE_LABELS } from '../../core/planner/event-type-labels.js';
 import { Button } from '../components/Button.js';
 import { ErrorNotice } from '../components/ErrorNotice.js';
+import { ELEMENT_IDS } from '../lib/element-ids.js';
 import type { TrioResult } from '../planner/orchestrate.js';
 import { GuestQrCard } from './GuestQrCard.js';
 import { REPORT_KEEPING_WORDS } from './GuestReport.js';
@@ -59,12 +60,13 @@ export function GuestQrSection({ result, name, onNotice }: GuestQrSectionProps):
   }
 
   return (
-    <section className="guest-qr stack" aria-labelledby={headingId}>
+    <section id={ELEMENT_IDS.guestQr} className="guest-qr stack" aria-labelledby={headingId}>
       <h3 id={headingId}>Guest QR for the venue</h3>
       <p>
         Put one QR at the gate and on the tables. Guests see what is on now and next, ask about the
-        day, and tell you when a dustbin is full or a washroom needs cleaning. The QR carries only
-        the event, the date and the timings, never the budget, your notes or the checklist.
+        day, send you a suggestion, and tell you when a dustbin is full or a washroom needs
+        cleaning. The QR carries only the event, the date and the timings, never the budget, your
+        notes or the checklist.
       </p>
       {known === undefined ? (
         <div>

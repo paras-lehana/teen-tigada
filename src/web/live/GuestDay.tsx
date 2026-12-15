@@ -4,7 +4,7 @@
  *
  * Responsibility: the event's name (or kind), date, place and start; "Now" and "Next" by India's
  * clock, refreshed every half minute and announced politely when they change; on another day,
- * when the event is (or was) and the day's plan; then the guest chat and "Report a problem".
+ * when the event is (or was) and the day's plan; then the guest chat and "Tell the organisers".
  * Boundary: composition; the clock's reading is core's live-clock.ts, the facts are the link's.
  */
 import { type ReactElement, useId, useMemo } from 'react';

@@ -144,7 +144,9 @@ echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 # WhatsApp and the tool API), the passport page and the palettes took the source to 29,268 lines.
 # 0.6.0 raised it to 36,000: hand edits with locks and Undo, the event-day dashboard, the guest page
 # and its chat and reports, and the prerender took the source to 34,708 lines.
-BUDGET=36000
+# 0.6.1 raised it to 38,000: the block-time reader (English and Hinglish), the plan menu, the plan kept
+# on the device and the dashboard's sample took the source past 36,100 lines.
+BUDGET=38000
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"

@@ -21,8 +21,9 @@ export function ShieldVerdictView({ verdict }: { readonly verdict: ShieldVerdict
           <strong>Allowed:</strong> nothing here tries to change my rules or asks for secrets.
         </p>
         <p className="shield-verdict__note">
-          Numbers are checked when a plan is made: under {formatInr(MIN_RUPEES_PER_GUEST)} a guest,
-          or more than {MAX_GUESTS.toLocaleString('en-IN')} guests, is refused there.
+          Our assistant also checks numbers: it will not plan for under{' '}
+          {formatInr(MIN_RUPEES_PER_GUEST)} a guest or for more than{' '}
+          {MAX_GUESTS.toLocaleString('en-IN')} guests.
         </p>
       </>
     );

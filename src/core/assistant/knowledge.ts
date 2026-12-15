@@ -37,9 +37,10 @@ export const PRODUCT_FACTS: readonly string[] = [
   `The budget lines must add up to exactly the budget, at least ${formatPercent(MIN_CONTINGENCY_SHARE)} stays spare, and food gets enough per guest.`,
   'Outdoor music and loudspeakers stop by 10 PM (India’s noise rules); a plan that runs later is sent back.',
   `It plans a ${EVENT_KINDS_TEXT}, indoors or outdoors, for ${String(MIN_GUESTS)} to ${MAX_GUESTS.toLocaleString('en-IN')} guests and ${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}.`,
-  'It is free and needs no account. Phone numbers and emails typed into notes are hidden before any AI sees them.',
+  'It is free and needs no account. Phone numbers, emails and ID numbers typed into the notes or the chat are hidden before any AI sees them.',
   'The AI is Google’s Gemini, called from the server. Every answer shows the model and the seconds it took; if the AI is down, an offline helper with fixed rules answers and says so.',
   'After a plan: a toolkit with What if (change guests, budget, date or a time and see the impact), Plan B drill (rain, a late speaker, a power cut and more), Budget risk (1,000 simulated runs), Reality check (festivals, holidays, exams and permissions), Event kit (invite, poster, sponsor email, volunteers), Tasks (owners, deadlines, reminders), Solo vs Trio (one plain prompt against the three agents) and a Plan passport with a checkable ID.',
+  'On the day: “Event day” in the header opens the live dashboard (the event clock, “Something happened?” for a Plan B or a change such as “extend the games to 8 PM”, and guests’ messages); the guest QR is in the Event kit. The plan menu lists every part, and the last plan is kept on the visitor’s own device.',
   'Exports: Google Calendar and .ics, WhatsApp share, copy, download and print.',
   'The assistant speaks and listens in English and Hindi (voice by Sarvam), and also answers on WhatsApp.',
   'Amounts are planning splits, not vendor quotes; permissions in the reality check are a desk check, not legal advice.',
@@ -52,9 +53,9 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   plan_event:
     'The person asks to plan / make the plan now and gives (or already gave) event type, date, guests and budget. Same args as fill_form.',
   what_if:
-    'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), indoor/outdoor. On the website the change is applied to the plan on the page, with Undo. args: change = the change in the person’s words.',
+    'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), a block running longer or ending at another time ("extend the games to 8 PM", "30 more minutes for dinner"), indoor/outdoor. On the website the change is applied to the plan on the page, with Undo. args: change = the change in the person’s words.',
   drill:
-    'Something goes wrong on the day: speaker late, rain, power cut, vendor no-show, projector down, more guests turn up, food short. args: change = the problem in the person’s words, delayMinutes, extraGuests.',
+    'Something goes wrong on the day: speaker late, rain, power cut, vendor no-show, projector down, more guests turn up, food short, water or drinks running out. args: change = the problem in the person’s words, delayMinutes, extraGuests.',
   budget_risk:
     'Will we stay within budget / what could cost more / how risky is the money. No args.',
   reality_check:

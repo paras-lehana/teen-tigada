@@ -15,6 +15,7 @@ export const TOUR_TARGETS = [
   'tigada',
   'theme',
   'plan',
+  'menu',
   'toolkit',
 ] as const;
 export type TourTarget = (typeof TOUR_TARGETS)[number];

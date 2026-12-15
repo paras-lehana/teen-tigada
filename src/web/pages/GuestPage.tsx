@@ -3,7 +3,7 @@
  *
  * Responsibility: read the guest-safe facts from the address's fragment and the live event's id
  * from its query, check both, and show the event's day (now, next, the plan, the guest chat and
- * "Report a problem"); a missing or damaged link gets a friendly explanation instead. Boundary:
+ * "Tell the organisers"); a missing or damaged link gets a friendly explanation instead. Boundary:
  * the fragment never reaches the server; unpacking and checking are core's (live/guest-facts.ts),
  * the day's parts src/web/live's. GuestShell (no planner header, footer or assistant) holds it.
  */

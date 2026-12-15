@@ -3,15 +3,17 @@
  *
  * Responsibility: turn one short sentence ("make it 300 guests", "300 log aayenge", "budget
  * ₹1.5L", "move lunch to 1 PM", "shaam 6 baje start", "bahar", "shift to 20 Jan 2027", "venue
- * costs 4000 rs", "cut décor by 20%") into one typed `PlanChange`, or nothing when the sentence is
+ * costs 4000 rs", "cut décor by 20%", "extend the games to 8 pm") into one typed `PlanChange`, or nothing when the sentence is
  * unclear. A date without a year is the next such day on or after today; "50 more guests",
  * "budget up by 20k" or "cut the budget by 10%" needs the current event, a step on one line the
- * current split. Readers run in a fixed order (date, block move, start, budget line, budget,
+ * current split, and a block's new end or start the current schedule (what-if-block.ts).
+ * Readers run in a fixed order (date, one block, start, budget line, budget,
  * guests, venue) and the first that understands the sentence wins. Boundary: pure reading (clock times and dates are read in
  * what-if-when.ts); what-if.ts applies and judges the change.
  */
-import type { BudgetCategory, BudgetLine, EventDetails, VenueKind } from '../../schemas/planner.js';
+import type { BudgetCategory, EventDetails, EventPlan, VenueKind } from '../../schemas/planner.js';
 import { asciiDigits, sanitizeUserText } from '../../text.js';
+import { type BlockChange, parseBlockChange } from './what-if-block.js';
 import { amountAfterLine, namedLine, unitValue } from './what-if-line.js';
 import { parseClock, parseDay } from './what-if-when.js';
 
@@ -20,16 +22,18 @@ export type PlanChange =
   | { readonly kind: 'guests'; readonly guests: number }
   | { readonly kind: 'budget'; readonly budget: number }
   | { readonly kind: 'date'; readonly date: string }
-  | { readonly kind: 'start'; readonly startTime: string }
-  | { readonly kind: 'move_block'; readonly match: string; readonly start: string }
+  | BlockChange
   | { readonly kind: 'venue'; readonly venue: VenueKind }
   | { readonly kind: 'line'; readonly category: BudgetCategory; readonly amount: number };
+
+/** The plan's facts a reader needs: the split for a step on one line, the blocks for their times. */
+type PlanFacts = Pick<EventPlan, 'budget' | 'schedule'>;
 
 /** What a reader may lean on besides the words. */
 interface ParseContext {
   readonly today: string | undefined;
   readonly event: Pick<EventDetails, 'guests' | 'budget'> | undefined;
-  readonly lines: readonly BudgetLine[] | undefined;
+  readonly plan: PlanFacts | undefined;
 }
 
 /** A change request is one short sentence; anything longer is cut before reading. */
@@ -62,15 +66,6 @@ const RAISE_WORD =
   /\b(?:add|more|extra|additional|increase|raise|plus|zyada|badha\w*)\b|\bby\s+\S*\d/;
 
 const START_WORD = /\b(?:start|starts|starting|begin|begins|kick\s?off|shuru)\b/;
-const MOVE_EN =
-  /\b(?:move|shift|push|pull|reschedule|change|put|prepone|postpone)\s+(.{1,40}?)\s+(?:to|at|till|until)\s+(.+)$/;
-/** Hinglish: "lunch ko dopahar 1 baje kar do". */
-const MOVE_HI = /^(.{1,40}?)\s+ko\s+(.+)$/;
-const LEADING_ARTICLE = /^(?:the|our|my)\s+/;
-const WHOLE_EVENT =
-  /^(?:it|event|whole event|everything|programme|program|party|day|start|start time|sab|sab kuch)$/;
-const FIELD_SUBJECT = /\b(?:budget|guests?|guest count|people|log|date|venue|headcount)\b/;
-
 const OUTDOOR =
   /\b(?:outdoors?|outside|open[- ]air|bahar|baahar|khule\s+mein|lawn|terrace|rooftop|garden)\b/;
 const INDOOR = /\b(?:indoors?|inside|andar|under\s+a\s+roof|banquet|hall)\b/;
@@ -80,14 +75,8 @@ function parseDate(text: string, { today }: ParseContext): PlanChange | undefine
   return date === undefined ? undefined : { kind: 'date', date };
 }
 
-function parseMove(text: string): PlanChange | undefined {
-  const [, subject = '', rest = ''] = MOVE_EN.exec(text) ?? MOVE_HI.exec(text) ?? [];
-  const start = parseClock(rest);
-  const match = subject.replace(LEADING_ARTICLE, '').trim();
-  if (start === undefined || match === '' || FIELD_SUBJECT.test(match)) return undefined;
-  return WHOLE_EVENT.test(match)
-    ? { kind: 'start', startTime: start }
-    : { kind: 'move_block', match, start };
+function parseBlock(text: string, { plan }: ParseContext): PlanChange | undefined {
+  return parseBlockChange(text, plan?.schedule);
 }
 
 function parseStart(text: string): PlanChange | undefined {
@@ -131,12 +120,12 @@ function figure(text: string, amount: number, current: number | undefined): numb
 }
 
 /** One budget line set or stepped: "venue costs 4000 rs", "food 2 lakh", "cut décor by 20%". */
-function parseLine(text: string, { lines }: ParseContext): PlanChange | undefined {
+function parseLine(text: string, { plan }: ParseContext): PlanChange | undefined {
   const named = namedLine(text);
   if (named === undefined) return undefined;
   const amount = amountIn(text) ?? amountAfterLine(text, named.end);
   if (amount === undefined && !PERCENT_SHARE.test(text)) return undefined;
-  const current = lines?.find((line) => line.category === named.category)?.amount;
+  const current = plan?.budget.find((line) => line.category === named.category)?.amount;
   const value = figure(text, amount ?? 0, current);
   if (value === undefined || value < 0) return undefined;
   return { kind: 'line', category: named.category, amount: value };
@@ -165,7 +154,7 @@ function parseVenue(text: string): PlanChange | undefined {
 /** The readers, most specific first: a date or a block move beats a bare number. */
 const READERS: readonly ((text: string, context: ParseContext) => PlanChange | undefined)[] = [
   parseDate,
-  parseMove,
+  parseBlock,
   parseStart,
   parseLine,
   parseBudget,
@@ -176,7 +165,7 @@ const READERS: readonly ((text: string, context: ParseContext) => PlanChange | u
 /**
  * One plan change from a sentence, or undefined when it is unclear. `today` (YYYY-MM-DD) places a
  * date typed without a year; `event` turns "50 more guests" or "budget up by 20k" into a figure,
- * and `lines` (the current split) turns "cut décor by 20%" into one.
+ * and `plan` turns "cut décor by 20%" into one and lets a block be named ("extend games to 8").
  * @example
  * parseChange('300 log aayenge'); // { kind: 'guests', guests: 300 }
  * parseChange('budget ₹1.5L'); // { kind: 'budget', budget: 150000 }
@@ -186,10 +175,10 @@ export function parseChange(
   text: string,
   today?: string,
   event?: Pick<EventDetails, 'guests' | 'budget'>,
-  lines?: readonly BudgetLine[],
+  plan?: PlanFacts,
 ): PlanChange | undefined {
   const clean = asciiDigits(sanitizeUserText(text, MAX_CHANGE_CHARS)).toLowerCase();
-  const context: ParseContext = { today, event, lines };
+  const context: ParseContext = { today, event, plan };
   for (const read of READERS) {
     const change = read(clean, context);
     if (change !== undefined) return change;

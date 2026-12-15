@@ -46,6 +46,7 @@ import './styles/assistant/assistant.css';
 import './styles/assistant/assistant-messages.css';
 import './styles/tour.css';
 import './styles/live/live.css';
+import './styles/workspace/workspace.css';
 
 applySavedTheme();
 

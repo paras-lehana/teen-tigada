@@ -138,6 +138,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'An event-day schedule, a budget split that adds up to your budget, and a checklist with an owner and a due date for each task. Lock 🔒 what is booked, change any amount (the rest rebalances, Undo is one click), then share or print it.',
     needsPlan: true,
   },
+  {
+    id: 'menu',
+    target: 'menu',
+    title: 'Everything in one menu',
+    body: 'Every part of the plan, the eight tools, the live dashboard for the event day and the guest QR. On a computer it sits beside the plan; on a phone, press “Go to”.',
+    needsPlan: true,
+  },
   ...TOOL_STEPS.map(([tool, body]): TourStep => ({
     id: tool,
     target: 'toolkit',

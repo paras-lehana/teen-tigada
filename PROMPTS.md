@@ -31,6 +31,7 @@ failover) and Sarvam AI for voice.
 | 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                                     |
 | 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)                           |
 | 19  | 15 Dec     | The testers' findings: edits, event day, speed  | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
+| 20  | 15 Dec     | Round two: change the programme, find anything  | [18](#18-round-two-change-the-programme-find-anything)                        |
 
 ## 1. Understanding the problem
 
@@ -733,6 +734,43 @@ restarting on the test port and answered half of one test run with another build
 | Unit tests (core, server, web)                   | 729, 219, 260  | 827, 256, 286      |
 | Browser checks with accessibility scans          | 50             | 54                 |
 | Source lines (TypeScript and CSS, without tests) | 30,345         | 34,708             |
+
+## 18. Round two: change the programme, find anything
+
+**Goal:** the testers used 0.6.0 for a day and hit three walls: a guest could not send a suggestion without picking a
+problem, the dashboard did not understand "extend the games", and the dashboard itself was hard to find again. A
+teammate also sent a prototype with a sidebar and asked if it would suit our site.
+
+**Prompt**
+
+```text
+More observations from my testers. 1) On the guest page the message needs a problem picked first; a guest who wants to
+suggest "let's play musical chairs" cannot. 2) On the live dashboard, "guests are telling to extend games time to 8pm
+from 7:30pm" gets no useful answer. 3) The dashboard is hard to reach: one of us found it last night and could not find
+it today. 4) Can we add a sidebar like the one in this prototype, so every feature is easy to explore? Beside the plan
+on a computer, a drop-down button on a phone.
+```
+
+**What came back:** a guest's message needs no category; the server reads the kind from the words. A new kind of change,
+"this block ends at…", joined the what-if reader, so the same sentence works in the dashboard, in What if and in the
+chat. It reads the schedule while it reads the words: "to 8" is 8 PM because the games start at 6:30 PM, "from 7:30pm" is
+the old time, and "power cut till 8" is still a power cut. The dashboard got a place in the header, a sample party for
+visitors without a plan, and the last plan kept on the visitor's own device. The menu is one list of links drawn two
+ways, so a place can be opened from any page and shared.
+
+Writing down every feature for a full product description at the same time found two more: the Plan B box suggested
+"juice is running out" but did not understand it, and the chat did not remove phone numbers before calling the model
+(the notes did). Both are fixed and tested.
+
+| Measure                                          | 0.6.0          | 0.6.1              |
+| ------------------------------------------------ | -------------- | ------------------ |
+| "extend games time to 8pm from 7:30pm"           | not understood | applied, with Undo |
+| A guest's suggestion without picking a problem   | refused        | filed and shown    |
+| Presses from any page to the dashboard           | 5              | 1                  |
+| Places in the plan menu                          | no menu        | 16                 |
+| Unit tests (core, server, web)                   | 827, 256, 286  | 868, 257, 304      |
+| Browser checks with accessibility scans          | 54             | 56                 |
+| Source lines (TypeScript and CSS, without tests) | 34,708         | 36,148             |
 
 ## Prompts inside the app
 

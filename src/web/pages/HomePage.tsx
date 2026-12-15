@@ -6,7 +6,8 @@
  * the job; the rule list, "Try to break it" (the assistant's shield, tested live) and the
  * questions answer the doubts; the closing band repeats the action; a quiet link under the
  * hero's actions starts the demo tour. Arriving from another page with #plan (the About page's
- * closing link) jumps to the planner's first field. Boundary: composition only. The planner owns
+ * closing link) jumps to the planner's first field, and with a plan menu's hash (#plan-budget,
+ * #tool-drill) to that part of the plan. Boundary: composition only. The planner owns
  * its state, and the words live in home/home-content.ts.
  */
 import { type ReactElement, useEffect } from 'react';
@@ -25,6 +26,7 @@ import { PlannerJob } from '../planner/PlannerJob.js';
 import { useTour } from '../tour/tour-context.js';
 import { TOUR_LINK_WORDS } from '../tour/tour-steps.js';
 import { tourTarget } from '../tour/tour-targets.js';
+import { goToPlace } from '../workspace/go-to-place.js';
 
 export function HomePage(): ReactElement {
   usePageTitle(
@@ -32,11 +34,16 @@ export function HomePage(): ReactElement {
     '/',
     'Plan a college fest, office party or family function with three AI agents that check each other: a schedule, a budget split in rupees and a checklist.',
   );
-  const { hash } = useLocation();
+  const { hash, key } = useLocation();
   const { start } = useTour();
   useEffect(() => {
-    if (hash === `#${ELEMENT_IDS.planner}`) jumpToPlanner();
-  }, [hash]);
+    if (hash === `#${ELEMENT_IDS.planner}`) {
+      jumpToPlanner();
+      return undefined;
+    }
+    return hash === '' ? undefined : goToPlace(hash.slice(1));
+    // `key` changes on every visit, so choosing the same place again goes there again.
+  }, [hash, key]);
   return (
     <div className="home">
       <section className="hero no-print" aria-labelledby="hero-title" {...tourTarget('hero')}>

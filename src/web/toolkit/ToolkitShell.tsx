@@ -2,7 +2,7 @@
  * The toolkit under a finished plan: eight tools in one row of tabs, one open at a time.
  *
  * Responsibility: the WAI-ARIA tabs pattern (roving tabindex; Left, Right, Home, End; a focusable
- * panel named by its tab); the tab the assistant or the demo tour asks for (`tt:open-tool`); each
+ * panel named by its tab); the tab the assistant or the demo tour asks for (`tt:open-tool`), and word of the tab now open (`tt:tool-shown`); each
  * visited tool kept mounted (hidden) so its answer survives a look at another tab, every tool fresh
  * for a new plan; on a phone the tab row scrolls sideways, keeping the open tab in view. Boundary:
  * the tools come as a registry (registry.ts; stand-ins in tests) and announce through `onNotice`.
@@ -17,9 +17,10 @@ import {
   useState,
 } from 'react';
 import { TOOLKIT_TABS, type ToolkitTab } from '../../core/schemas/index.js';
-import { OPEN_TOOL_EVENT, TOOLKIT_ID, firstToolkitTab } from '../assistant/page-actions.js';
-import { tabAfterKey, toolFromDetail } from './tab-keys.js';
+import { TOOLKIT_ID, firstToolkitTab } from '../assistant/page-actions.js';
+import { tabAfterKey } from './tab-keys.js';
 import type { ToolTab, ToolTabProps } from './types.js';
+import { useToolEvents } from './use-tool-events.js';
 import { tourTarget } from '../tour/tour-targets.js';
 
 /** One tool in the row: the tab's words and the panel's component. */
@@ -39,20 +40,6 @@ const FIRST_TAB: ToolkitTab = TOOLKIT_TABS[0];
 /** The id of a tool's tab or panel, unique per toolkit on the page. */
 function partId(baseId: string, part: 'tab' | 'panel', tool: ToolkitTab): string {
   return `${baseId}-${part}-${tool}`;
-}
-
-/** Calls `open` with the tab each `tt:open-tool` window event names. */
-function useOpenToolEvent(open: (tool: ToolkitTab) => void): void {
-  useEffect(() => {
-    function onOpen(event: Event): void {
-      const tool = event instanceof CustomEvent ? toolFromDetail(event.detail) : undefined;
-      if (tool !== undefined) open(tool);
-    }
-    window.addEventListener(OPEN_TOOL_EVENT, onOpen);
-    return () => {
-      window.removeEventListener(OPEN_TOOL_EVENT, onOpen);
-    };
-  }, [open]);
 }
 
 export function ToolkitShell({
@@ -79,7 +66,7 @@ export function ToolkitShell({
     setActive(tool);
     setVisited((seen) => (seen.has(tool) ? seen : new Set([...seen, tool])));
   }, []);
-  useOpenToolEvent(open);
+  useToolEvents(active, open);
 
   useEffect(() => {
     // Keeps the open tab in view in the phone's sideways-scrolling row (no-op when all fit).

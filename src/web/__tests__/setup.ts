@@ -17,6 +17,7 @@ expect.extend(matchers);
 // jsdom has no layout: scrolling is a no-op it would otherwise report as "not implemented".
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  Element.prototype.scrollIntoView = () => undefined;
 });
 
 afterEach(() => {

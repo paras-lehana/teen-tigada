@@ -5,8 +5,8 @@
  * Responsibility: the banner landmark on every page, with the three-dot brand mark (one dot per
  * agent) and the marigold garland strip under it (both decoration, aria-hidden). NavLink marks the
  * current page with aria-current, so it is announced and underlined, not only coloured. Under
- * 480 px the "Home" link steps aside (the brand links home) so the name, About and the two
- * buttons fit on one row. Boundary: add a page by
+ * 480 px "Home" and "About" step aside (the brand links home, the footer to About) so the name,
+ * the event-day dashboard and the two buttons fit on one row. Boundary: add a page by
  * adding a row to NAV_ITEMS and a route in App.tsx.
  */
 import type { ReactElement } from 'react';
@@ -16,8 +16,9 @@ import { ThemePicker } from '../theme/ThemePicker.js';
 import { TourButton } from '../tour/TourButton.js';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
+  { to: '/', label: 'Home', className: 'site-nav__spare' },
+  { to: '/live', label: 'Event day', className: undefined },
+  { to: '/about', label: 'About', className: 'site-nav__spare' },
 ] as const;
 
 export function Header(): ReactElement {
@@ -38,7 +39,7 @@ export function Header(): ReactElement {
         <nav className="site-nav" aria-label="Main">
           <ul className="plain-list">
             {NAV_ITEMS.map((item) => (
-              <li key={item.to} className={item.to === '/' ? 'site-nav__home' : undefined}>
+              <li key={item.to} className={item.className}>
                 <NavLink to={item.to} end={item.to === '/'}>
                   {item.label}
                 </NavLink>

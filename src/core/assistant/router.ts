@@ -5,7 +5,8 @@
  * Responsibility: the reply contract the model must fill (a reply, an optional tool from the fixed
  * list, flat arguments, up to four follow-ups) and the prompt that asks for it: who Tigada is, the
  * product facts, the tools and when to use each, what is on the page, today's date in India, and
- * the person's message and recent thread fenced as untrusted data. The model only proposes: code
+ * the person's message and recent thread with personal details (phones, emails, IDs) removed
+ * and fenced as untrusted data. The model only proposes: code
  * validates the arguments again and the tools compute every number. Boundary: pure strings and
  * schemas; the server makes the call and runs the tool.
  */
@@ -14,6 +15,7 @@ import { toModelJsonSchema } from '../genai/model-output.js';
 import type { Prompt } from '../genai/prompt.js';
 import { neutraliseDelimiters, wrapUntrusted } from '../genai/prompt-boundary.js';
 import { ASSISTANT_TOOLS, type AssistantTurn, MAX_SUGGESTIONS } from '../schemas/assistant.js';
+import { redactPii } from '../privacy/redact.js';
 import { EVENT_TYPES, VENUE_KINDS } from '../schemas/planner.js';
 import { ASSISTANT_NAME, PRODUCT_FACTS, TOOL_GUIDE } from './knowledge.js';
 
@@ -120,7 +122,7 @@ export function assistantPrompt(input: RouterInput, nonce: string): Prompt {
   const thread =
     input.history.length === 0
       ? ''
-      : `${wrapUntrusted('THREAD', historyText(input.history), nonce)}\n`;
-  const user = `${thread}${wrapUntrusted('MESSAGE', input.message, nonce)}`;
+      : `${wrapUntrusted('THREAD', redactPii(historyText(input.history)).text, nonce)}\n`;
+  const user = `${thread}${wrapUntrusted('MESSAGE', redactPii(input.message).text, nonce)}`;
   return { system, user, schema };
 }

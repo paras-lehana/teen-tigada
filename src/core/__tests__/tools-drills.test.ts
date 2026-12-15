@@ -55,6 +55,8 @@ describe('matchDisruption', () => {
     ['DJ nahi aaya', { disruption: 'vendor_no_show', vendor: 'entertainment' }],
     ['50 extra people', { disruption: 'guest_surge', extraGuests: 50 }],
     ['khana kam pad gaya', { disruption: 'food_short' }],
+    ['juice is running out', { disruption: 'drinks_short' }],
+    ['paani khatam ho gaya', { disruption: 'drinks_short' }],
   ])('reads "%s"', (text, input) => {
     expect(matchDisruption(text)).toEqual(input);
   });

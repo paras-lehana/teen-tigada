@@ -23,7 +23,7 @@ export type WhatIfOutcome =
 
 export const WHAT_IF_EMPTY = 'Type one change first, such as “make it 300 guests”.';
 export const WHAT_IF_UNCLEAR =
-  'I could not read that as one change. Try “budget 2 lakh”, “venue costs 40,000”, “cut décor by 20%”, “start at 6 PM” or “make it outdoor”.';
+  'I could not read that as one change. Try “budget 2 lakh”, “venue costs 40,000”, “cut décor by 20%”, “extend dinner to 9 PM”, “start at 6 PM” or “make it outdoor”.';
 
 /** Meals a person would move, most likely first ("tea" is left out: it is often part of a title). */
 const MOVABLE_MEALS = ['lunch', 'dinner', 'snacks', 'breakfast'] as const;
@@ -44,7 +44,7 @@ export function whatIfOutcome(
   locks: BudgetLocks = new Set(),
 ): WhatIfOutcome {
   if (sentence.trim() === '') return { kind: 'error', message: WHAT_IF_EMPTY };
-  const change = parseChange(sentence, result.today, result.event, result.plan.budget);
+  const change = parseChange(sentence, result.today, result.event, result.plan);
   if (change === undefined) return { kind: 'error', message: WHAT_IF_UNCLEAR };
   const impact = applyChange(result.event, result.plan, change, result.today, locks);
   if (impact.applied) return { kind: 'impact', impact };

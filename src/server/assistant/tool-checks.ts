@@ -45,7 +45,7 @@ export function planFirst(memory: ChatMemory): string {
   return memory.event === undefined ? NO_PLAN : PLAN_WAITING;
 }
 const CHANGE_HELP =
-  'I could not tell what to change. Try "make it 300 guests", "budget 2 lakh", "move lunch to 1 PM", "start at 6 PM" or "make it outdoor".';
+  'I could not tell what to change. Try "make it 300 guests", "budget 2 lakh", "move lunch to 1 PM", "extend the games to 8 PM", "start at 6 PM" or "make it outdoor".';
 
 type PlannedRun = (event: EventDetails, plan: EventPlan) => ToolOutcome | Promise<ToolOutcome>;
 
@@ -86,10 +86,9 @@ function whatIfFollowUp(
 
 export const whatIf = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
   withPlan(context, (event, plan) => {
-    const lines = plan.budget;
     const change =
-      parseChange(context.args.change ?? '', context.today, event, lines) ??
-      parseChange(context.message, context.today, event, lines);
+      parseChange(context.args.change ?? '', context.today, event, plan) ??
+      parseChange(context.message, context.today, event, plan);
     if (change === undefined) return { reply: CHANGE_HELP };
     const locks = new Set(context.memory.locks ?? []);
     const impact = applyChange(event, plan, change, context.today, locks);

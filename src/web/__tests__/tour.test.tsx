@@ -117,6 +117,8 @@ describe('the demo tour', () => {
     // The toolkit loads lazily; a person reads this step while it does, so the test waits too.
     await screen.findByRole('tablist', { name: 'Toolkit tools' }, { timeout: LAZY_PART_MS });
     await next(user);
+    expect(card('Everything in one menu')).toBeInTheDocument();
+    await next(user);
     expect(card('What if')).toBeInTheDocument();
     expect(await screen.findByRole('tab', { name: 'What if' })).toHaveAttribute(
       'aria-selected',
@@ -129,7 +131,7 @@ describe('the demo tour', () => {
         'true',
       );
     });
-    await next(user, STEP_COUNT - 11);
+    await next(user, STEP_COUNT - 12);
     await user.click(screen.getByRole('button', { name: 'Finish' }));
     expect(screen.queryByRole('dialog', { name: 'Your turn' })).not.toBeInTheDocument();
   });

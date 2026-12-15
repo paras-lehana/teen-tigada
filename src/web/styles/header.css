@@ -140,14 +140,15 @@
   }
 }
 
-/* A phone has no room for the name, both links and both buttons on one row: the brand already
-   links home, so "Home" steps aside below 480 px, and the smallest phones get a smaller name. */
+/* A phone has no room for the name, every link and both buttons on one row: the brand already
+   links home and the footer to About, so those two step aside below 480 px and the event-day
+   dashboard stays; the smallest phones get a smaller name. */
 @media (max-width: 29.9375rem) {
   .site-header__inner {
     gap: var(--space-2);
   }
 
-  .site-nav__home {
+  .site-nav__spare {
     display: none;
   }
 }

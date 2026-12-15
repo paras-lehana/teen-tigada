@@ -1,5 +1,5 @@
 /**
- * After "Apply to my plan": what the Plan B changed, and Undo.
+ * After "Apply to my plan": what the Plan B or the change did, and Undo.
  *
  * Responsibility: say which edit is now the plan, list its exact changes (moved blocks, budget
  * lines, guests) as the plan's edit layer worked them out, and offer one Undo that puts the plan
@@ -13,10 +13,17 @@ import { ToolIcon } from '../toolkit/ToolIcon.js';
 export interface PlanBAppliedProps {
   readonly edit: AppliedEdit;
   readonly canUndo: boolean;
+  /** "Undo this Plan B" or "Undo this change". */
+  readonly undoLabel: string;
   readonly onUndo: () => void;
 }
 
-export function PlanBApplied({ edit, canUndo, onUndo }: PlanBAppliedProps): ReactElement {
+export function PlanBApplied({
+  edit,
+  canUndo,
+  undoLabel,
+  onUndo,
+}: PlanBAppliedProps): ReactElement {
   return (
     <div className="live-applied stack">
       <p className="tool-status tool-status--ok">
@@ -35,7 +42,7 @@ export function PlanBApplied({ edit, canUndo, onUndo }: PlanBAppliedProps): Reac
       )}
       {canUndo ? (
         <div>
-          <Button onClick={onUndo}>Undo this Plan B</Button>
+          <Button onClick={onUndo}>{undoLabel}</Button>
         </div>
       ) : null}
     </div>
