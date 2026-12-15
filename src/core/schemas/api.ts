@@ -31,9 +31,16 @@ export type ProvenanceSource = (typeof PROVENANCE_SOURCES)[number];
 
 /**
  * Why the offline helper answered, in the reader's terms: no AI key is set up, today's free
- * allowance is spent, the AI was busy or slow, or code rejected what the AI proposed.
+ * allowance is spent, the AI was busy or slow, code rejected what the AI proposed, or the answer
+ * never needed an AI (opening a saved plan).
  */
-export const OFFLINE_REASONS = ['not_set_up', 'quota', 'unavailable', 'rejected'] as const;
+export const OFFLINE_REASONS = [
+  'not_set_up',
+  'quota',
+  'unavailable',
+  'rejected',
+  'not_needed',
+] as const;
 export type OfflineReason = (typeof OFFLINE_REASONS)[number];
 
 export const provenanceSchema = z.strictObject({

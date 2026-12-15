@@ -7,7 +7,7 @@
  * what-if with the page's locks and applies it to the page's plan as an undoable edit, then opens
  * the What if tab (the note with the exact changes and Undo sits above the toolkit); `run_plan`
  * never runs by itself (the reply shows a "Plan it now" button that calls `planNow`). Each returns
- * the line to show under the reply. Boundary: the DOM effects are page-actions.ts's; the plan run
+ * the line to show under the reply; `open_plan` opens a saved plan by its ID. Boundary: the DOM effects are page-actions.ts's; the plan run
  * is the planner's own submit, the edits the planner session's.
  */
 import { useMemo } from 'react';
@@ -25,6 +25,9 @@ import {
 } from './assistant-words.js';
 import { formValuesFrom, isPhone, openToolkitTab, submitPlanner } from './page-actions.js';
 
+/** The pages that show the open plan; from any other one, opening a plan goes home. */
+const PLAN_PAGES: ReadonlySet<string> = new Set(['/', '/live']);
+
 export interface ReplyActions {
   /** Carries out an action now; returns the line to show under the reply, if any. */
   readonly apply: (action: AssistantAction | undefined) => string | undefined;
@@ -38,7 +41,7 @@ export interface ReplyActions {
  * const { apply, planNow } = useReplyActions(closeSheet);
  */
 export function useReplyActions(closeSheet: () => void): ReplyActions {
-  const { setValues, state, locks, applyEdit } = usePlannerSession();
+  const { setValues, state, locks, applyEdit, openById } = usePlannerSession();
   const { result } = state;
   const navigate = useNavigate();
 
@@ -63,6 +66,12 @@ export function useReplyActions(closeSheet: () => void): ReplyActions {
         openToolkitTab('what_if');
         return APPLIED_CHANGE_NOTE;
       }
+      if (action.type === 'open_plan') {
+        void openById(action.planId);
+        leaveSheet();
+        if (!PLAN_PAGES.has(window.location.pathname)) void navigate('/');
+        return undefined;
+      }
       setValues((current) => formValuesFrom(action.values, current));
       leaveSheet();
       if (jumpToPlanner()) return FILLED_FORM_NOTE;
@@ -78,5 +87,5 @@ export function useReplyActions(closeSheet: () => void): ReplyActions {
     }
 
     return { apply, planNow };
-  }, [closeSheet, navigate, setValues, result, locks, applyEdit]);
+  }, [closeSheet, navigate, setValues, result, locks, applyEdit, openById]);
 }

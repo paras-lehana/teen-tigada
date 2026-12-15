@@ -2,13 +2,14 @@
  * How an assistant reply reads in a WhatsApp group.
  *
  * Responsibility: turn one assistant reply into WhatsApp text: who it answers, the reply, the
- * tool's card as a bold title with bullet lines, follow-ups that can be copied back into the
+ * tool's card as a bold title with bullet lines, the saved plan's ID and website link, follow-ups that can be copied back into the
  * group as they are, and one italic line saying who answered (the model and its time, or the
  * offline rules). Also find the question in a group message: the group is the assistant's chat,
  * so every message with words is a question; a leading "Tigada" or @-mention is taken off.
  * Boundary: pure text; no sending, no model.
  */
 import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
+import { planLink } from '../../core/plans/plan-id.js';
 import type { Provenance } from '../../core/schemas/api.js';
 import type { AssistantReply } from '../../core/schemas/assistant.js';
 import { MAX_ASSISTANT_MESSAGE_CHARS } from '../../core/schemas/assistant.js';
@@ -48,12 +49,19 @@ export function provenanceLine(provenance: Provenance): string {
   if (provenance.source === 'offline') {
     return provenance.reason === 'rejected'
       ? '_Stopped by the shield before any AI saw it._'
-      : '_Answered by the built-in rules (the AI is resting)._';
+      : provenance.reason === 'not_needed'
+        ? '_Opened by code; no AI needed._'
+        : '_Answered by the built-in rules (the AI is resting)._';
   }
   const model = provenance.model ?? 'Gemini';
   return provenance.latencyMs === undefined
     ? `_Answered with ${model} (saved answer)._`
     : `_Answered with ${model} in ${seconds(provenance.latencyMs)}._`;
+}
+
+/** Where this plan carries on: its ID for the group and the link for the website. */
+function savedLine(id: string): string {
+  return `🔖 *Plan ID:* ${id}\nContinue on the website: ${planLink(id)}`;
 }
 
 export interface GroupAnswer {
@@ -80,6 +88,7 @@ export function groupText({ reply, askerName, transcript }: GroupAnswer): string
   if (reply.suggestions.length > 0) {
     parts.push(['Try next:', ...reply.suggestions.slice(0, 3).map((s) => `› ${s}`)].join('\n'));
   }
+  if (reply.planId !== undefined) parts.push(savedLine(reply.planId));
   parts.push(provenanceLine(reply.provenance));
   return parts.join('\n\n');
 }

@@ -3,12 +3,13 @@
  *
  * Responsibility: the passport's shape (event, plan, verdict, rounds, what was resolved and left
  * open, the models that wrote it, the issue date), canonical JSON with sorted keys so the same
- * data always gives the same text, a short plan id from its SHA-256 (Web Crypto, in Node and the
+ * data always gives the same text, a short fingerprint from its SHA-256 (Web Crypto, in Node and the
  * browser alike), base64url packing for a URL fragment, a size-capped zod-validated unpacking,
  * and a fresh re-run of the Devil's Advocate's rules over the plan.
  * Boundary: pure apart from the digest, which is async Web Crypto; no Buffer, no network.
  */
 import { z } from 'zod';
+import { canonicalJson } from '../canonical-json.js';
 import { appError } from '../errors.js';
 import { countOf } from '../format.js';
 import { reviewPlan, verdictFor } from '../planner/checks.js';
@@ -65,45 +66,20 @@ export interface PassportCheck {
   readonly area?: PlanArea;
 }
 
-/** JSON's own spelling of a value that is not an object or array ('null' where JSON has none). */
-function scalarJson(value: unknown): string {
-  if (value === undefined || typeof value === 'function' || typeof value === 'symbol') {
-    return 'null';
-  }
-  return JSON.stringify(value);
-}
-
 /**
- * JSON with every object's keys in sorted order, so equal data always gives equal text.
- * Undefined object members are dropped, as JSON.stringify drops them.
+ * The passport's fingerprint: 'FP-' and the first 10 hex characters of the SHA-256 of its canonical
+ * JSON, upper case. Equal data gives an equal fingerprint in Node and in the browser; a changed
+ * plan gives another one (its plan ID, which opens it, stays the same).
  * @example
- * canonicalJson({ b: 1, a: [2, { d: 3, c: 4 }] }); // '{"a":[2,{"c":4,"d":3}],"b":1}'
+ * await planFingerprint(data); // 'FP-3F9A0C12BE'
  */
-export function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) {
-    return `[${value.map((item: unknown) => canonicalJson(item)).join(',')}]`;
-  }
-  if (value === null || typeof value !== 'object') return scalarJson(value);
-  const members = Object.entries(value)
-    .filter(([, member]) => member !== undefined)
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([key, member]) => `${JSON.stringify(key)}:${canonicalJson(member)}`);
-  return `{${members.join(',')}}`;
-}
-
-/**
- * The plan's short id: 'TT-' and the first 10 hex characters of the SHA-256 of its canonical
- * JSON, upper case. Equal data gives an equal id in Node and in the browser.
- * @example
- * await planId(data); // 'TT-3F9A0C12BE'
- */
-export async function planId(data: PassportData): Promise<string> {
+export async function planFingerprint(data: PassportData): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalJson(data));
   const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
   const hex = Array.from(digest, (byte) => byte.toString(HEX).padStart(BYTE_HEX_CHARS, '0')).join(
     '',
   );
-  return `TT-${hex.slice(0, ID_HEX_CHARS).toUpperCase()}`;
+  return `FP-${hex.slice(0, ID_HEX_CHARS).toUpperCase()}`;
 }
 
 /**

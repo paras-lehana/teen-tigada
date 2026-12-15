@@ -34,6 +34,8 @@ import { registerAssistantRoutes } from './routes/assistant.js';
 import { healthReport, registerHealthRoute } from './routes/health.js';
 import { registerLiveRoutes } from './routes/live.js';
 import { registerToolApi } from './routes/tool-api.js';
+import { createPlanStore } from './plans/plan-store.js';
+import { registerPlanRoutes } from './routes/plans.js';
 import { registerTrioRoutes } from './routes/trio.js';
 import { registerVoiceRoute } from './routes/voice.js';
 import { registerWhatsAppRoute } from './routes/whatsapp.js';
@@ -47,6 +49,8 @@ import { registerStaticWeb } from './static-web.js';
 export const AI_REQUESTS_PER_MINUTE = 30;
 /** Everything else under /api: a page load makes a handful of calls. */
 const API_REQUESTS_PER_MINUTE = 120;
+/** Saved plans: a save per edit and a look every few seconds, far too few to guess an ID. */
+const PLAN_REQUESTS_PER_MINUTE = 60;
 /** 4,000 characters of Devanagari is about 12 kB of UTF-8 JSON; 32 kB leaves room, no more. */
 const BODY_LIMIT = '32kb';
 
@@ -107,7 +111,14 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   const budget = budgetFor(config, now);
   const llm = llmClientFor(config, deps, budget);
   const runner = createJobRunner({ llm, newNonce: deps.newNonce, logger });
-  const assistant = createAssistantParts(config, { ...deps, budget, plannerLlm: llm, runner });
+  const plans = createPlanStore({ path: config.planStorePath, now });
+  const assistant = createAssistantParts(config, {
+    ...deps,
+    budget,
+    plannerLlm: llm,
+    runner,
+    plans,
+  });
   const limiter = (perMinute: number): RequestHandler =>
     createRateLimiter({ perMinute, now, keyOf: (req) => clientKeyOf(req).key });
 
@@ -142,6 +153,7 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   registerHealthRoute(api, healthReport(config, llm));
   registerTrioRoutes(api, { runner, aiGuards, now });
   registerAssistantRoutes(api, assistantDeps);
+  registerPlanRoutes(api, { plans, limiter: limiter(PLAN_REQUESTS_PER_MINUTE), now });
   registerArenaRoute(api, { llm, aiGuards, newNonce: deps.newNonce });
   // Event day: the guest QR's live event, guest reports and the guest chat (the fast model).
   const { brain } = assistant;

@@ -21,6 +21,7 @@ import { useOptionalPlannerSession } from '../planner-session.js';
 import { CheckedSection } from './CheckedSection.js';
 import { ChecklistSection } from './ChecklistSection.js';
 import { PlanActions } from './PlanActions.js';
+import { PlanIdBar } from '../../plans/PlanIdBar.js';
 import { planStanding } from './plan-view-model.js';
 import { ScheduleTable } from './ScheduleTable.js';
 import { tourTarget } from '../../tour/tour-targets.js';
@@ -66,6 +67,7 @@ export function PlanView({ result, onNotice }: PlanViewProps): ReactElement {
           <EditNote edit={lastEdit} onUndo={session.undo} />
         )}
       </header>
+      <PlanIdBar headingLevel={3} onNotice={onNotice} />
       <PlanActions result={result} onNotice={onNotice} />
       <div className="plan__pair">
         <Card id={ELEMENT_IDS.planSchedule} title="Schedule" headingLevel={3}>

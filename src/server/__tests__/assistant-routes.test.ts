@@ -7,7 +7,11 @@ import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { INDIA_TIME_ZONE, addDaysIso, localDate } from '../../core/dates.js';
 import { workhorseOffline } from '../../core/planner/offline.js';
-import { assistantReplySchema, shieldTryReplySchema } from '../../core/schemas/assistant.js';
+import {
+  ASSISTANT_TOOLS,
+  assistantReplySchema,
+  shieldTryReplySchema,
+} from '../../core/schemas/assistant.js';
 import { eventDetailsSchema } from '../../core/schemas/planner.js';
 import { START_MS, makeApp } from './helpers.js';
 
@@ -149,7 +153,7 @@ describe('the tool API', () => {
   it('lists every tool and runs one on a plan', async () => {
     const app = keyed();
     const list = await request(app).get('/api/v1/tools').set(auth);
-    expect(list.body.tools).toHaveLength(12);
+    expect(list.body.tools).toHaveLength(ASSISTANT_TOOLS.length);
     const run = await request(app)
       .post('/api/v1/tools/budget_risk')
       .set(auth)

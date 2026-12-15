@@ -1,9 +1,10 @@
 /**
  * What the page tells the assistant with each question: the event, the plan and the page.
  *
- * Responsibility: the form's event only when it passes the form's own checks (India's date and
- * clock), else the event of the finished plan; the plan only once the run is done; and which page
- * the reader is on. Boundary: pure apart from reading India's clock; the planner session and the
+ * Responsibility: a finished plan with its own event (as edited, so "50 more guests" counts from
+ * what the plan says now, not from what the form said once), its locks and its ID; before there is
+ * one, the form's event when it passes the form's own checks (India's date and clock); and which
+ * page the reader is on. Boundary: pure apart from reading India's clock; the planner session and the
  * route are passed in.
  */
 import type { BudgetCategory, AssistantContext } from '../../core/schemas/index.js';
@@ -38,16 +39,18 @@ export function buildContext(
   values: FormValues,
   state: TrioState,
   pathname: string,
-  locks: ReadonlySet<BudgetCategory> = new Set(),
+  kept: { readonly locks?: ReadonlySet<BudgetCategory>; readonly planId?: string | undefined } = {},
 ): AssistantContext {
   const now = indiaNow();
   const checked = validateForm(values, now.date, now.clock);
   const finished = state.status === 'done' ? state.result : undefined;
-  const event = checked.ok ? checked.event : finished?.event;
+  const event = finished?.event ?? (checked.ok ? checked.event : undefined);
+  const locks = [...(kept.locks ?? [])];
   return {
     page: pageOf(pathname),
     ...(event === undefined ? {} : { event }),
     ...(finished === undefined ? {} : { plan: finished.plan }),
-    ...(finished === undefined || locks.size === 0 ? {} : { locks: [...locks] }),
+    ...(finished === undefined || locks.length === 0 ? {} : { locks }),
+    ...(finished === undefined || kept.planId === undefined ? {} : { planId: kept.planId }),
   };
 }

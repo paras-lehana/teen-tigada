@@ -27,6 +27,9 @@ export interface ApiError {
 
 export type ApiResult<T> = Result<T, ApiError>;
 
+/** Where the server mounts every route; core's route tables hold the part after it. */
+export const API_PREFIX = '/api';
+
 /** Shell routes the web calls; feature routes keep their path beside their client. */
 export const API_PATHS = {
   health: '/api/health',
@@ -157,8 +160,24 @@ export function postJson<S extends z.ZodType>(
   payload: unknown,
   signal?: AbortSignal,
 ): Promise<ApiResult<z.output<S>>> {
+  return sendJson('POST', path, schema, payload, signal);
+}
+
+/**
+ * Sends a JSON body with any method and validates the reply (saved plans are replaced with PUT and
+ * deleted with DELETE).
+ * @example
+ * await sendJson('PUT', '/api/plans/TT-7K4M-92QX', planStampSchema, { baseRev: 3, shared });
+ */
+export function sendJson<S extends z.ZodType>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  schema: S,
+  payload: unknown,
+  signal?: AbortSignal,
+): Promise<ApiResult<z.output<S>>> {
   return request(path, schema, {
-    method: 'POST',
+    method,
     headers: { ...JSON_HEADERS, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
     signal: signal ?? null,

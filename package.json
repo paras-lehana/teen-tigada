@@ -1,6 +1,6 @@
 {
   "name": "teen-tigada",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "private": true,
   "description": "Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "concurrently -n server,web -c blue,green \"tsx watch --env-file-if-exists=.env src/server/index.ts\" \"vite\"",
     "build": "vite build && tsc -p tsconfig.server.json",
-    "start": "node --env-file-if-exists=.env dist/node/server/index.js",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env dist/node/server/index.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "type-check": "tsc -p tsconfig.test.json && tsc -p tsconfig.web.json && tsc -p tsconfig.e2e.json",

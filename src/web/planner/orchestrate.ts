@@ -9,6 +9,7 @@
  * nothing more, and only an unforeseen exception ends it with UNEXPECTED_STOP_MESSAGE.
  */
 import {
+  type BudgetCategory,
   type EventDetails,
   type EventPlan,
   MAX_FIX_ROUNDS,
@@ -20,6 +21,13 @@ import { askAdvocate, askMastermind, askWorkhorse } from './api.js';
 import type { AgentId } from './labels.js';
 import { type Turn, advocateTurn, issuesFixedBy, mastermindTurn, workhorseTurn } from './turns.js';
 
+/** The saved copy a plan on the page came from. */
+export interface SavedRef {
+  readonly id: string;
+  readonly rev: number;
+  readonly locks: readonly BudgetCategory[];
+}
+
 /** What a finished run hands to the plan view. `today` is India's date when the run started. */
 export interface TrioResult {
   readonly event: EventDetails;
@@ -28,6 +36,8 @@ export interface TrioResult {
   readonly today: string;
   /** The dashboard's ready-made example, never a visitor's own plan. */
   readonly sample?: true;
+  /** Set on a plan opened from its ID or from this device: where it is saved, and its locks. */
+  readonly saved?: SavedRef;
 }
 
 /** One report: the turns so far, who is working now, and how the run ended (if it did). */

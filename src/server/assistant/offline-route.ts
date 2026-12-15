@@ -22,6 +22,7 @@ const OPENERS: Readonly<Record<AssistantTool, string>> = {
   event_kit: 'Here is your event kit, written from the plan.',
   tasks: 'Here are the tasks, with owners and deadlines.',
   passport: 'Here is your plan passport.',
+  saved_plan: 'Here is your saved plan.',
   arena: 'Here is how the trio’s plan compares with one plain AI call.',
   explain_rules:
     'Three agents work in turn: the Mastermind drafts, the Workhorse fixes, the Devil’s Advocate checks every rupee and minute against fixed rules.',

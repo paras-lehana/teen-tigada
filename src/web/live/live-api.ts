@@ -22,9 +22,7 @@ import {
   reportsPath,
 } from '../../core/live/live-contracts.js';
 import { ok } from '../../core/result.js';
-import { type ApiResult, getJson, postJson } from '../lib/api.js';
-
-const API_PREFIX = '/api';
+import { API_PREFIX, type ApiResult, getJson, postJson } from '../lib/api.js';
 
 /**
  * POST /api/live/events: a new live event for the guest QR.

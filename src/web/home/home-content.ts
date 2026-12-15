@@ -103,9 +103,14 @@ export const QUESTIONS: readonly Question[] = [
       'Yes. “Event day” at the top opens a dashboard that follows your plan’s clock. Say what happened (“the speaker is late”) or what to change (“extend the games to 8 PM”) and apply the answer with one press, with Undo. Guests scan a QR to see the timings, ask questions and send you messages.',
   },
   {
+    question: 'Can I carry on with a plan on WhatsApp or another phone?',
+    answer:
+      'Yes. Every plan gets a short plan ID. Type it on this site on any device, or send it to Tigada in your WhatsApp group, and carry on with the same plan: a change on one side shows up on the other, and each side can undo. Anyone with the ID can change the plan, so share it only with your team.',
+  },
+  {
     question: 'What happens to what I type?',
     answer:
-      'Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) are hidden before any text reaches the AI. Our server does not log what you type, and your last plan is kept only on your own device, where you can forget it. The rest goes to Google’s Gemini, at times on its free tier, which Google may use to improve its products, so keep private details out of the notes.',
+      'Phone numbers, emails and ID numbers (Aadhaar, PAN, bank and card numbers) are hidden before any text reaches the AI. Our server does not log what you type. It keeps your finished plan, without those numbers, until 30 days after the event, so its plan ID can open it on WhatsApp or another device; you can delete it there at any time. The rest goes to Google’s Gemini, at times on its free tier, which Google may use to improve its products, so keep private details out of the notes.',
   },
   {
     question: 'Which events can it plan?',

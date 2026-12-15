@@ -10,7 +10,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { workhorseOffline } from '../../core/planner/offline.js';
 import { workhorseResponseSchema } from '../../core/schemas/index.js';
-import { decodePassport, passportChecks, planId } from '../../core/tools/passport.js';
+import { decodePassport, passportChecks, planFingerprint } from '../../core/tools/passport.js';
 import { formatDay } from '../lib/day-format.js';
 import { indiaToday } from '../lib/india-time.js';
 import type { TrioResult } from '../planner/orchestrate.js';
@@ -27,7 +27,7 @@ import { GEMINI_PROVENANCE, renderApp, renderAt } from './helpers.js';
 import { advocateReply, decisionIssue, eventFixture, mastermindReply } from './planner-helpers.js';
 
 const TODAY = indiaToday();
-const PLAN_ID = /^TT-[0-9A-F]{10}$/;
+const PLAN_ID = /^FP-[0-9A-F]{10}$/;
 
 /** An offline-drafted college fest, approved on the first review with one point for the host. */
 function runFixture(): { result: TrioResult; turns: Turn[] } {
@@ -48,7 +48,7 @@ describe('plan passport: tab to verify page', () => {
     renderAt(<PassportTab result={result} turns={turns} onNotice={vi.fn()} />);
     const tabId = (await screen.findByText(PLAN_ID)).textContent;
     const data = passportFromRun(result, turns);
-    expect(tabId).toBe(await planId(data));
+    expect(tabId).toBe(await planFingerprint(data));
     const href = screen.getByRole('link', { name: /Open the verify page/ }).getAttribute('href');
     expect(href).toBe(verifyLink(window.location.origin, data));
     cleanup();
@@ -75,7 +75,7 @@ describe('plan passport: tab to verify page', () => {
     expect(packed.length).toBeLessThan(verifyLink(window.location.origin, data).length / 2);
     expect(await readPassport(new URL(packed).hash)).toEqual({ ok: true, value: data });
     renderApp(`/passport${new URL(packed).hash}`);
-    expect(await screen.findByText(await planId(data))).toBeVisible();
+    expect(await screen.findByText(await planFingerprint(data))).toBeVisible();
   });
 
   it('draws the QR code of the packed link and prints the passport alone', async () => {

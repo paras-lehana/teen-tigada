@@ -34,7 +34,8 @@ export function AssistantWidget(): ReactElement {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-  const { values, state, locks } = usePlannerSession();
+  const { values, state, locks, saved } = usePlannerSession();
+  const planId = saved.id;
   const { pathname } = useLocation();
 
   const close = useCallback((returnFocus: boolean) => {
@@ -55,8 +56,8 @@ export function AssistantWidget(): ReactElement {
 
   const actions = useReplyActions(closeSheet);
   const context = useCallback(
-    () => buildContext(values, state, pathname, locks),
-    [values, state, pathname, locks],
+    () => buildContext(values, state, pathname, { locks, planId }),
+    [values, state, pathname, locks, planId],
   );
   const assistant = useAssistant({ context, language, applyAction: actions.apply });
   const hasPlan = state.status === 'done';

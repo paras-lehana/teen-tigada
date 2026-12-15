@@ -3,7 +3,7 @@
  *
  * Responsibility: wire the form to the run, put the form beside the team room (stacked on a
  * phone) with the plan, its toolkit and the plan menu below once it exists, offer the device's
- * last plan while there is none, and own the page's one polite live
+ * last plan while there is none and a box for a plan ID, and own the page's one polite live
  * region (which agent is working, "Your plan is ready.", a sample filling the form, or what Copy
  * or a toolkit tool did).
  * The toolkit's code loads only once a run starts (a first visit never needs it) and shows a
@@ -26,6 +26,7 @@ import { usePlannerSession } from './planner-session.js';
 import { TeamRoom } from './team/TeamRoom.js';
 import type { TrioState } from './use-trio.js';
 import { SavedPlanOffer } from './SavedPlanOffer.js';
+import { OpenPlanBox } from '../plans/OpenPlanBox.js';
 import { Workspace } from '../workspace/Workspace.js';
 import { tourTarget } from '../tour/tour-targets.js';
 
@@ -64,33 +65,38 @@ export function PlannerJob(): ReactElement {
   }
 
   return (
-    <div className="planner" id={ELEMENT_IDS.planner}>
-      {hydrated && state.status === 'idle' ? <SavedPlanOffer onOpen={open} /> : null}
-      <div className="planner__form no-print" {...tourTarget('form')}>
-        <Card title="Your event">
-          <EventForm
-            busy={state.status === 'running'}
-            values={values}
-            onValuesChange={setValues}
-            onSubmit={submit}
-            onSample={sampleFilled}
-          />
-        </Card>
+    <div className="planner-job">
+      <div className="plan-doors no-print">
+        {hydrated && state.status === 'idle' ? <SavedPlanOffer onOpen={open} /> : null}
+        <OpenPlanBox />
       </div>
-      <div className="planner__team no-print" {...tourTarget('team')}>
-        <TeamRoom state={state} onRetry={retry} />
-      </div>
-      {state.result === undefined ? null : (
-        <div className="planner__plan">
-          <Workspace page="plan">
-            <PlanView result={state.result} onNotice={setNote} />
-            <Suspense fallback={<LoadingState label="Loading the tools for this plan…" />}>
-              <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
-            </Suspense>
-          </Workspace>
+      <div className="planner" id={ELEMENT_IDS.planner}>
+        <div className="planner__form no-print" {...tourTarget('form')}>
+          <Card title="Your event">
+            <EventForm
+              busy={state.status === 'running'}
+              values={values}
+              onValuesChange={setValues}
+              onSubmit={submit}
+              onSample={sampleFilled}
+            />
+          </Card>
         </div>
-      )}
-      <LiveRegion message={note === '' ? statusWords(state) : note} />
+        <div className="planner__team no-print" {...tourTarget('team')}>
+          <TeamRoom state={state} onRetry={retry} />
+        </div>
+        {state.result === undefined ? null : (
+          <div className="planner__plan">
+            <Workspace page="plan">
+              <PlanView result={state.result} onNotice={setNote} />
+              <Suspense fallback={<LoadingState label="Loading the tools for this plan…" />}>
+                <Toolkit result={state.result} turns={state.turns} onNotice={setNote} />
+              </Suspense>
+            </Workspace>
+          </div>
+        )}
+        <LiveRegion message={note === '' ? statusWords(state) : note} />
+      </div>
     </div>
   );
 }

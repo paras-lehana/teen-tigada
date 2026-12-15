@@ -18,6 +18,8 @@ export interface EditRequest {
   readonly event: EventDetails;
   readonly plan: EventPlan;
   readonly label: string;
+  /** The locks that came with it, when the edit was made somewhere else. */
+  readonly locks?: readonly BudgetCategory[];
 }
 
 /** The last edit on the page, for its "what changed" note and Undo. */
@@ -50,7 +52,12 @@ interface EditState {
 }
 
 const EMPTY_LOCKS: BudgetLocks = new Set();
-const FRESH: EditState = { base: undefined, versions: [], locks: EMPTY_LOCKS };
+
+/** No edits yet on `base`; a plan opened from its saved copy brings its locks. */
+function freshFor(base: TrioResult | undefined): EditState {
+  const locks = base?.saved?.locks ?? [];
+  return { base, versions: [], locks: locks.length === 0 ? EMPTY_LOCKS : new Set(locks) };
+}
 
 /**
  * The edit layer over a run's result.
@@ -59,22 +66,23 @@ const FRESH: EditState = { base: undefined, versions: [], locks: EMPTY_LOCKS };
  * edits.applyEdit({ event, plan, label: 'Venue set to ₹4,000' });
  */
 export function usePlanEdits(base: TrioResult | undefined): PlanEdits {
-  const [stored, setStored] = useState<EditState>(FRESH);
-  const current = stored.base === base ? stored : { ...FRESH, base };
+  const [stored, setStored] = useState<EditState>(() => freshFor(undefined));
+  const current = useMemo(() => (stored.base === base ? stored : freshFor(base)), [stored, base]);
   const top = current.versions.at(-1);
   const result = top?.result ?? base;
 
   const applyEdit = useCallback(
     (edit: EditRequest) => {
       setStored((was) => {
-        const live = was.base === base ? was : { ...FRESH, base };
+        const live = was.base === base ? was : freshFor(base);
         const from = live.versions.at(-1)?.result ?? base;
         if (from === undefined) return live;
         const review = reviewEdited(edit.event, edit.plan, from.review, from.today);
         const next: TrioResult = { ...from, event: edit.event, plan: edit.plan, review };
         const changes = diffWords(from, next);
         const version = { result: next, edit: { label: edit.label, changes } };
-        return { ...live, versions: [...live.versions, version] };
+        const locks = edit.locks === undefined ? live.locks : new Set(edit.locks);
+        return { ...live, versions: [...live.versions, version], locks };
       });
     },
     [base],
@@ -82,14 +90,14 @@ export function usePlanEdits(base: TrioResult | undefined): PlanEdits {
 
   const undo = useCallback(() => {
     setStored((was) =>
-      was.base === base ? { ...was, versions: was.versions.slice(0, -1) } : { ...FRESH, base },
+      was.base === base ? { ...was, versions: was.versions.slice(0, -1) } : freshFor(base),
     );
   }, [base]);
 
   const toggleLock = useCallback(
     (category: BudgetCategory) => {
       setStored((was) => {
-        const live = was.base === base ? was : { ...FRESH, base };
+        const live = was.base === base ? was : freshFor(base);
         const locks = new Set(live.locks);
         if (locks.has(category)) locks.delete(category);
         else locks.add(category);

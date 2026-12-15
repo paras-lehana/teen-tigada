@@ -88,6 +88,8 @@ export interface ServerConfig {
   /** Exact number of reverse proxies in front of the app (Express `trust proxy`). */
   readonly trustProxyHops: number;
   readonly webDistDir: string;
+  /** The saved plans' database file; absent, plans last until the server restarts. */
+  readonly planStorePath: string | undefined;
   readonly appName: string;
   readonly appVersion: string;
   /** Vertex, Sarvam voice, the WhatsApp door and the tool API's key hashes. */
@@ -136,6 +138,7 @@ const baseEnvSchema = z.object({
   LLM_REASONING_EFFORT: blankIsAbsent.pipe(z.enum(REASONING_EFFORTS).optional()),
   TRUST_PROXY_HOPS: int(0, MAX_TRUST_PROXY_HOPS, 0),
   WEB_DIST_DIR: blankIsAbsent,
+  PLAN_STORE_PATH: blankIsAbsent,
 });
 
 const envSchema = baseEnvSchema.extend(servicesEnvSchema.shape);
@@ -196,6 +199,7 @@ export function loadConfig(
     llmTimeoutMs: parsed.LLM_TIMEOUT_MS,
     trustProxyHops: parsed.TRUST_PROXY_HOPS,
     webDistDir: parsed.WEB_DIST_DIR ?? join(packageRoot, 'dist', 'web'),
+    planStorePath: parsed.PLAN_STORE_PATH,
     appName: manifest.name,
     appVersion: manifest.version,
     services,

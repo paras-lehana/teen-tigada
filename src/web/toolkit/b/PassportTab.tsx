@@ -34,7 +34,7 @@ export function PassportTab({ result, turns, onNotice }: ToolTabProps): ReactEle
         check in their own browser; nothing is stored on a server.
       </p>
       <p className="passport-id">
-        Plan ID <strong className="passport-id__value">{idWords}</strong>
+        Fingerprint <strong className="passport-id__value">{idWords}</strong>
       </p>
       <p>
         {passed} of {countOf(checks.length, 'check')} pass today:
@@ -56,7 +56,7 @@ export function PassportTab({ result, turns, onNotice }: ToolTabProps): ReactEle
         <article className="passport-print" aria-label="Plan passport">
           <p className="passport-print__title">Plan passport</p>
           <p className="passport-id">
-            Plan ID <strong className="passport-id__value">{idWords}</strong>
+            Fingerprint <strong className="passport-id__value">{idWords}</strong>
           </p>
           <PassportFacts data={data} />
           <PassportChecks checks={checks} />

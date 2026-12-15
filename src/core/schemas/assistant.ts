@@ -9,6 +9,7 @@
  * in src/core/tools/.
  */
 import { z } from 'zod';
+import { planIdSchema } from '../plans/plan-contracts.js';
 import { provenanceSchema } from './api.js';
 import { lineSchema } from './common.js';
 import {
@@ -58,6 +59,7 @@ export const ASSISTANT_TOOLS = [
   'event_kit',
   'tasks',
   'passport',
+  'saved_plan',
   'arena',
   'explain_rules',
   'faq',
@@ -81,6 +83,8 @@ export const assistantContextSchema = z.strictObject({
   page: z.enum(['home', 'about', 'passport', 'other']).optional(),
   /** Budget lines the reader locked on the page: a change never moves them. */
   locks: z.array(z.enum(BUDGET_CATEGORIES)).max(BUDGET_CATEGORIES.length).optional(),
+  /** The ID the page's plan is saved under. */
+  planId: planIdSchema.optional(),
 });
 export type AssistantContext = z.infer<typeof assistantContextSchema>;
 
@@ -124,6 +128,8 @@ export const assistantActionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('fill_form'), values: formFillSchema }),
   z.strictObject({ type: z.literal('open_tool'), tool: z.enum(TOOLKIT_TABS) }),
   z.strictObject({ type: z.literal('run_plan') }),
+  /** Open the plan saved under this ID as the page's plan. */
+  z.strictObject({ type: z.literal('open_plan'), planId: planIdSchema }),
   /** Apply this change to the page's plan, as an undoable edit named `label`. */
   z.strictObject({
     type: z.literal('apply_change'),
@@ -155,6 +161,8 @@ export const assistantReplySchema = z.strictObject({
   card: toolCardSchema.optional(),
   action: assistantActionSchema.optional(),
   suggestions: z.array(z.string().trim().min(1).max(80)).max(MAX_SUGGESTIONS),
+  /** Set when the answer opened, made or changed a saved plan (doors without a page). */
+  planId: planIdSchema.optional(),
   /** The shield stopped the message; the reply explains why in plain words. */
   blocked: z.boolean().optional(),
   provenance: provenanceSchema,

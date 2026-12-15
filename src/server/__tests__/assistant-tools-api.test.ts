@@ -34,7 +34,7 @@ describe('every plan tool on the server', () => {
     ['reality_check', '', 'Reality check'],
     ['event_kit', 'the sponsor email', 'Event kit'],
     ['tasks', '', 'Tasks · '],
-    ['passport', '', 'Plan passport TT-'],
+    ['passport', '', 'Plan passport FP-'],
     ['explain_rules', '', 'The Devil’s Advocate’s'],
   ])('%s answers with its card', async (tool, message, title) => {
     const res = await request(app)

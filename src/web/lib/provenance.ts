@@ -22,6 +22,7 @@ const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
   quota: 'today’s free AI allowance is used up',
   unavailable: 'the AI did not answer',
   rejected: 'the AI’s answer broke a rule, so tested rules answered',
+  not_needed: 'no AI was needed for this',
 };
 
 /** In place of the time when the same request was answered by Gemini in the last half hour. */

@@ -12,6 +12,7 @@ import type { AssistantTool } from '../../core/schemas/assistant.js';
 import { budgetRisk, passport, reality, whatIf } from './tool-checks.js';
 import { arena, drill, eventKit, tasks } from './tool-more.js';
 import { fillForm, planEvent } from './tool-plan.js';
+import { savedPlanTool } from './saved-plans.js';
 import type { ToolOutcome, ToolRunner } from './types.js';
 
 const explainRules: ToolRunner = (context): ToolOutcome => ({
@@ -33,6 +34,7 @@ export const TOOL_RUNNERS: Readonly<Record<AssistantTool, ToolRunner>> = {
   event_kit: eventKit,
   tasks,
   passport,
+  saved_plan: savedPlanTool,
   arena,
   explain_rules: explainRules,
   faq,

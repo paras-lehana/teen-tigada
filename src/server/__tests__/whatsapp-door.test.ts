@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { addDaysIso } from '../../core/dates.js';
+import { planLink } from '../../core/plans/plan-id.js';
 import { ok } from '../../core/result.js';
 import type { BrainDeps } from '../assistant/brain.js';
+import { type PlanStore, createPlanStore } from '../plans/plan-store.js';
 import { createShieldLog } from '../assistant/shield-log.js';
 import type { WhatsAppConfig } from '../config-services.js';
 import { createJobRunner } from '../genai/job-runner.js';
@@ -25,7 +27,7 @@ const WHATSAPP: WhatsAppConfig = {
   dailyAnswers: 2,
 };
 
-function brainDeps(): BrainDeps {
+function brainDeps(plans: PlanStore): BrainDeps {
   const llm = createOfflineLlmClient();
   const { logger } = collectLogs();
   return {
@@ -35,6 +37,7 @@ function brainDeps(): BrainDeps {
     newNonce: () => TEST_NONCE,
     logger,
     shield: createShieldLog(() => START_MS),
+    plans,
   };
 }
 
@@ -75,11 +78,14 @@ function fakeVoice(heard: string): SarvamClient {
   };
 }
 
-function doorWith(voice: SarvamClient = fakeVoice('')) {
+function doorWith(
+  voice: SarvamClient = fakeVoice(''),
+  plans: PlanStore = createPlanStore({ now: () => START_MS }),
+) {
   const notify = fakeNotify();
   const door = createWhatsAppDoor({
     whatsapp: WHATSAPP,
-    brain: brainDeps(),
+    brain: brainDeps(plans),
     notify,
     voice,
     now: () => START_MS,
@@ -215,5 +221,18 @@ describe('createWhatsAppDoor', () => {
     expect(notify.sent[0]).toContain('40 guests');
     await door.handle(message('what if 10 more guests come?'));
     expect(notify.sent[1]).toContain('*What changes*');
+  });
+
+  it('names the plan’s ID and website link, and picks the plan up after a restart', async () => {
+    const plans = createPlanStore({ now: () => START_MS });
+    const { door, notify } = doorWith(fakeVoice(''), plans);
+    const date = addDaysIso('2026-12-09', 60);
+    await door.handle(message(`plan a birthday party on ${date} for 40 people, budget 60000`));
+    const id = /\*Plan ID:\* (TT-\S+)/.exec(notify.sent[0] ?? '')?.[1] ?? '';
+    expect(notify.sent[0]).toContain(planLink(id));
+    const restarted = doorWith(fakeVoice(''), plans);
+    await restarted.door.handle(message('what if 10 more guests come?'));
+    expect(restarted.notify.sent[0]).toContain('*What changes*');
+    expect(plans.read(id)?.shared.event.guests).toBe(50);
   });
 });

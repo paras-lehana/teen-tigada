@@ -2,8 +2,8 @@
  * The event-day dashboard page (/live), linked from the header and the plan menu.
  *
  * Responsibility: show the dashboard, beside the plan menu, for the plan on this page (the
- * planner session); with none yet, open the device's last plan or a sample event in one press, or
- * link to the planner. Boundary: the session holds the plan and its edits; the dashboard itself
+ * planner session); with none yet, open the device's last plan, a sample event or a plan by its
+ * ID, or link to the planner. Boundary: the session holds the plan and its edits; the dashboard itself
  * is src/web/live/EventDayBoard.tsx.
  */
 import { type ReactElement, useState } from 'react';
@@ -18,9 +18,10 @@ import { sampleDay } from '../planner/sample-day.js';
 import type { TrioResult } from '../planner/orchestrate.js';
 import { usePlannerSession } from '../planner/planner-session.js';
 import { savedPlan } from '../planner/saved-plan.js';
+import { OpenPlanBox } from '../plans/OpenPlanBox.js';
 import { Workspace } from '../workspace/Workspace.js';
 
-/** The page before there is a plan: three ways to one. */
+/** The page before there is a plan: four ways to one. */
 function NoPlanYet({ onOpen }: { readonly onOpen: (plan: TrioResult) => void }): ReactElement {
   const [choices] = useState(() => {
     const today = indiaToday();
@@ -53,6 +54,7 @@ function NoPlanYet({ onOpen }: { readonly onOpen: (plan: TrioResult) => void }):
           Plan my event
         </Link>
       </div>
+      <OpenPlanBox />
     </div>
   );
 }

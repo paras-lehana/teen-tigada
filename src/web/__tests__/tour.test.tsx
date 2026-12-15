@@ -161,7 +161,9 @@ describe('the demo tour', () => {
     await user.click(screen.getByRole('button', { name: 'Birthday party' }));
     await user.click(screen.getByRole('button', { name: 'Plan my event' }));
     await screen.findByRole('heading', { name: 'Your event plan' });
-    const calls = fetchMock.mock.calls.length;
+    const runs = (): number =>
+      fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/trio')).length;
+    const before = runs();
 
     await user.click(screen.getByRole('button', { name: TOUR_LABEL }));
     await firstCard();
@@ -169,6 +171,6 @@ describe('the demo tour', () => {
     expect(card('Your event in four answers')).toHaveTextContent('already on the page');
     expect(screen.getByLabelText('Number of guests')).toHaveValue('30');
     await next(user);
-    expect(fetchMock.mock.calls).toHaveLength(calls);
+    expect(runs()).toBe(before);
   });
 });

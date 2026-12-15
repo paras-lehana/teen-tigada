@@ -11,6 +11,8 @@ import { formatInr, formatPercent } from '../format.js';
 import { RULE_CHECKS } from '../planner/check-catalogue.js';
 import { EVENT_TYPE_LABELS } from '../planner/event-type-labels.js';
 import { MIN_CONTINGENCY_SHARE } from '../planner/plan-math.js';
+import { PLAN_KEEP_DAYS } from '../plans/plan-contracts.js';
+import { EXAMPLE_PLAN_ID } from '../plans/plan-id.js';
 import { PRODUCT, SITE_URL } from '../product.js';
 import type { AssistantTool } from '../schemas/assistant.js';
 import {
@@ -41,6 +43,7 @@ export const PRODUCT_FACTS: readonly string[] = [
   'The AI is Google’s Gemini, called from the server. Every answer shows the model and the seconds it took; if the AI is down, an offline helper with fixed rules answers and says so.',
   'After a plan: a toolkit with What if (change guests, budget, date or a time and see the impact), Plan B drill (rain, a late speaker, a power cut and more), Budget risk (1,000 simulated runs), Reality check (festivals, holidays, exams and permissions), Event kit (invite, poster, sponsor email, volunteers), Tasks (owners, deadlines, reminders), Solo vs Trio (one plain prompt against the three agents) and a Plan passport with a checkable ID.',
   'On the day: “Event day” in the header opens the live dashboard (the event clock, “Something happened?” for a Plan B or a change such as “extend the games to 8 PM”, and guests’ messages); the guest QR is in the Event kit. The plan menu lists every part, and the last plan is kept on the visitor’s own device.',
+  `Every plan is saved under a short plan ID (like ${EXAMPLE_PLAN_ID}) until ${String(PLAN_KEEP_DAYS)} days after the event. Type the ID in this chat, in the WhatsApp group or on the website to carry on with the same plan; a change on one side shows up on the other. Anyone with the ID can open and change the plan, and it can be deleted from the plan’s page.`,
   'Exports: Google Calendar and .ics, WhatsApp share, copy, download and print.',
   'The assistant speaks and listens in English and Hindi (voice by Sarvam), and also answers on WhatsApp.',
   'Amounts are planning splits, not vendor quotes; permissions in the reality check are a desk check, not legal advice.',
@@ -63,7 +66,10 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   event_kit:
     'Invitation, WhatsApp invite, poster text, sponsor email, volunteer list or registration form. args: topic = which one.',
   tasks: 'Who does what by when, reminders, overdue or blocked work. No args.',
-  passport: 'A verifiable summary / plan ID / proof of what was checked. No args.',
+  passport:
+    'A verifiable summary / proof of what was checked, for someone else to re-check. No args.',
+  saved_plan:
+    'The saved plan’s ID and carrying on elsewhere: "what is my plan ID", "send this to WhatsApp", "continue on the website / my phone", "save my plan". No args.',
   arena: 'Compare one plain AI prompt with the three agents, or "why three agents". No args.',
   explain_rules: 'What the rules check, why a plan was sent back, the 10 PM rule. args: topic.',
   faq: 'Anything else about Teen Tigada (how it works, privacy, cost, AI, languages) or small talk. No tool work.',

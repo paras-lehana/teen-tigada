@@ -19,11 +19,11 @@ import {
   MAX_PASSPORT_CHARS,
   MAX_PASSPORT_MODELS,
   type PassportData,
-  canonicalJson,
   decodePassport,
   encodePassport,
-  planId,
+  planFingerprint,
 } from '../../../core/tools/passport.js';
+import { canonicalJson } from '../../../core/canonical-json.js';
 import type { TrioResult } from '../../planner/orchestrate.js';
 import type { Turn } from '../../planner/turns.js';
 import { type PackedQr, QR_NOT_LOADED, qrDrawing } from './QrCode.js';
@@ -178,7 +178,7 @@ function useWorkedOut<I, O>(input: I | undefined, work: (input: I) => Promise<O>
 export const ID_UNAVAILABLE = 'unavailable in this browser';
 
 function idOrNote(data: PassportData): Promise<string> {
-  return planId(data).catch(() => ID_UNAVAILABLE);
+  return planFingerprint(data).catch(() => ID_UNAVAILABLE);
 }
 
 async function packedQr(data: PassportData): Promise<PackedQr> {
@@ -188,7 +188,7 @@ async function packedQr(data: PassportData): Promise<PackedQr> {
   return { link, drawing };
 }
 
-/** The plan id of `data` ("TT-…"); undefined while it is worked out. */
+/** The fingerprint of `data` ("FP-…"); undefined while it is worked out. */
 export function usePlanId(data: PassportData | undefined): string | undefined {
   return useWorkedOut(data, idOrNote);
 }

@@ -8,15 +8,18 @@
  * the assistant thinks, send the answer, and remember the group's thread and plan so a follow-up
  * ("what if 50 more come?") works. Answers go one at a time, in order. A message it does not
  * answer comes back with the reason, so the route can log why. Boundary: the answer itself is the
- * brain's; sending is notify.ts's; nothing is stored on disk and message text is never logged.
+ * brain's; sending is notify.ts's. The group's plan is saved like any other (a restart picks it up
+ * again); what people write is never stored or logged.
  */
 import { z } from 'zod';
 import { INDIA_TIME_ZONE, localDate } from '../../core/dates.js';
 import { type AssistantTurn, MAX_ASSISTANT_HISTORY } from '../../core/schemas/assistant.js';
 import { clipText } from '../../core/text.js';
 import { type BrainDeps, converse } from '../assistant/brain.js';
+import { memoryOf } from '../assistant/saved-plans.js';
 import { type ChatMemory, EMPTY_MEMORY } from '../assistant/types.js';
 import type { WhatsAppConfig } from '../config-services.js';
+import type { PlanStore } from '../plans/plan-store.js';
 import type { SarvamClient } from '../voice/sarvam.js';
 import { groupText, questionIn } from './format.js';
 import type { NotifySender } from './notify.js';
@@ -80,6 +83,16 @@ const VOICE_TYPES: ReadonlySet<string> = new Set(['voice', 'audio']);
 /** Types that carry typed words (a message with a link arrives as a link preview). */
 const TEXT_TYPES: ReadonlySet<string> = new Set(['text', 'link_preview']);
 
+/** The store's name for the group's current plan. */
+const PLACE = 'whatsapp';
+
+/** The plan the group was on before the server restarted, if it is still saved. */
+function lastMemory(plans: PlanStore): ChatMemory {
+  const id = plans.placeOf(PLACE);
+  const saved = id === undefined ? undefined : plans.read(id);
+  return saved === undefined ? EMPTY_MEMORY : memoryOf(saved);
+}
+
 function firstName(name: string | null | undefined): string {
   return (name ?? '').trim().split(/\s+/)[0] ?? '';
 }
@@ -112,8 +125,9 @@ function notForDoor(message: InboundMessage, whatsapp: WhatsAppConfig): SkipReas
  */
 export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
   const { whatsapp, notify } = deps;
+  const { plans } = deps.brain;
   const state: GroupState = {
-    memory: EMPTY_MEMORY,
+    memory: lastMemory(plans),
     history: [],
     day: '',
     answers: 0,
@@ -176,6 +190,8 @@ export function createWhatsAppDoor(deps: DoorDeps): WhatsAppDoor {
       });
       dots.stop();
       const sent = await notify.send(text);
+      const { planId } = result.memory;
+      if (planId !== undefined && planId !== state.memory.planId) plans.setPlace(PLACE, planId);
       state.memory = result.memory;
       state.history = [
         ...state.history,

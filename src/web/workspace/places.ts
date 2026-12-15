@@ -44,6 +44,7 @@ export const PLACE_GROUPS: readonly PlaceGroup[] = [
       onHome(ELEMENT_IDS.planBudget, 'Budget'),
       onHome(ELEMENT_IDS.planChecklist, 'Checklist'),
       onHome(ELEMENT_IDS.planChecked, 'Checked'),
+      onHome(ELEMENT_IDS.planId, 'WhatsApp & plan ID'),
     ],
   },
   { title: 'Tools', places: TOOLKIT_TABS.map(toolPlace) },

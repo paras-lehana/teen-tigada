@@ -27,11 +27,14 @@ export interface ChatMemory {
   readonly event?: EventDetails;
   readonly plan?: EventPlan;
   readonly review?: Review;
-  readonly rounds?: number;
-  readonly resolved?: number;
+  readonly rounds?: number | undefined;
+  readonly resolved?: number | undefined;
   readonly fill: FormFill;
   /** Budget lines locked on the page; a what-if never moves them. */
   readonly locks?: readonly BudgetCategory[];
+  /** The ID the plan is saved under, and the revision this memory holds. */
+  readonly planId?: string;
+  readonly rev?: number;
 }
 
 export const EMPTY_MEMORY: ChatMemory = { fill: {} };

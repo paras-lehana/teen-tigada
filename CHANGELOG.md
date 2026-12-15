@@ -5,6 +5,37 @@ All notable changes to Teen Tigada are recorded here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.7.0] - 2026-12-15
+
+One plan, everywhere: plan it on the website, carry on in WhatsApp, finish on another phone.
+
+### Added
+
+- **Every plan is saved under a short plan ID** (like `TT-7K4M-92QX`, made only of letters and digits nobody mixes up).
+  "Carry on anywhere", at the top of the plan and on the event-day dashboard, has **Continue on WhatsApp** (the message
+  is filled in), **Copy ID**, **Copy link** and **Delete it from our server**.
+- **Open a plan by its ID** in any spelling: "Have a plan ID?" on the home page and the dashboard, a link
+  (`/?plan=…`, `/live?plan=…`), or in the chat ("open plan TT-7K4M-92QX").
+- **The same on WhatsApp.** Send the ID and the group carries on with that plan, its locked lines included; "TT-7K4M-92QX
+  50 more guests" opens and changes it in one message. A plan made or changed there comes back with its ID and website
+  link, "undo" steps back, and the group's plan survives a server update.
+- **One live plan on both sides.** A change on WhatsApp or another device shows up on an open page within seconds as an
+  edit with exactly what changed, and Undo. A save made from an older version is refused (409), so nothing is
+  overwritten unseen. Every saved version is judged again by the 13 rules on the server.
+- The tool API answers with a `planId` for a plan it made, and opens one by its ID.
+
+### Changed
+
+- Plans are now kept on our server until 30 days after the event (before, only in the browser). Phone numbers, emails and
+  ID numbers are removed before a plan is saved, and the page, the FAQ and the README say how long and how to delete.
+- The plan passport's code is now called a **fingerprint** (`FP-…`): it proves what was checked, while the plan ID opens
+  the plan.
+
+### Fixed
+
+- The website chat read the event from the form even after the plan had been changed, so "50 more guests" could count
+  from the old number. It now reads the plan on the page.
+
 ## [0.6.2] - 2026-12-15
 
 ### Fixed

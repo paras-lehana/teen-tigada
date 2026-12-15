@@ -22,6 +22,7 @@ import {
   assistantRequestSchema,
 } from '../../core/schemas/assistant.js';
 import { type BrainDeps, converse } from '../assistant/brain.js';
+import { keepPlan } from '../assistant/saved-plans.js';
 import { TOOL_RUNNERS } from '../assistant/tools.js';
 import { abortOnClose, sendError } from '../http/respond.js';
 import { validate } from '../middleware/validate.js';
@@ -111,10 +112,11 @@ export function registerToolApi(router: Router, deps: ToolApiDeps): void {
         );
         return;
       }
+      const today = serverToday(deps.now);
       const outcome = await TOOL_RUNNERS[name.data]({
         args: input.args ?? {},
         message: input.message ?? '',
-        today: serverToday(deps.now),
+        today,
         source: 'api',
         memory,
         runner: brain.runner,
@@ -123,7 +125,20 @@ export function registerToolApi(router: Router, deps: ToolApiDeps): void {
         signal: abortOnClose(res),
       });
       const { memory: after, ...answer } = outcome;
-      res.json({ tool: name.data, ...answer, event: after?.event, plan: after?.plan });
+      const kept = keepPlan(brain.plans, {
+        before: memory,
+        after: after ?? memory,
+        made: name.data === 'plan_event',
+        source: 'api',
+        today,
+      }).memory;
+      res.json({
+        tool: name.data,
+        ...answer,
+        event: after?.event,
+        plan: after?.plan,
+        planId: kept.planId,
+      });
     }),
   );
 

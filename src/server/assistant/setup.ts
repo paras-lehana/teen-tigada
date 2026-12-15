@@ -14,6 +14,7 @@ import { createGatewayTransport } from '../genai/gateway.js';
 import type { JobRunner } from '../genai/job-runner.js';
 import { type LlmClient, createLlmClient, createOfflineLlmClient } from '../genai/llm-client.js';
 import type { Logger } from '../logger.js';
+import type { PlanStore } from '../plans/plan-store.js';
 import { type SarvamClient, createSarvamClient } from '../voice/sarvam.js';
 import { type WhatsAppDoor, createWhatsAppDoor } from '../whatsapp/door.js';
 import { createNotifySender } from '../whatsapp/notify.js';
@@ -34,6 +35,7 @@ export interface AssistantSetupDeps {
   readonly budget: DailyBudget;
   readonly plannerLlm: LlmClient;
   readonly runner: JobRunner;
+  readonly plans: PlanStore;
 }
 
 /**
@@ -75,6 +77,7 @@ export function createAssistantParts(
     newNonce: deps.newNonce,
     logger: deps.logger,
     shield: createShieldLog(deps.now),
+    plans: deps.plans,
   };
   const voice = createSarvamClient(config.services.voice, deps.fetch);
   const { whatsapp } = config.services;

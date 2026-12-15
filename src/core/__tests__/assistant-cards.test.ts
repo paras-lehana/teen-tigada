@@ -55,9 +55,9 @@ describe('plan cards', () => {
     const check = realityCheck(EVENT, TODAY, PLAN);
     expect(valid(realityCard(check)).lines.at(-1)).toBe(check.notice);
     const passport = valid(
-      passportCard('TT-1A2B3C4D5E', [{ name: 'Budget', passed: false, note: 'off' }]),
+      passportCard('FP-1A2B3C4D5E', [{ name: 'Budget', passed: false, note: 'off' }]),
     );
-    expect(passport).toMatchObject({ title: 'Plan passport TT-1A2B3C4D5E', tone: 'warn' });
+    expect(passport).toMatchObject({ title: 'Plan passport FP-1A2B3C4D5E', tone: 'warn' });
   });
 });
 

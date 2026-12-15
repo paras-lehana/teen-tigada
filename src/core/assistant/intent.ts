@@ -15,7 +15,11 @@ import type { RouterArgs } from './router.js';
 
 /** Tools tried in this order; the first whose words appear wins. */
 const TOOL_WORDS: readonly (readonly [AssistantTool, RegExp])[] = [
-  ['passport', /\bpassport\b|\bplan id\b|\bqr\b|\bverif(?:y|ied|ication)\b/],
+  [
+    'saved_plan',
+    /\bplan id\b|\bsave (?:my |the |this )?plan\b|\b(?:continue|resume|send|open|shift|bhejo)\b.{0,30}\b(?:whatsapp|website|web ?site|phone|mobile)\b|\b(?:whatsapp|website|phone|mobile)\s+(?:pe|par|per)\b/,
+  ],
+  ['passport', /\bpassport\b|\bqr\b|\bverif(?:y|ied|ication)\b/],
   ['arena', /\bsolo\b|\barena\b|\bsingle (?:ai|agent|model)\b|\bvs\.? (?:the )?trio\b|\bone ai\b/],
   [
     'budget_risk',

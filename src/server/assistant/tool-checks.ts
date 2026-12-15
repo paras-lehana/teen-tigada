@@ -21,7 +21,7 @@ import {
   type PassportData,
   encodePassport,
   passportChecks,
-  planId,
+  planFingerprint,
 } from '../../core/tools/passport.js';
 import { clipText } from '../../core/text.js';
 import { realityCheck } from '../../core/tools/reality/reality-check.js';
@@ -134,7 +134,7 @@ export const passport = (context: ToolContext): ToolOutcome | Promise<ToolOutcom
       reply: linkFits
         ? `Anyone can re-check this plan here: ${link}`
         : 'Here is the passport. The link re-runs every check in the reader’s own browser.',
-      card: passportCard(await planId(data), passportChecks(data, context.today)),
+      card: passportCard(await planFingerprint(data), passportChecks(data, context.today)),
       ...tabFor(context, 'passport'),
     };
   });

@@ -5,7 +5,8 @@
  * what the reader typed for the whole visit, so going to the About page and back keeps the form,
  * the transcript and the plan (and a run in progress finishes meanwhile). `state.result` is the
  * plan as edited, so every reader (the plan, the toolkit, the assistant, the tour) sees the same
- * one. The last plan is also kept on this device (saved-plan.ts), so a later visit can open it.
+ * one. Every plan is saved under an ID as it changes (src/web/plans), and the last one is also kept
+ * on this device (saved-plan.ts), so a later visit can open it.
  * Boundary: state only; App.tsx mounts the provider around the routes and PlannerJob reads it.
  */
 import {
@@ -14,11 +15,16 @@ import {
   type ReactNode,
   type SetStateAction,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
 } from 'react';
+import { indiaToday } from '../lib/india-time.js';
+import { planApi } from '../plans/plan-api.js';
+import { resultOfSaved } from '../plans/opened-plan.js';
+import { type SavedCopy, usePlanSync } from '../plans/use-plan-sync.js';
 import { EMPTY_FORM, type FormValues } from './form/form-model.js';
 import { savePlan } from './saved-plan.js';
 import { type PlanEdits, usePlanEdits } from './use-plan-edits.js';
@@ -28,6 +34,10 @@ export interface PlannerSession extends TrioController, Omit<PlanEdits, 'result'
   /** What the reader has typed into the event form. */
   readonly values: FormValues;
   readonly setValues: Dispatch<SetStateAction<FormValues>>;
+  /** The plan's copy on our server: its ID, whether it is saved, and how to delete it. */
+  readonly saved: SavedCopy;
+  /** Opens a saved plan by its ID; returns why it could not, in words. */
+  readonly openById: (planId: string) => Promise<string | undefined>;
 }
 
 const PlannerSessionContext = createContext<PlannerSession | null>(null);
@@ -42,12 +52,26 @@ export function PlannerSessionProvider({ children }: PlannerSessionProviderProps
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const { result } = edits;
   const state = useMemo(() => ({ ...runState, result }), [runState, result]);
+  const saved = usePlanSync(runState.result, edits);
+  const { id, rev } = saved;
+  const { locks } = edits;
   useEffect(() => {
-    if (result !== undefined) savePlan(result);
-  }, [result]);
+    if (result === undefined) return;
+    const known = id !== undefined && rev !== undefined;
+    savePlan(result, known ? { id, rev, locks: [...locks] } : undefined);
+  }, [result, id, rev, locks]);
+  const openById = useCallback(
+    async (planId: string): Promise<string | undefined> => {
+      const read = await planApi.read(planId);
+      if (!read.ok) return read.error.message;
+      open(resultOfSaved(read.value, indiaToday()));
+      return undefined;
+    },
+    [open],
+  );
   const session = useMemo(
-    () => ({ state, run, retry, open, values, setValues, ...edits }),
-    [state, run, retry, open, values, edits],
+    () => ({ state, run, retry, open, openById, saved, values, setValues, ...edits }),
+    [state, run, retry, open, openById, saved, values, edits],
   );
   return (
     <PlannerSessionContext.Provider value={session}>{children}</PlannerSessionContext.Provider>

@@ -2,7 +2,7 @@
  * The assistant's brain: one pipeline for every door (website chat, voice, WhatsApp, tool API).
  *
  * Responsibility: screen the message with the shield (a blocked message never reaches the model
- * and is counted), ask the model once which tool fits and with what arguments, run that tool in
+ * and is counted), open the plan a message names by its ID, ask the model once which tool fits and with what arguments, run that tool in
  * code (it computes every number), and join the model's opening line with the tool's card,
  * action and follow-ups. When the model is unreachable, the offline router picks the tool from
  * the words and the reply says so. Each door only adds what its channel lacks.
@@ -21,11 +21,13 @@ import { screenText } from '../../core/tools/shield.js';
 import type { LlmClient } from '../genai/llm-client.js';
 import { type JobRunner, OFFLINE_REASON_OF } from '../genai/job-runner.js';
 import type { Logger } from '../logger.js';
+import type { PlanStore } from '../plans/plan-store.js';
 import { offlineRoute } from './offline-route.js';
+import { CHANGED_MEANWHILE, keepPlan, openSaved } from './saved-plans.js';
 import type { ShieldLog } from './shield-log.js';
 import { planFirst } from './tool-checks.js';
 import { TOOL_RUNNERS } from './tools.js';
-import type { ChatMemory, RoutedMessage, ToolOutcome } from './types.js';
+import { type ChatMemory, PAGE_SOURCES, type RoutedMessage, type ToolOutcome } from './types.js';
 
 /** The router's reply is short; 900 characters of JSON plus arguments fit well inside this. */
 const ROUTER_MAX_OUTPUT_TOKENS = 700;
@@ -40,6 +42,8 @@ export interface BrainDeps {
   readonly newNonce: () => string;
   readonly logger: Logger;
   readonly shield: ShieldLog;
+  /** The plans every door opens and saves by ID. */
+  readonly plans: PlanStore;
 }
 
 export interface ConverseInput {
@@ -128,6 +132,33 @@ async function runTool(
   });
 }
 
+/** The saved plan an answer is about, for the doors without a page (a page shows it itself). */
+function planIdOf(input: ConverseInput, memory: ChatMemory): Pick<AssistantReply, 'planId'> {
+  return PAGE_SOURCES.has(input.source) || memory.planId === undefined
+    ? {}
+    : { planId: memory.planId };
+}
+
+/** An answer code gives by itself: opening a saved plan, undoing, or asking again after a clash. */
+function withoutModel(
+  input: ConverseInput,
+  memory: ChatMemory,
+  answer: ToolOutcome,
+): ConverseResult {
+  return {
+    reply: {
+      reply: answer.reply ?? '',
+      tool: 'saved_plan',
+      ...(answer.card === undefined ? {} : { card: answer.card }),
+      ...(answer.action === undefined ? {} : { action: answer.action }),
+      ...planIdOf(input, memory),
+      suggestions: [...(answer.suggestions ?? [])],
+      provenance: { source: 'offline', reason: 'not_needed' },
+    },
+    memory,
+  };
+}
+
 /**
  * Answers one message on any door.
  * @example
@@ -140,18 +171,35 @@ export async function converse(deps: BrainDeps, input: ConverseInput): Promise<C
   if (!verdict.allowed && reason !== undefined) {
     return { reply: blockedReply(reason.explanation), memory: input.memory };
   }
-  const routed = await route(deps, input);
-  const outcome = await runTool(deps, input, routed);
+  const opened = openSaved(deps.plans, input);
+  if (opened.answer !== undefined) return withoutModel(input, opened.memory, opened.answer);
+  const asked = { ...input, message: opened.message, memory: opened.memory };
+  const routed = await route(deps, asked);
+  const outcome = await runTool(deps, asked, routed);
+  const kept = PAGE_SOURCES.has(input.source)
+    ? { memory: opened.memory }
+    : keepPlan(deps.plans, {
+        before: opened.memory,
+        after: outcome.memory ?? opened.memory,
+        made: routed.tool === 'plan_event',
+        source: input.source === 'whatsapp' ? 'whatsapp' : 'api',
+        today: input.today,
+      });
+  if ('clash' in kept) {
+    return withoutModel(input, kept.memory, { reply: CHANGED_MEANWHILE });
+  }
   const suggestions = (outcome.suggestions ?? routed.suggestions).slice(0, 4);
+  const moved = kept.memory.rev !== opened.memory.rev || routed.tool === 'saved_plan';
   return {
     reply: {
       reply: outcome.reply ?? routed.reply,
       tool: routed.tool,
       ...(outcome.card === undefined ? {} : { card: outcome.card }),
       ...(outcome.action === undefined ? {} : { action: outcome.action }),
+      ...(moved ? planIdOf(input, kept.memory) : {}),
       suggestions: [...suggestions],
       provenance: routed.provenance,
     },
-    memory: outcome.memory ?? input.memory,
+    memory: kept.memory,
   };
 }

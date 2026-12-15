@@ -38,10 +38,13 @@ RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
   && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
+# Saved plans: a volume mounted here starts out writable by the app's own user (PLAN_STORE_PATH).
+RUN mkdir -p /data && chown node:node /data
 
 USER node
 EXPOSE 8080
 # Docker marks the container unhealthy if /api/health stops answering. Node 24 has fetch built in.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 8080) + '/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-CMD ["node", "dist/node/server/index.js"]
+# Node marks its built-in SQLite (the saved plans) as experimental; the notice would only clutter the log.
+CMD ["node", "--disable-warning=ExperimentalWarning", "dist/node/server/index.js"]

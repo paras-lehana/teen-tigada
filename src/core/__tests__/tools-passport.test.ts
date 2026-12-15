@@ -8,16 +8,16 @@
  */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { canonicalJson } from '../canonical-json.js';
 import { reviewPlan, verdictFor } from '../planner/checks.js';
 import { PLAN_AREAS } from '../schemas/planner.js';
 import {
   MAX_PASSPORT_CHARS,
   type PassportData,
-  canonicalJson,
   decodePassport,
   encodePassport,
   passportChecks,
-  planId,
+  planFingerprint,
 } from '../tools/passport.js';
 import { TODAY, eventOf, goodPlan } from './planner-fixtures.js';
 
@@ -64,19 +64,19 @@ describe('canonicalJson', () => {
   });
 });
 
-describe('planId', () => {
-  it('is TT- and the first 10 hex of the SHA-256 of the canonical JSON', async () => {
+describe('planFingerprint', () => {
+  it('is FP- and the first 10 hex of the SHA-256 of the canonical JSON', async () => {
     const hex = createHash('sha256').update(canonicalJson(data), 'utf8').digest('hex');
-    const id = await planId(data);
-    expect(id).toBe(`TT-${hex.slice(0, 10).toUpperCase()}`);
-    expect(id).toMatch(/^TT-[0-9A-F]{10}$/);
+    const id = await planFingerprint(data);
+    expect(id).toBe(`FP-${hex.slice(0, 10).toUpperCase()}`);
+    expect(id).toMatch(/^FP-[0-9A-F]{10}$/);
   });
 
   it('ignores key order and changes with any edit', async () => {
-    const id = await planId(data);
+    const id = await planFingerprint(data);
     const reordered = decodePassport(encodePassport(data));
-    expect(reordered.ok && (await planId(reordered.value))).toBe(id);
-    expect(await planId({ ...data, rounds: 2 })).not.toBe(id);
+    expect(reordered.ok && (await planFingerprint(reordered.value))).toBe(id);
+    expect(await planFingerprint({ ...data, rounds: 2 })).not.toBe(id);
   });
 });
 

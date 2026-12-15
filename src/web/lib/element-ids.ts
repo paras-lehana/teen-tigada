@@ -18,6 +18,8 @@ export const ELEMENT_IDS = {
   planBudget: 'plan-budget',
   planChecklist: 'plan-checklist',
   planChecked: 'plan-checked',
+  /** The plan's ID and the ways to open it elsewhere. */
+  planId: 'plan-id',
   /** The guest QR in the Event kit: the plan menu and the dashboard open it. */
   guestQr: 'guest-qr',
 } as const;

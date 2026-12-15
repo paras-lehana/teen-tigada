@@ -10,6 +10,7 @@ import type { ReactElement } from 'react';
 import { type RenderResult, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { type Mock, vi } from 'vitest';
+import type { PlanStamp } from '../../core/plans/plan-contracts.js';
 import type { HealthResponse, Provenance } from '../../core/schemas/index.js';
 import { App } from '../App.js';
 
@@ -45,15 +46,30 @@ export function jsonResponse(body: unknown, status: number = HTTP_OK): Response 
   });
 }
 
+/** What the server says when it saves a plan. */
+export const PLAN_STAMP: PlanStamp = {
+  id: 'TT-7K4M-92QX',
+  rev: 1,
+  source: 'web',
+  keptUntil: '2027-03-01',
+};
+
+/** The page saves every plan by itself; those calls never use up a test's queued replies. */
+function isPlanSave(input: Parameters<typeof fetch>[0]): boolean {
+  return typeof input === 'string' && input.startsWith('/api/plans');
+}
+
 /**
- * Replaces global fetch with a mock answering `responses` in order.
+ * Replaces global fetch with a mock answering `responses` in order (saves of a plan apart).
  * @example
  * const fetchMock = stubFetch(jsonResponse(HEALTH_REPLY));
  */
 export function stubFetch(...responses: readonly Response[]): Mock<typeof fetch> {
   const fetchMock = vi.fn<typeof fetch>();
   for (const response of responses) fetchMock.mockResolvedValueOnce(response);
-  vi.stubGlobal('fetch', fetchMock);
+  const answer: typeof fetch = (input, init) =>
+    isPlanSave(input) ? Promise.resolve(jsonResponse(PLAN_STAMP, 201)) : fetchMock(input, init);
+  vi.stubGlobal('fetch', answer);
   return fetchMock;
 }
 

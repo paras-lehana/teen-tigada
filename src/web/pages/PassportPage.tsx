@@ -48,7 +48,7 @@ function OpenedPassport({ data }: { readonly data: PassportData }): ReactElement
     <div className="passport-page stack">
       <h1>Plan passport</h1>
       <p className="passport-id">
-        Plan ID <strong className="passport-id__value">{id ?? 'working it out…'}</strong>
+        Fingerprint <strong className="passport-id__value">{id ?? 'working it out…'}</strong>
       </p>
       <p>
         This ID was worked out again here, from the plan itself. If anything in the plan had been

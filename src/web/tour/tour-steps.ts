@@ -71,7 +71,7 @@ const TOOL_STEPS: readonly (readonly [ToolkitTab, string])[] = [
   ],
   [
     'passport',
-    'A plan ID and a QR code. Whoever opens it re-runs every check in their own browser; nothing is stored on our server.',
+    'A fingerprint and a QR code. Whoever opens it re-runs every check in their own browser, with nothing to trust but the plan itself.',
   ],
 ];
 
@@ -135,7 +135,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'plan',
     target: 'plan',
     title: 'The checked plan',
-    body: 'An event-day schedule, a budget split that adds up to your budget, and a checklist with an owner and a due date for each task. Lock 🔒 what is booked, change any amount (the rest rebalances, Undo is one click), then share or print it.',
+    body: 'An event-day schedule, a budget split that adds up to your budget, and a checklist with an owner and a due date for each task. Lock 🔒 what is booked, change any amount (the rest rebalances, Undo is one click), then share or print it. Its plan ID opens the same plan on WhatsApp or any other device, and a change on one side shows on the other.',
     needsPlan: true,
   },
   {

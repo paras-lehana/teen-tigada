@@ -32,6 +32,7 @@ failover) and Sarvam AI for voice.
 | 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)                           |
 | 19  | 15 Dec     | The testers' findings: edits, event day, speed  | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
 | 20  | 15 Dec     | Round two: change the programme, find anything  | [18](#18-round-two-change-the-programme-find-anything)                        |
+| 21  | 15 Dec     | One plan on the website and on WhatsApp         | [19](#19-one-plan-on-the-website-and-on-whatsapp)                             |
 
 ## 1. Understanding the problem
 
@@ -774,6 +775,39 @@ advice.
 | Unit tests (core, server, web)                   | 827, 256, 286  | 868, 257, 304      |
 | Browser checks with accessibility scans          | 54             | 56                 |
 | Source lines (TypeScript and CSS, without tests) | 34,708         | 36,148             |
+
+## 19. One plan on the website and on WhatsApp
+
+**Goal:** the website and the WhatsApp group were two separate planners with one brain. A plan made in one could not be
+opened in the other.
+
+**Prompt**
+
+```text
+Let every plan be saved, so a plan from the website can be continued on WhatsApp and one from WhatsApp on the website.
+The person just types the plan ID. Give the options where they are needed, like "send to WhatsApp" while planning on
+the website, so it feels like one seamless ecosystem.
+```
+
+**What came back:** a plan ID a person can read out on a phone call, and one saved plan behind every door instead of copies
+that drift apart. The hard part was two people changing it at once. Each save names the version it was made from; the
+server refuses one made from an older version, the page takes the newer one first as an edit with what changed, and the
+reader's own edit is one Undo away. On WhatsApp the assistant always works on the newest version, and says so when the
+website was faster. The ID in a message is read by code, not by the model, so opening a plan needs no AI and cannot be
+misheard.
+
+Saving plans also changed a promise: until now nothing was kept on our server. So the page says what is kept, until when
+and who can open it, next to a delete button, and the old "plan ID" on the passport became a fingerprint, because two
+IDs for one plan would confuse everyone.
+
+| Measure                                          | 0.6.2         | 0.7.0                   |
+| ------------------------------------------------ | ------------- | ----------------------- |
+| Open a WhatsApp plan on the website              | not possible  | plan ID or link         |
+| A change on one side shows on an open page       | never         | within about 12 seconds |
+| Two changes at the same moment                   | (two copies)  | none lost, with Undo    |
+| Unit tests (core, server, web)                   | 870, 257, 304 | 896, 277, 316           |
+| Browser checks with accessibility scans          | 56            | 58                      |
+| Source lines (TypeScript and CSS, without tests) | 36,153        | 37,704                  |
 
 ## Prompts inside the app
 
