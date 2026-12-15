@@ -105,7 +105,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     question: 'Can I carry on with a plan on WhatsApp or another phone?',
     answer:
-      'Yes. Every plan gets a short plan ID. Type it on this site on any device, or send it to Tigada in your WhatsApp group, and carry on with the same plan: a change on one side shows up on the other, and each side can undo. Anyone with the ID can change the plan, so share it only with your team.',
+      'Yes. Every plan gets a short plan ID. Type it on this site on any device, or send it to Trishund in your WhatsApp group, and carry on with the same plan: a change on one side shows up on the other, and each side can undo. Anyone with the ID can change the plan, so share it only with your team.',
   },
   {
     question: 'What happens to what I type?',

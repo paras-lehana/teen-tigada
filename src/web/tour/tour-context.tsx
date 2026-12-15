@@ -3,7 +3,7 @@
  *
  * Responsibility: which step is showing (or none), and start, next, back and end. Starting from
  * another page goes home first; a shared address with `?tour` (for example
- * https://teen-tigada.lehana.in/?tour) starts the tour on arrival and then drops the flag; ending
+ * https://trishund.in/?tour) starts the tour on arrival and then drops the flag; ending
  * puts focus back where the tour was started. Boundary: state only; TourLayer.tsx draws the
  * steps and carries out their actions.
  */

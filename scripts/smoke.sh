@@ -4,7 +4,7 @@
 # not work, and prints which engine answered (the model, or the labelled offline twin), so a deploy
 # that silently fell back to offline is visible. Prints no secrets and no response beyond 300 chars.
 #
-# Usage: scripts/smoke.sh https://teen-tigada.lehana.in   (or: npm run smoke -- <base-url>)
+# Usage: scripts/smoke.sh https://trishund.in   (or: npm run smoke -- <base-url>)
 #   SMOKE_AI_PATH  the AI route to call      (default /api/trio/mastermind, the planner's first agent)
 #   SMOKE_AI_BODY  its JSON request body     (default: a birthday party 30 days from today)
 set -euo pipefail

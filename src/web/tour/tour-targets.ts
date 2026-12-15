@@ -12,7 +12,7 @@ export const TOUR_TARGETS = [
   'team',
   'rules',
   'shield',
-  'tigada',
+  'assistant',
   'theme',
   'plan',
   'menu',

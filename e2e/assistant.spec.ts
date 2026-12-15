@@ -20,9 +20,9 @@ import {
   test,
 } from './helpers.js';
 
-const LAUNCHER = /open the teen tigada assistant$/i;
-const PANEL = /tigada · online/i;
-const INPUT = /^ask tigada$/i;
+const LAUNCHER = /open the trishund ai assistant$/i;
+const PANEL = /trishund · online/i;
+const INPUT = /^ask trishund$/i;
 const FILL_SENTENCE = 'Fill the form: college fest, 300 people, ₹2 lakh, 20 Jan 2027, outdoors';
 
 function launcher(page: Page): Locator {

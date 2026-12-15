@@ -15,7 +15,7 @@ const LLM: LlmConfig = {
   upstreamKey: SECRETS.upstream,
   models: ['model-a'],
   dailyLimit: 10,
-  ref: 'teen-tigada-tests',
+  ref: 'trishund-tests',
 };
 
 const call = {

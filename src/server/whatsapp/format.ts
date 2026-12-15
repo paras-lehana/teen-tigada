@@ -5,7 +5,7 @@
  * tool's card as a bold title with bullet lines, the saved plan's ID and website link, follow-ups that can be copied back into the
  * group as they are, and one italic line saying who answered (the model and its time, or the
  * offline rules). Also find the question in a group message: the group is the assistant's chat,
- * so every message with words is a question; a leading "Tigada" or @-mention is taken off.
+ * so every message with words is a question; a leading "Trishund" (or the old name "Tigada") or @-mention is taken off.
  * Boundary: pure text; no sending, no model.
  */
 import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
@@ -14,9 +14,12 @@ import type { Provenance } from '../../core/schemas/api.js';
 import type { AssistantReply } from '../../core/schemas/assistant.js';
 import { MAX_ASSISTANT_MESSAGE_CHARS } from '../../core/schemas/assistant.js';
 
-/** "Tigada", "*Tigada*," or "hey tigada:" at the start, in Latin or Devanagari. */
+/**
+ * "Trishund", "*Trishund AI*," or "hey trishund:" at the start, in Latin or Devanagari; the team's
+ * old name for the assistant, "Tigada", still counts.
+ */
 const NAME_AT_START =
-  /^\W*(?:(?:hey|hi|hello|ok|oye|arre|अरे|हे)\W+)?(?:tigada|tigara|tigda|तिगाड़ा|तिगाडा|टिगाडा|तिगड़ा)(?![a-z])[\s,:;!.?\-–—*]*/i;
+  /^\W*(?:(?:hey|hi|hello|ok|oye|arre|अरे|हे)\W+)?(?:trishund|trishundh|trisund|trishoond|त्रिशुंड|त्रिशुण्ड|त्रिसुंड|tigada|tigara|tigda|तिगाड़ा|तिगाडा|टिगाडा|तिगड़ा)(?![a-z])(?:\s+ai(?![a-z]))?[\s,:;!.?\-–—*]*/i;
 /** WhatsApp writes an @-mention as "@" and the phone number: "@919876543210 plan a fest". */
 const MENTIONS_AT_START = /^(?:\s*@\d{6,15}\b[\s,:;.\-–—]*)+/;
 /** A letter or a digit in any script: a message of emoji or punctuation alone is a reaction. */
@@ -27,7 +30,7 @@ const HAS_WORDS = /[\p{L}\p{N}]/u;
  * undefined when it has no words (an emoji or a "👍" is a reaction, not a question). A message
  * that is only the name asks what it can do.
  * @example
- * questionIn('Tigada, plan a fest'); // 'plan a fest'
+ * questionIn('Trishund, plan a fest'); // 'plan a fest'
  * questionIn('lunch at 1?'); // 'lunch at 1?'
  * questionIn('👍'); // undefined
  */
@@ -74,7 +77,7 @@ export interface GroupAnswer {
 /**
  * The WhatsApp text for one answer.
  * @example
- * groupText({ reply, askerName: 'Riya' }); // '*Tigada* → Riya\n…'
+ * groupText({ reply, askerName: 'Riya' }); // '*Trishund* → Riya\n…'
  */
 export function groupText({ reply, askerName, transcript }: GroupAnswer): string {
   const parts = [`*${ASSISTANT_NAME}* → ${askerName === '' ? 'team' : askerName}`];

@@ -62,6 +62,8 @@ describe('planIdIn', () => {
 describe('requestBeside', () => {
   it.each([
     ['TT-7K4M-92QX', ''],
+    ['Trishund, open plan TT-7K4M-92QX', ''],
+    ['Trishund AI, open plan TT-7K4M-92QX', ''],
     ['Tigada, open plan TT-7K4M-92QX', ''],
     ['plan TT-7K4M-92QX kholo', ''],
     ['please continue with TT-7K4M-92QX on WhatsApp.', ''],

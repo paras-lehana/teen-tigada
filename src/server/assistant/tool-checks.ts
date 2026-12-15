@@ -8,6 +8,7 @@
  * picks the engine and packs the answer.
  */
 import { passportCard, realityCard, riskCard, whatIfCard } from '../../core/assistant/cards.js';
+import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
 import { reviewPlan, verdictFor } from '../../core/planner/checks.js';
 import { SITE_URL } from '../../core/product.js';
 import type { ToolkitTab } from '../../core/schemas/assistant.js';
@@ -78,7 +79,7 @@ function whatIfFollowUp(
 ): Pick<ToolOutcome, 'action' | 'memory'> {
   if (!impact.applied) return tabFor(context, 'what_if');
   if (PAGE_SOURCES.has(context.source)) {
-    const label = `Tigada: ${clipText(context.message.trim(), MAX_EDIT_QUOTE)}`;
+    const label = `${ASSISTANT_NAME}: ${clipText(context.message.trim(), MAX_EDIT_QUOTE)}`;
     return { action: { type: 'apply_change', change: impact.change, label } };
   }
   return { memory: { ...context.memory, event: impact.event, plan: impact.plan } };

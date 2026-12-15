@@ -110,6 +110,10 @@ function message(text: string, extra: Partial<InboundMessage> = {}): InboundMess
 
 describe('questionIn', () => {
   it.each([
+    ['Trishund, plan a fest', 'plan a fest'],
+    ['*Trishund AI*, rain drill', 'rain drill'],
+    ['त्रिशुंड, बजट देखो', 'बजट देखो'],
+    ['Trishund aisle decor?', 'aisle decor?'],
     ['Tigada, plan a fest', 'plan a fest'],
     ['hey tigada: budget risk', 'budget risk'],
     ['*Tigada* rain drill', 'rain drill'],
@@ -118,6 +122,7 @@ describe('questionIn', () => {
     ['@919999999999 Tigada, what if it rains?', 'what if it rains?'],
     ['lunch at 1?', 'lunch at 1?'],
     ['Tigadaa is a nice name', 'Tigadaa is a nice name'],
+    ['Trishund', 'What can you do?'],
     ['Tigada', 'What can you do?'],
   ])('%s → %s', (text, question) => {
     expect(questionIn(text)).toBe(question);
@@ -140,7 +145,7 @@ describe('groupText', () => {
         provenance: { source: 'gemini', model: 'gemini-3.1-flash-lite', latencyMs: 1234 },
       },
     });
-    expect(text).toContain('*Tigada* → Riya');
+    expect(text).toContain('*Trishund* → Riya');
     expect(text).toContain('*Budget risk*\n• Within budget in 80% of runs.');
     expect(text).toContain('› Run a rain drill');
     expect(text).toContain('_Answered with gemini-3.1-flash-lite in 1.2 s._');
@@ -183,9 +188,11 @@ describe('createWhatsAppDoor', () => {
 
   it('shows typing, stops it before the answer and pauses after it', async () => {
     const { door, notify } = doorWith();
-    expect(await door.handle(message('Tigada, what can you do?'))).toEqual({ outcome: 'answered' });
+    expect(await door.handle(message('Trishund, what can you do?'))).toEqual({
+      outcome: 'answered',
+    });
     expect(notify.events).toEqual([`typing:m${String(seq)}`, 'stop', 'send', 'stop', 'pause']);
-    expect(notify.sent[0]).toContain('*Tigada* → Riya');
+    expect(notify.sent[0]).toContain('*Trishund* → Riya');
   });
 
   it('keeps to the daily cap and says so once', async () => {

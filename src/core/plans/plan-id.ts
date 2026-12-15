@@ -9,6 +9,9 @@
  */
 import { SITE_URL } from '../product.js';
 
+/** The first line of a "Continue on WhatsApp" message: the assistant is asked by name. */
+const ASSISTANT_OPENS = 'Trishund, open plan';
+
 /** No 0/O, 1/I/L or U: nothing here looks like something else on a poster or in a chat. */
 const ID_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
 const ID_CHARS = 8;
@@ -52,14 +55,14 @@ export function planIdIn(text: string): string | undefined {
 
 /** Words that only say "open this plan", in English and Hinglish. */
 const OPENING_WORDS =
-  /\b(?:please|pls|open|load|show|continue|resume|use|get|my|the|this|our|plan|id|with|on|in|from|here|website|whatsapp|tigada|kholo|khol|karo|kar|do|dikhao|wala|and|then|ok|hey|hi)\b/gi;
+  /\b(?:please|pls|open|load|show|continue|resume|use|get|my|the|this|our|plan|id|with|on|in|from|here|website|whatsapp|trishund|ai|tigada|kholo|khol|karo|kar|do|dikhao|wala|and|then|ok|hey|hi)\b/gi;
 const LINK = /https?:\/\/\S+/gi;
 
 /**
  * What a message with an id asks besides opening the plan: "TT-… 50 more guests" asks for fifty
  * guests. Only the line with the id counts, because a forwarded plan has a summary under it.
  * @example
- * requestBeside('Tigada, open plan TT-7K4M-92QX'); // ''
+ * requestBeside('Trishund, open plan TT-7K4M-92QX'); // ''
  * requestBeside('TT-7K4M-92QX what if it rains?'); // 'what if it rains?'
  */
 export function requestBeside(text: string): string {
@@ -78,18 +81,18 @@ export function requestBeside(text: string): string {
 /**
  * The link that opens a saved plan on the website.
  * @example
- * planLink('TT-7K4M-92QX'); // 'https://teen-tigada.lehana.in/?plan=TT-7K4M-92QX'
+ * planLink('TT-7K4M-92QX'); // 'https://trishund.in/?plan=TT-7K4M-92QX'
  */
 export function planLink(id: string, site: string = SITE_URL): string {
   return `${site}/?${PLAN_PARAM}=${id}`;
 }
 
 /**
- * The message "Continue on WhatsApp" fills in: the first line opens the plan for Tigada, the rest
+ * The message "Continue on WhatsApp" fills in: the first line opens the plan for Trishund, the rest
  * tells people what it is and opens it on the website.
  * @example
- * continueMessage('TT-7K4M-92QX', 'College fest, Thu, 28 Jan 2027'); // 'Tigada, open plan TT-7K4M-92QX\n…'
+ * continueMessage('TT-7K4M-92QX', 'College fest, Thu, 28 Jan 2027'); // 'Trishund, open plan TT-7K4M-92QX\n…'
  */
 export function continueMessage(id: string, title: string, site: string = SITE_URL): string {
-  return [`Tigada, open plan ${id}`, title, `On the website: ${planLink(id, site)}`].join('\n');
+  return [`${ASSISTANT_OPENS} ${id}`, title, `On the website: ${planLink(id, site)}`].join('\n');
 }

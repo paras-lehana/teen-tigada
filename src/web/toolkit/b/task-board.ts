@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { addDaysIso, utcMidnight } from '../../../core/dates.js';
-import { PRODUCT } from '../../../core/product.js';
+import { STORAGE_PREFIX } from '../../../core/product.js';
 import {
   type EventTask,
   TASK_STATUSES,
@@ -50,7 +50,7 @@ const SUNDAY_TO_MONDAY = 6;
  * boardKey(result); // 'teen-tigada-tasks:[{"eventType":"birthday",…},[…]]'
  */
 export function boardKey(result: TrioResult): string {
-  return `${PRODUCT.slug}-tasks:${JSON.stringify([result.event, result.plan.checklist])}`;
+  return `${STORAGE_PREFIX}-tasks:${JSON.stringify([result.event, result.plan.checklist])}`;
 }
 
 function loadBoard(key: string): BoardState {

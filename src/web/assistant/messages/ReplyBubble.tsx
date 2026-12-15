@@ -1,5 +1,5 @@
 /**
- * One answer from Tigada: its words, its card, what the page did, its source and its tools.
+ * One answer from Trishund: its words, its card, what the page did, its source and its tools.
  *
  * Responsibility: the reply with its line breaks, bullets and bold (RichText); a "Stopped by
  * the shield" tag on a blocked message; the tool card; the line saying what the action did; a

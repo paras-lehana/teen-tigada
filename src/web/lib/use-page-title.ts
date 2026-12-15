@@ -29,14 +29,14 @@ export interface PageMeta {
 export const PageMetaContext = createContext<((meta: PageMeta) => void) | null>(null);
 
 /**
- * Sets the title to "<page> · <product>", the meta description and, with a `path`, the canonical
+ * Sets the title to "<page> · <product's full name>", the meta description and, with a `path`, the canonical
  * link.
  * @example
  * usePageTitle('About', '/about', 'How the three agents check each other.');
  */
 export function usePageTitle(title: string, path?: string, description?: string): void {
   const collect = useContext(PageMetaContext);
-  const fullTitle = `${title} · ${PRODUCT.name}`;
+  const fullTitle = `${title} · ${PRODUCT.fullName}`;
   const summary = description ?? PRODUCT.pitch;
   const url = path === undefined ? undefined : `${SITE_URL}${path}`;
   collect?.({ title: fullTitle, description: summary, ...(url === undefined ? {} : { url }) });

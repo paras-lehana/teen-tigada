@@ -70,7 +70,7 @@ export function passportFromRun(result: TrioResult, turns: readonly Turn[]): Pas
 /**
  * The verify link in core's format: the whole passport, readable by any copy of the page.
  * @example
- * verifyLink('https://teen-tigada.lehana.in', data); // 'https://teen-tigada.lehana.in/passport#eyJ…'
+ * verifyLink('https://trishund.in', data); // 'https://trishund.in/passport#eyJ…'
  */
 export function verifyLink(origin: string, data: PassportData): string {
   return `${origin}${PASSPORT_PATH}#${encodePassport(data)}`;
@@ -126,7 +126,7 @@ async function squeeze(
  * The packed verify link for the QR code on this page's origin; undefined in a browser without
  * CompressionStream.
  * @example
- * await packedLinkHere(data); // 'https://teen-tigada.lehana.in/passport#z.1VZbb…' (about 1,450 characters)
+ * await packedLinkHere(data); // 'https://trishund.in/passport#z.1VZbb…' (about 1,450 characters)
  */
 export async function packedLinkHere(data: PassportData): Promise<string | undefined> {
   if (!canPack()) return undefined;

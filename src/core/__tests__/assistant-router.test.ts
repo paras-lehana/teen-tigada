@@ -1,5 +1,5 @@
 /**
- * Tigada's router prompt: the rules every message is answered under, the person's words fenced as
+ * Trishund's router prompt: the rules every message is answered under, the person's words fenced as
  * data, and a reply style that follows where the answer is read.
  */
 import { describe, expect, it } from 'vitest';

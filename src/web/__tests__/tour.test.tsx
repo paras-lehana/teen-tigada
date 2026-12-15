@@ -11,7 +11,7 @@ import { clearPageApis, stubPageApis } from './assistant-helpers.js';
 import { HEALTH_REPLY, LAZY_PART_MS, jsonResponse, renderApp, stubFetch } from './helpers.js';
 import { advocateReply, mastermindReply, workhorseReply } from './planner-helpers.js';
 
-const FIRST = 'Teen Tigada in two minutes';
+const FIRST = 'Trishund AI in two minutes';
 const STEP_COUNT = TOUR_STEPS.length;
 
 beforeEach(stubPageApis);

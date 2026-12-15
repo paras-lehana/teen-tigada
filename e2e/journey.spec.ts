@@ -99,7 +99,7 @@ test('the plan does not scroll sideways, its actions work and its amounts can be
   );
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download plan' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^teen-tigada-plan-\d{4}-\d{2}-\d{2}\.txt$/);
+  expect((await download).suggestedFilename()).toMatch(/^trishund-plan-\d{4}-\d{2}-\d{2}\.txt$/);
 
   // Hand edits: a lock toggles, an amount is shared by the other lines, and Undo puts it back.
   const lock = page.getByRole('button', { name: 'Lock Venue' });

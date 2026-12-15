@@ -1,8 +1,8 @@
 /**
- * The assistant's launcher: a round face button on a phone, a collapsed "Tigada · Online" bar
+ * The assistant's launcher: a round face button on a phone, a collapsed "Trishund · Online" bar
  * with a chevron from 768 px.
  *
- * Responsibility: one button (aria-expanded, named "Tigada · Online: open the Teen Tigada
+ * Responsibility: one button (aria-expanded, named "Trishund · Online: open the Trishund AI
  * assistant", so the name starts with the bar's visible words) with the trio mark and a green
  * online dot; the bar's words are the same button seen wider. Boundary:
  * markup only; the widget owns the open state and where focus goes.
@@ -31,7 +31,7 @@ export function AssistantLauncher({
       ref={ref}
       type="button"
       className="assistant-launcher"
-      {...tourTarget('tigada')}
+      {...tourTarget('assistant')}
       aria-label={LAUNCHER_LABEL}
       aria-expanded={open}
       aria-controls={open ? panelId : undefined}

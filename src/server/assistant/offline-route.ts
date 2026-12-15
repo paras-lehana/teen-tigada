@@ -26,7 +26,7 @@ const OPENERS: Readonly<Record<AssistantTool, string>> = {
   arena: 'Here is how the trio’s plan compares with one plain AI call.',
   explain_rules:
     'Three agents work in turn: the Mastermind drafts, the Workhorse fixes, the Devil’s Advocate checks every rupee and minute against fixed rules.',
-  faq: 'I am Tigada. I can plan an event from one sentence, test a change, run a Plan B drill, check budget risk, holidays and permissions, write the invite and the task list, and issue a plan passport.',
+  faq: 'I am Trishund. I can plan an event from one sentence, test a change, run a Plan B drill, check budget risk, holidays and permissions, write the invite and the task list, and issue a plan passport.',
 };
 
 const WITH_PLAN = [

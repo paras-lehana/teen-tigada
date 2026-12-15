@@ -65,8 +65,12 @@ describe('opening a plan by its ID', () => {
     expect(await within(bar).findByText('Saved')).toBeVisible();
     const link = within(bar).getByRole('link', { name: /Continue on WhatsApp/ });
     const message = new URL(link.getAttribute('href') ?? '').searchParams.get('text') ?? '';
-    expect(message.split('\n')[0]).toBe(`Tigada, open plan ${ID}`);
+    expect(message.split('\n')[0]).toBe(`Trishund, open plan ${ID}`);
     expect(message).toContain(`/?plan=${ID}`);
+    // WhatsApp's own logo, hidden from screen readers: the words stay the link's name.
+    const logo = link.querySelector('svg.whatsapp-logo');
+    expect(logo).toHaveAttribute('aria-hidden', 'true');
+    expect(logo?.querySelector('.whatsapp-logo__glyph')).not.toBeNull();
     expect(screen.getByRole('button', { name: /^Lock venue/i })).toHaveAttribute(
       'aria-pressed',
       'true',

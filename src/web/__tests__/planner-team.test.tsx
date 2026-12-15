@@ -18,7 +18,14 @@ import {
   mastermindTurn,
   workhorseTurn,
 } from '../planner/turns.js';
-import { HEALTH_REPLY, jsonResponse, renderApp, renderAt, stubFetch } from './helpers.js';
+import {
+  HEALTH_REPLY,
+  LAZY_PART_MS,
+  jsonResponse,
+  renderApp,
+  renderAt,
+  stubFetch,
+} from './helpers.js';
 import {
   advocateReply,
   approvePath,
@@ -123,7 +130,10 @@ describe('team room', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
 
     await user.click(within(nav).getByRole('link', { name: 'About' }));
-    expect(await screen.findByRole('heading', { level: 1, name: /works$/ })).toBeInTheDocument();
+    // About is a lazy chunk: under the full suite's load its import can outlast the default 1 s.
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /works$/ }, { timeout: LAZY_PART_MS }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Your event plan' })).not.toBeInTheDocument();
     await user.click(within(nav).getByRole('link', { name: 'Home' }));
 

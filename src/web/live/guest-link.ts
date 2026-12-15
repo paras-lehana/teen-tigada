@@ -22,7 +22,7 @@ const EVENT_PARAM = 'e';
 /**
  * The guest QR's link.
  * @example
- * guestLink('https://teen-tigada.lehana.in', guestId, facts); // 'https://…/guest?e=…#WzEsImNv…'
+ * guestLink('https://trishund.in', guestId, facts); // 'https://…/guest?e=…#WzEsImNv…'
  */
 export function guestLink(origin: string, guestId: string, facts: GuestFacts): string {
   const query = new URLSearchParams({ [EVENT_PARAM]: guestId });

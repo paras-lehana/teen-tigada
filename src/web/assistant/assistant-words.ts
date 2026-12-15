@@ -10,15 +10,16 @@ import type { ToolkitTab } from '../../core/schemas/index.js';
 import { SUBMIT_LABEL } from '../planner/labels.js';
 
 import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
+import { PRODUCT } from '../../core/product.js';
 
 export { ASSISTANT_NAME };
 /** The launcher bar's words from 768 px; its accessible name starts with them (WCAG 2.5.3). */
 export const LAUNCHER_BAR = `${ASSISTANT_NAME} · Online`;
-export const LAUNCHER_LABEL = `${LAUNCHER_BAR}: open the Teen Tigada assistant`;
+export const LAUNCHER_LABEL = `${LAUNCHER_BAR}: open the ${PRODUCT.name} assistant`;
 export const PANEL_SUBTITLE = 'Ask, plan, change, or talk';
 
 export const GREETING =
-  'Namaste! I am Tigada, the Teen Tigada assistant. I can fill the event form for you, plan an event, try a “what if”, run a Plan B drill, check your budget and dates, and write your invite. Type or talk, in English or Hindi.';
+  'Namaste! I am Trishund, your event assistant. I can fill the event form for you, plan an event, try a “what if”, run a Plan B drill, check your budget and dates, and write your invite. Type or talk, in English or Hindi.';
 
 /** Starter chips before a plan exists, and once the plan is on the page. */
 const START_CHIPS = [
@@ -76,7 +77,7 @@ export const BUSY_WORDS = [
 ] as const;
 export const BUSY_EVERY_MS = 1_700;
 /** What a screen reader hears once while the answer is on its way. */
-export const BUSY_ANNOUNCEMENT = 'Tigada is answering…';
+export const BUSY_ANNOUNCEMENT = `${ASSISTANT_NAME} is answering…`;
 
 export const TOO_MANY_QUESTIONS = 'Too many questions in a minute — try again shortly.';
 export const TOO_LONG_QUESTION = 'That question is too long. Keep it under 1,200 characters.';

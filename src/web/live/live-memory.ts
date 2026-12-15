@@ -7,9 +7,10 @@
  * strict browser), so every access is guarded and the page still works for this visit.
  */
 import { type LiveEventReply, liveMemorySchema } from '../../core/live/live-contracts.js';
+import { STORAGE_PREFIX } from '../../core/product.js';
 import type { EventDetails } from '../../core/schemas/index.js';
 
-const LIVE_MEMORY_KEY = 'teen-tigada:live-events';
+const LIVE_MEMORY_KEY = `${STORAGE_PREFIX}:live-events`;
 /** Events remembered on one device; an organiser runs a few at most. */
 const MAX_REMEMBERED_EVENTS = 8;
 

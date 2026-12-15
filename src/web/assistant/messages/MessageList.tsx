@@ -1,5 +1,5 @@
 /**
- * The conversation: the reader's questions, Tigada's answers, polite errors and the typing
+ * The conversation: the reader's questions, Trishund's answers, polite errors and the typing
  * bubble, in a polite live log.
  *
  * Responsibility: one list item per message (a voice question is marked as said, not typed);

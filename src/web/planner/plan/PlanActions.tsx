@@ -12,6 +12,7 @@
 import type { ReactElement } from 'react';
 import { PRODUCT } from '../../../core/product.js';
 import { Button } from '../../components/Button.js';
+import { WhatsAppLogo } from '../../components/WhatsAppLogo.js';
 import { downloadText } from '../../lib/download.js';
 import type { TrioResult } from '../orchestrate.js';
 import { calendarLink, whatsappLink } from './plan-links.js';
@@ -26,7 +27,6 @@ const ICON_PATHS = {
   copy: 'M9 9h11v12H9zM5 15H4V4h11v1',
   download: 'M12 3v12M7 10l5 5 5-5M4 20h16',
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
-  whatsapp: 'M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-4.8A8.5 8.5 0 1 1 20.5 12z',
   print: 'M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z',
 } as const;
 
@@ -40,7 +40,8 @@ function ActionIcon({ name }: { readonly name: keyof typeof ICON_PATHS }): React
 
 interface ExternalActionProps {
   readonly href: string;
-  readonly icon: keyof typeof ICON_PATHS;
+  /** A line icon, or WhatsApp's own logo. */
+  readonly icon: keyof typeof ICON_PATHS | 'whatsapp';
   /** Plain words only: the icon before them and the new-tab note after them complete the label. */
   readonly children: string;
 }
@@ -49,7 +50,7 @@ interface ExternalActionProps {
 function ExternalAction({ href, icon, children }: ExternalActionProps): ReactElement {
   return (
     <a className="button button--secondary" href={href} target="_blank" rel="noopener noreferrer">
-      <ActionIcon name={icon} />
+      {icon === 'whatsapp' ? <WhatsAppLogo /> : <ActionIcon name={icon} />}
       {children}
       <span className="visually-hidden"> (opens in a new tab)</span>
     </a>

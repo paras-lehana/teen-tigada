@@ -36,7 +36,7 @@ export function calendarLink(result: TrioResult): string {
 /**
  * The WhatsApp share link with the plan's message filled in; `siteUrl` is where it was planned.
  * @example
- * whatsappLink(result, 'https://teen-tigada.lehana.in'); // 'https://wa.me/?text=College%20fest%20on%20…'
+ * whatsappLink(result, 'https://trishund.in'); // 'https://wa.me/?text=College%20fest%20on%20…'
  */
 export function whatsappLink(result: TrioResult, siteUrl: string): string {
   return whatsappShareLink(shareSummary(result, siteUrl));

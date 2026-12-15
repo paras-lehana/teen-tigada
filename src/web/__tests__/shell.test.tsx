@@ -38,7 +38,7 @@ describe('404 page', () => {
     const user = userEvent.setup();
     renderApp('/no-such-page');
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
-    expect(document.title).toBe(`Page not found · ${PRODUCT.name}`);
+    expect(document.title).toBe(`Page not found · ${PRODUCT.fullName}`);
 
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: /home page/ }));
     expect(screen.getByLabelText('Event type')).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('about page', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Version 0.1.0.')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/health', expect.anything());
-    expect(document.title).toBe(`About · ${PRODUCT.name}`);
+    expect(document.title).toBe(`About · ${PRODUCT.fullName}`);
   });
 
   it('says plainly when no model is set up', async () => {

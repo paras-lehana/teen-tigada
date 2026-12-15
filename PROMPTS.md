@@ -1,9 +1,9 @@
-# How we prompted Teen Tigada
+# How we prompted Trishund AI - Event Manager
 
 We started from the user's job, not the agents: someone with a budget, a date and a guest count who needs a plan they
 can trust. We wrote the shapes every agent hands to the next before any feature code, gave each part of the app one
 clear prompt, and made the "checking" agent half code, half AI, so the hard mistakes are caught by rules that cannot
-be talked out of them. Prompts are shown in order, lightly edited for readability; references to our own tooling are
+be talked out of them. The app was called Teen Tigada until 15 December, so earlier prompts use that name. Prompts are shown in order, lightly edited for readability; references to our own tooling are
 written out in full. We started from our own generic starter kit (project setup, security headers, test harness, AI
 gateway client); everything specific to this problem was built during the event. Tools: Claude Code to write and test the code; inside the app, Gemini (on Vertex AI, with the Gemini API free tier as
 failover) and Sarvam AI for voice.
@@ -33,6 +33,7 @@ failover) and Sarvam AI for voice.
 | 19  | 15 Dec     | The testers' findings: edits, event day, speed  | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
 | 20  | 15 Dec     | Round two: change the programme, find anything  | [18](#18-round-two-change-the-programme-find-anything)                        |
 | 21  | 15 Dec     | One plan on the website and on WhatsApp         | [19](#19-one-plan-on-the-website-and-on-whatsapp)                             |
+| 22  | 15 Dec     | A new name, its own address, the WhatsApp logo  | [20](#20-a-new-name-its-own-address-and-the-whatsapp-logo)                    |
 
 ## 1. Understanding the problem
 
@@ -809,22 +810,53 @@ IDs for one plan would confuse everyone.
 | Browser checks with accessibility scans          | 56            | 58                      |
 | Source lines (TypeScript and CSS, without tests) | 36,153        | 37,704                  |
 
+## 20. A new name, its own address and the WhatsApp logo
+
+**Goal:** the product got a name of its own and a domain to match. Everything a person sees had to change with it,
+without losing anything people had already saved or shared.
+
+**Prompt**
+
+```text
+We bought trishund.in. Host the app there as its main address and keep the old address working. Use the real WhatsApp
+logo on every "send to WhatsApp" option. The name is now Trishund AI - Event Manager: use it everywhere instead of
+Teen Tigada.
+```
+
+**What came back:** one place for the name (`src/core/product.ts`) already fed the titles, share texts and the model's
+rules, so most of the rename was one line; the rest was copy written around the old saying, which needed new words, not
+a search and replace. Trishund means "three trunks": the line above the headline now reads "three trunks, one wise
+head", and the closing band strikes out the second "तीन" in "तीन सूंड, तीन सोच" for "एक": three agents, one mind. The
+assistant is now Trishund, and the WhatsApp group still understands its old name, because people type what they are used
+to. What a visitor saved in the browser keeps its old key, so nobody loses a theme, a chat or a plan, and every plan ID
+still opens. The logo is WhatsApp's own glyph in white on its green, so it reads the same on light, dark and coloured
+buttons; the words beside it stay the button's name for screen readers.
+
+| Measure                                          | 0.7.0                             | 0.8.0                                 |
+| ------------------------------------------------ | --------------------------------- | ------------------------------------- |
+| Main address                                     | teen-tigada.lehana.in             | trishund.in (the old one still works) |
+| WhatsApp actions with the real logo              | 0 of 5 (three had a drawn bubble) | 5 of 5                                |
+| Names the WhatsApp group answers to              | Tigada                            | Trishund, Trishund AI, त्रिशुंड, Tigada  |
+| Unit tests (core, server, web)                   | 896, 277, 316                     | 898, 282, 316                         |
+| Browser checks with accessibility scans          | 58                                | 58                                    |
+| Source lines (TypeScript and CSS, without tests) | 37,704                            | 37,777                                |
+
 ## Prompts inside the app
 
 The app's own prompts are part of the product, so they are shown as they are. The three agents' prompts live in
-[`src/core/planner/prompts.ts`](src/core/planner/prompts.ts), Tigada's router in
+[`src/core/planner/prompts.ts`](src/core/planner/prompts.ts), Trishund's router in
 [`src/core/assistant/router.ts`](src/core/assistant/router.ts) and the Solo plan in
 [`src/core/tools/arena.ts`](src/core/tools/arena.ts); in each, the user's notes (and any plan or issue the
 browser sends back) are cleaned of personal details and fenced as data with a fresh marker per request, and the reply
 must match a fixed JSON shape before code checks it.
 
-| Job              | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mastermind       | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                                                                                                                                       |
-| Workhorse        | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue                                                                                                                  |
-| Devil's Advocate | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                                                                                                                                       |
-| Tigada's router  | `POST /api/assistant/chat`  | One tool per message with its arguments, never a number the tool will compute, and a lead line that says what it is doing, never the result; events and Teen Tigada only, other topics declined in one line; the reply in the person's language (Hinglish in Roman letters); the thread and the message fenced as data; the reply's length set by where it is read (chat, voice, WhatsApp, API) |
-| Solo plan        | `POST /api/arena/solo`      | Deliberately one plain line ("plan this event in one reply") and none of the trio's rules, so the arena compares the trio with a plain AI call; both plans are then scored by the same 13 rules                                                                                                                                                                                                 |
+| Job               | Route                       | What the prompt makes sure of                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mastermind        | `POST /api/trio/mastermind` | 3 to 6 steps covering the schedule, the budget and the checklist; the event's facts, India's date today and the days left                                                                                                                                                                                                                                                                       |
+| Workhorse         | `POST /api/trio/workhorse`  | Whole rupees adding up exactly to the budget, at least 5% contingency, the food floor per guest, 24-hour times, the 22:00 outdoor rule, a budget line for every paid item, a meal across lunch or dinner, no invented names; for a fix, the previous plan and every open issue                                                                                                                  |
+| Devil's Advocate  | `POST /api/trio/advocate`   | Soft risks only (the rules own every number and the budget's size), at most four, no figure that is not in the facts or the plan, weather from the month only, allergies only when the notes mention food                                                                                                                                                                                       |
+| Trishund's router | `POST /api/assistant/chat`  | One tool per message with its arguments, never a number the tool will compute, and a lead line that says what it is doing, never the result; events and Trishund AI only, other topics declined in one line; the reply in the person's language (Hinglish in Roman letters); the thread and the message fenced as data; the reply's length set by where it is read (chat, voice, WhatsApp, API) |
+| Solo plan         | `POST /api/arena/solo`      | Deliberately one plain line ("plan this event in one reply") and none of the trio's rules, so the arena compares the trio with a plain AI call; both plans are then scored by the same 13 rules                                                                                                                                                                                                 |
 
 The Devil's Advocate's rules, as the code sends them:
 

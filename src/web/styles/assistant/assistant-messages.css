@@ -2,7 +2,7 @@
  * The assistant's conversation: bubbles, the typing bubble, tool cards, chips, "Try these",
  * the action line and the small tools under an answer.
  *
- * Responsibility: who said what is shown by side, shape and a hidden "You asked / Tigada says"
+ * Responsibility: who said what is shown by side, shape and a hidden "You asked / Trishund says"
  * (not colour alone); a card's tone is a word as well as a border colour; every text sits on a
  * surface from tokens.css's contrast table, so it passes in every palette and both modes.
  * Boundary: reads tokens.css only; the frame is assistant.css, the provenance badge feedback.css.

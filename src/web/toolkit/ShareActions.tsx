@@ -10,6 +10,7 @@
 import type { ReactElement } from 'react';
 import { Button } from '../components/Button.js';
 import { downloadText } from '../lib/download.js';
+import { WhatsAppLogo } from '../components/WhatsAppLogo.js';
 import { ToolIcon } from './ToolIcon.js';
 
 export interface ShareActionsProps {
@@ -58,7 +59,7 @@ export function ShareActions({
           target="_blank"
           rel="noopener noreferrer"
         >
-          <ToolIcon name="whatsapp" />
+          <WhatsAppLogo />
           Send on WhatsApp <span className="visually-hidden">({what}, opens in a new tab)</span>
         </a>
       ) : null}

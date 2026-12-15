@@ -16,7 +16,7 @@ import { Button } from '../components/Button.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { useOptionalPlannerSession } from '../planner/planner-session.js';
 import { CopyButton } from '../toolkit/b/KitActions.js';
-import { ToolIcon } from '../toolkit/ToolIcon.js';
+import { WhatsAppLogo } from '../components/WhatsAppLogo.js';
 import type { SaveStatus } from './plan-sync.js';
 
 const SAVE_STATUS_WORDS: Readonly<Record<SaveStatus, string>> = {
@@ -74,7 +74,7 @@ export function PlanIdBar({ headingLevel, onNotice }: PlanIdBarProps): ReactElem
             target="_blank"
             rel="noopener noreferrer"
           >
-            <ToolIcon name="whatsapp" />
+            <WhatsAppLogo />
             Continue on WhatsApp
             <span className="visually-hidden"> (opens in a new tab)</span>
           </a>
@@ -98,8 +98,8 @@ export function PlanIdBar({ headingLevel, onNotice }: PlanIdBarProps): ReactElem
         <details className="plan-id__more">
           <summary>How it works, and who can open it</summary>
           <p>
-            On WhatsApp, pick the group where Tigada is and send the message: Tigada opens this plan
-            there. On another phone or computer, type the ID on this site. It is one plan, so a
+            On WhatsApp, pick the group where Trishund is and send the message: Trishund opens this
+            plan there. On another phone or computer, type the ID on this site. It is one plan, so a
             change on one side shows up on the other within seconds.
           </p>
           <p>

@@ -58,7 +58,7 @@ describe('the prerender’s page head', () => {
       await screen.findByRole('heading', { level: 1 }, { timeout: LAZY_PART_MS });
       const head = collected.at(-1);
       expect(head?.url).toBe(`${SITE_URL}${path}`);
-      expect(head?.title).toMatch(new RegExp(` · ${PRODUCT.name}$`));
+      expect(head?.title).toMatch(new RegExp(` · ${PRODUCT.fullName}$`));
       expect(head?.description).not.toBe(PRODUCT.pitch);
       expect(head?.description.length).toBeGreaterThanOrEqual(DESCRIPTION_MIN);
       expect(head?.description.length).toBeLessThanOrEqual(DESCRIPTION_MAX);

@@ -1,5 +1,5 @@
 /**
- * What the assistant knows about Teen Tigada itself: the facts it may quote and the tools it has.
+ * What the assistant knows about Trishund AI itself: the facts it may quote and the tools it has.
  *
  * Responsibility: the product facts (what it does, the three agents, the tested rules, limits,
  * privacy, the AI behind it, every toolkit feature) as short lines the prompt prints and the
@@ -25,7 +25,7 @@ import {
 } from '../schemas/planner.js';
 
 /** The assistant's name in every door. */
-export const ASSISTANT_NAME = 'Tigada';
+export const ASSISTANT_NAME = 'Trishund';
 
 const EVENT_KINDS_TEXT = EVENT_TYPES.map((type) => EVENT_TYPE_LABELS[type].toLowerCase()).join(
   ', ',
@@ -33,7 +33,8 @@ const EVENT_KINDS_TEXT = EVENT_TYPES.map((type) => EVENT_TYPE_LABELS[type].toLow
 
 /** Facts about the product; the only things the assistant may say about it. */
 export const PRODUCT_FACTS: readonly string[] = [
-  `${PRODUCT.name} (${SITE_URL}): ${PRODUCT.pitch}`,
+  `${PRODUCT.fullName} (${SITE_URL}): ${PRODUCT.pitch}`,
+  'The name Trishund means “three trunks”: three agents work as one head, so the plan comes out right.',
   'Three agents: the Mastermind splits the job into steps, the Workhorse builds the schedule, budget split and checklist, and the Devil’s Advocate checks the draft and sends it back.',
   `The Devil’s Advocate runs ${String(RULE_CHECKS.length)} tested code rules and can send a plan back up to ${String(MAX_FIX_ROUNDS)} times. Code, not the AI, has the last word on money, dates and times.`,
   `The budget lines must add up to exactly the budget, at least ${formatPercent(MIN_CONTINGENCY_SHARE)} stays spare, and food gets enough per guest.`,
@@ -72,7 +73,7 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
     'The saved plan’s ID and carrying on elsewhere: "what is my plan ID", "send this to WhatsApp", "continue on the website / my phone", "save my plan". No args.',
   arena: 'Compare one plain AI prompt with the three agents, or "why three agents". No args.',
   explain_rules: 'What the rules check, why a plan was sent back, the 10 PM rule. args: topic.',
-  faq: 'Anything else about Teen Tigada (how it works, privacy, cost, AI, languages) or small talk. No tool work.',
+  faq: 'Anything else about Trishund AI (how it works, privacy, cost, AI, languages) or small talk. No tool work.',
 };
 
 /** The tools that need a finished plan on the page (or earlier in the chat). */

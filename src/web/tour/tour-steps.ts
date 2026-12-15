@@ -79,7 +79,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
     target: 'hero',
-    title: 'Teen Tigada in two minutes',
+    title: 'Trishund AI in two minutes',
     dock: 'bottom',
     body: 'Three AI agents plan your event and check each other’s work. This tour fills a sample, runs the agents on the live site and opens every tool. Press Next, or Escape to leave at any time.',
   },
@@ -93,9 +93,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'form',
     target: 'form',
     title: 'Your event in four answers',
-    body: 'The tour filled the college fest sample: 300 guests, ₹1,50,000, outdoors. Type your own, pick a sample, or tell Tigada in one sentence and it fills this form for you.',
+    body: 'The tour filled the college fest sample: 300 guests, ₹1,50,000, outdoors. Type your own, pick a sample, or tell Trishund in one sentence and it fills this form for you.',
     bodyIfPlanned:
-      'Your own plan is already on the page, so the tour uses it. Type a new event here any time, pick a sample, or tell Tigada in one sentence and it fills this form for you.',
+      'Your own plan is already on the page, so the tour uses it. Type a new event here any time, pick a sample, or tell Trishund in one sentence and it fills this form for you.',
     action: { kind: 'fill_sample' },
   },
   {
@@ -120,9 +120,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
     body: 'Every message to the assistant passes a shield before any AI reads it: prompt injection and impossible numbers are stopped and counted. Try an attack here after the tour.',
   },
   {
-    id: 'tigada',
-    target: 'tigada',
-    title: 'Tigada, one assistant everywhere',
+    id: 'assistant',
+    target: 'assistant',
+    title: 'Trishund, one assistant everywhere',
     body: 'Ask in plain words: “what if 100 more people come?”, “it’s raining, what now?”. Type or talk in English or Hindi. The same assistant answers in our WhatsApp group and through an API.',
   },
   {
@@ -157,6 +157,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'done',
     target: 'form',
     title: 'Your turn',
-    body: 'Change the sample or type your own event, then press “Plan my event”, or just ask Tigada. You can take this tour again from the header.',
+    body: 'Change the sample or type your own event, then press “Plan my event”, or just ask Trishund. You can take this tour again from the header.',
   },
 ];

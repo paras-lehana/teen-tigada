@@ -51,7 +51,7 @@ class FakeRecorder extends EventTarget {
 }
 
 const trackStop = vi.fn();
-const created = vi.fn(() => 'blob:tigada');
+const created = vi.fn(() => 'blob:trishund');
 const revoked = vi.fn();
 
 function stubVoiceApis(): void {

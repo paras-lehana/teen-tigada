@@ -125,7 +125,7 @@ describe('assistant: asking', () => {
     await askTyped(user, 'Will we stay in budget?');
 
     expect(await screen.findByText(BUSY_WORDS[0])).toBeInTheDocument();
-    expect(screen.getByText('Tigada is answering…')).toHaveClass('visually-hidden');
+    expect(screen.getByText('Trishund is answering…')).toHaveClass('visually-hidden');
     answer(jsonResponse(replyFixture({ reply: 'Yes, with ₹6,000 to spare.' })));
     expect(await screen.findByText('Yes, with ₹6,000 to spare.')).toBeInTheDocument();
     expect(screen.queryByText(BUSY_WORDS[0])).not.toBeInTheDocument();

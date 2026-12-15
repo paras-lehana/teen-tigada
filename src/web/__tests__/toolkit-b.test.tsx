@@ -73,6 +73,7 @@ describe('event kit tab', () => {
     const share = screen.getByRole('link', { name: /Share on WhatsApp/ });
     expect(share).toHaveAttribute('href', whatsappShareLink(kit.invite));
     expect(share).toHaveAttribute('target', '_blank');
+    expect(share.querySelector('svg.whatsapp-logo')).not.toBeNull();
   });
 
   it('re-runs the kit with the name, host and place the reader types', async () => {

@@ -10,6 +10,7 @@
 import { z } from 'zod';
 import { isPastDate } from '../../core/dates.js';
 import { planIdSchema } from '../../core/plans/plan-contracts.js';
+import { STORAGE_PREFIX } from '../../core/product.js';
 import {
   BUDGET_CATEGORIES,
   eventDetailsSchema,
@@ -19,7 +20,7 @@ import {
 import { reviewEdited } from '../../core/tools/edits/plan-edit.js';
 import type { SavedRef, TrioResult } from './orchestrate.js';
 
-const SAVED_PLAN_KEY = 'teen-tigada:last-plan';
+const SAVED_PLAN_KEY = `${STORAGE_PREFIX}:last-plan`;
 
 const savedPlanSchema = z.object({
   event: eventDetailsSchema,

@@ -8,7 +8,7 @@
  * try/catch; a blocked store only means the choice is forgotten after this visit. The picker's
  * markup is theme/ThemePicker.tsx; main.tsx applies the saved choices before the first paint.
  */
-import { PRODUCT } from '../../core/product.js';
+import { STORAGE_PREFIX } from '../../core/product.js';
 
 export type Theme = 'light' | 'dark';
 /** The reader's light/dark choice; 'system' follows the device. */
@@ -28,8 +28,8 @@ export type Palette = (typeof PALETTE_IDS)[number];
 export const DEFAULT_PALETTE: Palette = 'marigold';
 
 /** Namespaced by the product slug, so another app on the same origin never shares the key. */
-export const THEME_STORAGE_KEY = `${PRODUCT.slug}:theme`;
-export const PALETTE_STORAGE_KEY = `${PRODUCT.slug}:palette`;
+export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}:theme`;
+export const PALETTE_STORAGE_KEY = `${STORAGE_PREFIX}:palette`;
 
 function readKey(key: string): string | null {
   try {

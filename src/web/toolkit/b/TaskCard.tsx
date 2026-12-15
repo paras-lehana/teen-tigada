@@ -12,6 +12,7 @@ import { whatsappShareLink } from '../../../core/integrations/google-links.js';
 import { PRODUCT } from '../../../core/product.js';
 import type { EventDetails } from '../../../core/schemas/index.js';
 import { type EventTask, TASK_STATUSES, reminderText } from '../../../core/tools/tasks.js';
+import { WhatsAppLogo } from '../../components/WhatsAppLogo.js';
 import { formatDueDay } from '../../lib/day-format.js';
 import { NewTabLink } from './KitActions.js';
 import { taskCalendarLink } from './share-text.js';
@@ -108,6 +109,7 @@ export function TaskCard(props: TaskCardProps): ReactElement {
       </div>
       <div className="button-row">
         <NewTabLink href={whatsappShareLink(reminderText(task, event))}>
+          <WhatsAppLogo />
           Remind on WhatsApp<span className="visually-hidden">: “{task.title}”</span>
         </NewTabLink>
         <a

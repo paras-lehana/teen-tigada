@@ -53,8 +53,8 @@ test.describe('the toolkit', () => {
 
   test('opens the matching tool when the assistant is asked', async ({ page }) => {
     await runSample(page);
-    await page.getByRole('button', { name: /open the teen tigada assistant$/i }).click();
-    const input = page.getByRole('textbox', { name: /^ask tigada$/i });
+    await page.getByRole('button', { name: /open the trishund ai assistant$/i }).click();
+    const input = page.getByRole('textbox', { name: /^ask trishund$/i });
     await input.fill('It’s raining — what now?');
     await input.press('Enter');
     await expect(toolTab(page, 'Plan B drill')).toHaveAttribute('aria-selected', 'true', {

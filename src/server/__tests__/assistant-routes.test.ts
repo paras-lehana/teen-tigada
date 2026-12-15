@@ -76,7 +76,7 @@ describe('POST /api/assistant/chat', () => {
       action: {
         type: 'apply_change',
         change: { kind: 'guests', guests: EVENT.guests + 50 },
-        label: 'Tigada: What if 50 more guests come?',
+        label: 'Trishund: What if 50 more guests come?',
       },
     });
   });

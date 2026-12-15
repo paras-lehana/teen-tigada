@@ -119,7 +119,7 @@ describe('one plan on the website and on WhatsApp', () => {
 
   it('opens by its ID, changes under the same ID, and undoes', async () => {
     const { plans, plan, say } = setUp();
-    const opened = await say(`Tigada, open plan ${plan.id}`);
+    const opened = await say(`Trishund, open plan ${plan.id}`);
     expect(opened.reply).toMatchObject({ planId: plan.id, provenance: { reason: 'not_needed' } });
     expect(opened.reply.card?.title).toContain('50 guests');
     const changed = await say('50 more guests', opened.memory);

@@ -11,7 +11,7 @@ import type { Page } from '@playwright/test';
 import { ROUTES, UI, blockingViolationsInEachScheme, expect, test } from './helpers.js';
 
 const TOUR = /^demo tour$/i;
-const FIRST = 'Teen Tigada in two minutes';
+const FIRST = 'Trishund AI in two minutes';
 
 function tourCard(page: Page, title: string) {
   return page.getByRole('dialog', { name: title });

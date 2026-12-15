@@ -15,7 +15,7 @@ export function Footer(): ReactElement {
       <div className="site-footer__inner container">
         <div>
           <p>
-            <strong>{PRODUCT.name}</strong>: {PRODUCT.pitch}
+            <strong>{PRODUCT.fullName}</strong>: {PRODUCT.pitch}
           </p>
           <p>
             Information, not advice. The AI drafts; code checks every answer, and each one says who

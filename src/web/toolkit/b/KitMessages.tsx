@@ -10,6 +10,7 @@ import type { ReactElement } from 'react';
 import { formatInr } from '../../../core/format.js';
 import { whatsappShareLink } from '../../../core/integrations/google-links.js';
 import type { EventKit } from '../../../core/tools/event-kit.js';
+import { WhatsAppLogo } from '../../components/WhatsAppLogo.js';
 import { CopyButton, NewTabLink } from './KitActions.js';
 import { emailText, mailtoLink } from './share-text.js';
 
@@ -31,7 +32,10 @@ export function InvitePart({ kit, onNotice }: KitPartProps): ReactElement {
           onNotice={onNotice}
           primary
         />
-        <NewTabLink href={whatsappShareLink(kit.invite)}>Share on WhatsApp</NewTabLink>
+        <NewTabLink href={whatsappShareLink(kit.invite)}>
+          <WhatsAppLogo />
+          Share on WhatsApp
+        </NewTabLink>
       </div>
     </details>
   );

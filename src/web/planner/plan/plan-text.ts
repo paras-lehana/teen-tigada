@@ -52,7 +52,7 @@ function verdictLines(result: TrioResult): readonly string[] {
 /**
  * The whole plan as text.
  * @example
- * planToText(result).split('\n')[0]; // 'Teen Tigada: College fest plan'
+ * planToText(result).split('\n')[0]; // 'Trishund AI: College fest plan'
  */
 export function planToText(result: TrioResult): string {
   const { event, plan, today } = result;
@@ -99,7 +99,7 @@ export function planToText(result: TrioResult): string {
  * open it too), the day's schedule, the budget split and where the plan stands. The most useful
  * lines come first, because a long message is trimmed from the end to fit a link.
  * @example
- * shareSummary(result, 'https://teen-tigada.lehana.in').split('\n')[0];
+ * shareSummary(result, 'https://trishund.in').split('\n')[0];
  * // 'College fest on Wed, 30 Dec 2026: 300 guests, ₹1,50,000 budget.'
  */
 export function shareSummary(result: TrioResult, siteUrl: string): string {

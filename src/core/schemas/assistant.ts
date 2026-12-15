@@ -1,7 +1,7 @@
 /**
  * Assistant contracts: what the chat, the voice bot and the WhatsApp door send and get back.
  *
- * Responsibility: one zod schema per hand-off of the site's assistant ("Tigada"): a question with
+ * Responsibility: one zod schema per hand-off of the site's assistant ("Trishund"): a question with
  * the recent thread and what is on the page, and an answer with an optional card, an action the
  * page may take (fill the form, open a toolkit tab), suggested next questions and provenance.
  * The web's widget, the server's routes and the authenticated tool API all read these.

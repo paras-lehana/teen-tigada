@@ -17,7 +17,7 @@ test.describe('a plan carried to another device', () => {
     expect(id).toMatch(ID_WORDS);
     const whatsapp = bar.getByRole('link', { name: /Continue on WhatsApp/ });
     const message = new URL((await whatsapp.getAttribute('href')) ?? '').searchParams.get('text');
-    expect(message?.split('\n')[0]).toBe(`Tigada, open plan ${id}`);
+    expect(message?.split('\n')[0]).toBe(`Trishund, open plan ${id}`);
 
     const other = await browser.newContext();
     const second = await other.newPage();

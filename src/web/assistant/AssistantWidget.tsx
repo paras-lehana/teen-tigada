@@ -1,5 +1,5 @@
 /**
- * Tigada, the site's assistant: the launcher in the bottom-right corner and its chat panel.
+ * Trishund, the site's assistant: the launcher in the bottom-right corner and its chat panel.
  *
  * Responsibility: own the open state, the voice language and the conversation (use-assistant.ts,
  * so a question in flight survives closing the panel); move focus to the panel's input on open
@@ -72,7 +72,7 @@ export function AssistantWidget(): ReactElement {
           fallback={
             <div id={panelId} className="assistant-panel">
               <div className="assistant-panel__body">
-                <LoadingState label="Opening Tigada…" announce />
+                <LoadingState label="Opening Trishund…" announce />
               </div>
             </div>
           }

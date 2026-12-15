@@ -122,7 +122,7 @@ export function collectLogs(now: () => number = () => START_MS): LogSink {
 
 /** A temporary web build: index.html and one fingerprinted asset. */
 export function webBuild(): { readonly dir: string; readonly html: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'teen-tigada-web-'));
+  const dir = mkdtempSync(join(tmpdir(), 'trishund-web-'));
   mkdirSync(join(dir, 'assets'));
   const html = '<!doctype html><title>Test shell</title><div id="root"></div>';
   writeFileSync(join(dir, 'index.html'), html);
@@ -137,7 +137,7 @@ export function makeConfig(
 ): ServerConfig {
   const config = loadConfig({ ...env, WEB_DIST_DIR: webDistDir });
   return webDistDir === ''
-    ? { ...config, webDistDir: join(tmpdir(), 'teen-tigada-no-web-build') }
+    ? { ...config, webDistDir: join(tmpdir(), 'trishund-no-web-build') }
     : config;
 }
 

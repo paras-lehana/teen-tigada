@@ -1,9 +1,36 @@
 # Changelog
 
-All notable changes to Teen Tigada are recorded here. The format follows
+All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7.0) are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
+
+## [0.8.0] - 2026-12-15
+
+A new name and its own address: **Trishund AI - Event Manager**, at **https://trishund.in**.
+
+### Changed
+
+- **The product is now Trishund AI - Event Manager**, and the assistant is **Trishund**: the header, page titles, share
+  texts, file names, the tour, the chat, the WhatsApp answers and the model's rules all use the new name. Trishund means
+  "three trunks": three agents that work as one head. The closing band's Hindi line now reads "तीन सूंड, ~~तीन~~ एक
+  सोच" (three trunks, one mind).
+- **https://trishund.in is the main address**: canonical links, the sitemap, share links, plan links and the links in
+  WhatsApp answers point there. `www.trishund.in` goes to it, and the old addresses still serve the same app.
+- **The real WhatsApp logo** (WhatsApp's own glyph on its green) on every "send to WhatsApp" action: Continue on
+  WhatsApp, Share on WhatsApp under the plan, Send on WhatsApp in the toolkit, the invite and the task reminders.
+- In the WhatsApp group, a message may start with "Trishund", "Trishund AI" or the old name "Tigada": all three are
+  taken off before the question is read.
+
+### Fixed
+
+- Two web tests could fail now and then when a lazily loaded page took more than a second to arrive under
+  the full suite's load; every `findBy…` now waits up to 3 s by default.
+
+### Kept
+
+- Everything a visitor saved in the browser before the rename (theme, chat, last plan, task ticks) and every plan ID
+  (`TT-…`) still opens.
 
 ## [0.7.0] - 2026-12-15
 

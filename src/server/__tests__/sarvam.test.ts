@@ -40,12 +40,12 @@ describe('createSarvamClient', () => {
   });
 
   it('transcribes with saaras in code-mix mode, the file named for its type', async () => {
-    const { seen, fetchFn } = scripted(json({ transcript: ' Tigada, plan a fest ' }));
+    const { seen, fetchFn } = scripted(json({ transcript: ' Trishund, plan a fest ' }));
     const heard = await createSarvamClient(KEYS, fetchFn).transcribe(
       AUDIO,
       'audio/ogg; codecs=opus',
     );
-    expect(heard).toEqual({ ok: true, value: 'Tigada, plan a fest' });
+    expect(heard).toEqual({ ok: true, value: 'Trishund, plan a fest' });
     expect(seen[0]?.url).toBe(`${SARVAM_URL}/speech-to-text`);
     expect(seen[0]?.key).toBe('key-one');
     const form = seen[0]?.body;

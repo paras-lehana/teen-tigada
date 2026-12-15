@@ -48,7 +48,7 @@ export function HomePage(): ReactElement {
     <div className="home">
       <section className="hero no-print" aria-labelledby="hero-title" {...tourTarget('hero')}>
         <div className="hero__copy">
-          <p className="hero__eyebrow">Teen tigada, kaam bigada? Not this time.</p>
+          <p className="hero__eyebrow">Trishund: three trunks, one wise head.</p>
           <h1 id="hero-title" className="hero__title">
             Plan your event with <span className="hero__mark">three AI agents</span> that check each
             other

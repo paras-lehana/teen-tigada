@@ -1,19 +1,21 @@
-# Teen Tigada: three AI agents, one checked event plan
+# Trishund AI - Event Manager: three AI agents, one checked event plan
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.7.0 · live: **https://teen-tigada.lehana.in** · health: https://teen-tigada.lehana.in/api/health
+Version 0.8.0 · live: **https://trishund.in** · health: https://trishund.in/api/health
+
+Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
 ## What's new here
 
-The old saying goes _"teen tigada, kaam bigada"_: three people spoil the work. Here three agents check each other, so
-the work comes out right. Most AI planners ask one model for a plan and trust it. In Teen Tigada the **Devil's
+Trishund means "three trunks": three heads would mean three opinions, but here three agents work as one head and check
+each other, so the plan comes out right. Most AI planners ask one model for a plan and trust it. In Trishund AI the **Devil's
 Advocate is half calculator, half critic**: tested rules in code catch the mistakes that can be checked with certainty
 (a budget that does not add up, clashing timings, tasks already too late, loudspeakers after 10 PM outdoors), and
 Gemini adds the risks that need judgement (weather, permissions, food, your notes). You **watch** the team work: every
 turn, every objection, who raised it (code or AI) and every fix appears live in the team room.
 
-Once the plan is checked, it keeps working for you. **Tigada**, the assistant in the corner, fills the form from one
+Once the plan is checked, it keeps working for you. **Trishund**, the assistant in the corner, fills the form from one
 sentence ("college fest for 300 on ₹2 lakh, 20 Jan 2027"), starts the trio when you say yes, and answers "what if 100
 more people come?" or "it's raining, what now?" with the right tool. It speaks English, Hindi and Hinglish, by text or
 by voice. Under every plan a **toolkit** tests it: what if, Plan B drills, budget risk, a festival and permissions
@@ -28,16 +30,16 @@ the dashboard. A **plan menu** (a sidebar on a computer, "Go to" on a phone) lis
 plan is kept on your own device.
 
 One plan, everywhere: every plan is saved under a short **plan ID** (like `TT-7K4M-92QX`). Press **Continue on
-WhatsApp** and Tigada opens the same plan in the group; a plan made there comes back with its ID and a link, and opens
+WhatsApp** and Trishund opens the same plan in the group; a plan made there comes back with its ID and a link, and opens
 on the website or any other phone. It is one live plan: a change on one side shows up on the other within seconds, the
 two never overwrite each other, and each can undo.
 
 ## Try it in 30 seconds
 
-Short on time? Open **https://teen-tigada.lehana.in/?tour** (or press **Demo tour** in the header): a 19-step guided
+Short on time? Open **https://trishund.in/?tour** (or press **Demo tour** in the header): a 19-step guided
 tour lights up each part in turn, fills a sample, runs the three agents on the live site and opens every tool.
 
-1. Open **https://teen-tigada.lehana.in** (a phone works).
+1. Open **https://trishund.in** (a phone works).
 2. Press **College fest** (or **Workshop**, **Birthday party**) to fill the form (it does not run), or type your own event.
 3. Press **Plan my event**. Watch Mastermind split the work, Workhorse draft the plan and the Devil's Advocate
    send it back with problems until it approves. Every turn says who wrote it ("… with Gemini · model · seconds", or
@@ -47,13 +49,13 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 5. Press **Event day** in the header, then **Try it with a sample party**, and type "guests want the games till 8 pm".
 6. Under a finished plan, copy the **plan ID** and type it into **Have a plan ID?** on your phone: the same plan opens,
    and a change on either device shows up on the other.
-7. Open **Tigada** (bottom right) and type or say "What if 100 more people come?" or "It's raining, what now?". The
+7. Open **Trishund** (bottom right) and type or say "What if 100 more people come?" or "It's raining, what now?". The
    answer arrives as a card and the matching toolkit tab opens under your plan. **Try these** in the chat lists one
    question per tool.
 
 ```bash
-curl -s https://teen-tigada.lehana.in/api/health
-# {"status":"ok","version":"0.7.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+curl -s https://trishund.in/api/health
+# {"status":"ok","version":"0.8.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -66,7 +68,7 @@ curl -s https://teen-tigada.lehana.in/api/health
 | Needs your decision | Problems only you can solve (a budget too small for the guests, a date too close) are shown to you, not hidden                         | Code                                                            |
 | Ready to use        | Checklist with real dates, copy, download, Google Calendar, WhatsApp, print                                                            | Code                                                            |
 
-The toolkit under every plan (and every tool is also one question to Tigada):
+The toolkit under every plan (and every tool is also one question to Trishund):
 
 | Tool            | What it does for you                                                                                                                                                  | Who decides                                      |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -80,7 +82,7 @@ The toolkit under every plan (and every tool is also one question to Tigada):
 | Plan passport   | A fingerprint and QR code; the link re-runs every check in the reader's own browser                                                                                   | Code                                             |
 | Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                             | Code screens first; Gemini never sees the attack |
 
-Tigada everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group that is
+Trishund everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group that is
 its chat (every message and voice note gets an answer, no tag needed) and `POST /api/v1/chat` or
 `POST /api/v1/tools/:name` with a key. Six background palettes (Marigold, Peacock, Mehendi, Rangoli, Midnight, Paper)
 in light, dark or your device's choice.
@@ -92,7 +94,7 @@ classic mistakes (overspending, clashing timings, forgotten items) show up too l
 does not catch its own mistakes. The problem statement asks for three agents, **Mastermind, Workhorse and Devil's
 Advocate**, that produce a plan that is "practical, checked and ready to use".
 
-| The problem statement asks for                                         | How Teen Tigada answers it                                                           | Where in the code                                            |
+| The problem statement asks for                                         | How Trishund AI answers it                                                           | Where in the code                                            |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | "event type, date, budget and number of guests"                        | The form (plus indoor/outdoor, start time and notes), validated in one shared schema | [`src/core/schemas/planner.ts`](src/core/schemas/planner.ts) |
 | "Mastermind: breaks the task into steps and assigns them"              | `POST /api/trio/mastermind`, with a rule-based twin                                  | [`src/server/routes/trio.ts`](src/server/routes/trio.ts)     |
@@ -140,13 +142,13 @@ flowchart LR
   D -.-> O
 ```
 
-| AI job           | Route                       | Prompt                                       | Checked by                                                            | If the model fails                                          |
-| ---------------- | --------------------------- | -------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Mastermind       | `POST /api/trio/mastermind` | [`src/core/planner/`](src/core/planner/)     | schema + all three areas covered                                      | steps from the event-type table                             |
-| Workhorse        | `POST /api/trio/workhorse`  | [`src/core/planner/`](src/core/planner/)     | schema; fixes re-checked by the rules                                 | template plan with an exact budget split; rule-based repair |
-| Devil's Advocate | `POST /api/trio/advocate`   | [`src/core/planner/`](src/core/planner/)     | rules always run; AI adds at most 4 soft risks                        | rules plus fixed risk notes (rain, crowd size, lighting)    |
-| Tigada's router  | `POST /api/assistant/chat`  | [`src/core/assistant/`](src/core/assistant/) | picks one of 13 tools; the tool's tested engine computes every number | a word reader (English and Hinglish) picks the tool         |
-| Solo plan        | `POST /api/arena/solo`      | [`src/core/tools/`](src/core/tools/)         | scored by the same 13 rules as the trio                               | "the single AI call did not return a plan", labelled        |
+| AI job            | Route                       | Prompt                                       | Checked by                                                            | If the model fails                                          |
+| ----------------- | --------------------------- | -------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Mastermind        | `POST /api/trio/mastermind` | [`src/core/planner/`](src/core/planner/)     | schema + all three areas covered                                      | steps from the event-type table                             |
+| Workhorse         | `POST /api/trio/workhorse`  | [`src/core/planner/`](src/core/planner/)     | schema; fixes re-checked by the rules                                 | template plan with an exact budget split; rule-based repair |
+| Devil's Advocate  | `POST /api/trio/advocate`   | [`src/core/planner/`](src/core/planner/)     | rules always run; AI adds at most 4 soft risks                        | rules plus fixed risk notes (rain, crowd size, lighting)    |
+| Trishund's router | `POST /api/assistant/chat`  | [`src/core/assistant/`](src/core/assistant/) | picks one of 13 tools; the tool's tested engine computes every number | a word reader (English and Hinglish) picks the tool         |
+| Solo plan         | `POST /api/arena/solo`      | [`src/core/tools/`](src/core/tools/)         | scored by the same 13 rules as the trio                               | "the single AI call did not return a plan", labelled        |
 
 Models: Gemini on Vertex AI (gemini-3.5-flash, then gemini-3.1-flash-lite) on Google Cloud trial credit, failing over to
 gemini-3.5-flash-lite on the Gemini API free tier; all called only from the server through a self-hosted gateway.
@@ -156,7 +158,7 @@ or until someone deletes them. Personal details are removed before any model cal
 ## Prompts
 
 We planned before we coded, gave each part of the app one clear prompt, tested on the live site and then tightened
-the prompts where real inputs broke them. Every prompt that shaped Teen Tigada, in order, is in
+the prompts where real inputs broke them. Every prompt that shaped Trishund AI, in order, is in
 **[PROMPTS.md](PROMPTS.md)**. How it started:
 
 > Before any code: who has this problem and what goes wrong today? List every thing the statement asks for. What is
@@ -175,16 +177,16 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,489 automated tests (896 for `src/core`, 277 for `src/server`, 316 for `src/web`) and 58 browser checks with
+1,496 automated tests (898 for `src/core`, 282 for `src/server`, 316 for `src/web`) and 58 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
 tab under a finished plan, editing the budget, the demo tour, the event-day dashboard, the guest page and one plan
 opened on two devices. Coverage of `src/core`: 99.5% lines,
-91.1% branches (from the run at 00:39 IST, 15 Dec).
+91.1% branches (from the run at 23:56 IST, 15 Dec).
 
 ```bash
 npm test
 npx playwright install chromium && npm run e2e
-E2E_BASE_URL=https://teen-tigada.lehana.in npm run e2e   # the same journeys against the live site
+E2E_BASE_URL=https://trishund.in npm run e2e   # the same journeys against the live site
 ```
 
 ## Built during the event
@@ -193,10 +195,10 @@ Built solo during the PromptWars x Syntax Squad sprint, 9 Dec 2026: the problem 
 the commit history starts after it. We started from our own generic starter kit (project setup, security headers, test
 harness, AI gateway client); everything specific to this problem was built during the event. In the final round
 (13-14 Dec) a team of three took it further: one builds, one tests on the live site, one scouts ideas; the toolkit,
-Tigada, voice and WhatsApp came from that round ([PROMPTS.md, section 15](PROMPTS.md#15-the-final-round-a-team-of-three)).
+The assistant, voice and WhatsApp came from that round ([PROMPTS.md, section 15](PROMPTS.md#15-the-final-round-a-team-of-three)).
 Built with Claude Code (writing and testing the code), Gemini on Vertex AI and the Gemini API free tier, and Sarvam AI
 for voice (inside the app).
 
 ## Licence
 
-MIT. Teen Tigada gives planning help, not professional advice: confirm venue rules, permissions and prices locally.
+MIT. Trishund AI gives planning help, not professional advice: confirm venue rules, permissions and prices locally.

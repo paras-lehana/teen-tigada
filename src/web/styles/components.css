@@ -144,6 +144,21 @@ a.button {
   height: 1.25rem;
 }
 
+/* WhatsApp's own logo on every "send to WhatsApp" action: its glyph in white on its green. */
+.whatsapp-logo {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.whatsapp-logo__disc {
+  fill: #25d366;
+}
+
+.whatsapp-logo__glyph {
+  fill: #fff;
+}
+
 /* Fields */
 .field {
   display: grid;

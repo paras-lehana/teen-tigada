@@ -42,7 +42,7 @@ describe('event form: opening state and samples', () => {
     expect(screen.getByRole('radio', { name: 'Indoor' })).toBeChecked();
     expect(screen.getByText('The team is waiting for your event.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Your event plan' })).not.toBeInTheDocument();
-    expect(document.title).toBe(`Plan your event · ${PRODUCT.name}`);
+    expect(document.title).toBe(`Plan your event · ${PRODUCT.fullName}`);
   });
 
   it.each([

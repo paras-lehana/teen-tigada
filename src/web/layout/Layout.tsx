@@ -1,6 +1,6 @@
 /**
  * The page shell around every route: skip link, banner, main and contentinfo landmarks, the
- * assistant (Tigada) in the corner and the demo tour over everything when it runs.
+ * assistant (Trishund) in the corner and the demo tour over everything when it runs.
  *
  * Responsibility: one <main id="main" tabIndex={-1}> for the skip link and route focus, with the
  * routed page inside one Suspense boundary so a lazily loaded page shows an announced loading

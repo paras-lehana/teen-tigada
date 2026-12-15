@@ -1,7 +1,7 @@
 /**
  * The chat panel's header: who is answering, the voice language, "New chat" and close.
  *
- * Responsibility: the dialog's label ("Tigada · Online", with a green dot that the word "Online"
+ * Responsibility: the dialog's label ("Trishund · Online", with a green dot that the word "Online"
  * repeats), the subtitle, an EN / हिं switch (two aria-pressed buttons in a labelled group) for
  * what the voice bot hears and speaks, "New chat" and a close button. Boundary: markup only.
  */

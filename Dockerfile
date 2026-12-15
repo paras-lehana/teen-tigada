@@ -1,4 +1,4 @@
-# Teen Tigada: one container serving the JSON API under /api and the built web app on the same origin.
+# Trishund AI - Event Manager: one container serving the JSON API under /api and the built web app on the same origin.
 #
 # Stage 1 installs every dependency and builds the web app (Vite -> dist/web) and the server
 # (tsc -> dist/node). Stage 2 installs the production dependencies only and copies dist, so the

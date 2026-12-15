@@ -100,7 +100,7 @@ describe('createPlanStore', () => {
   });
 
   it('survives a restart in its file, with the place a door was on', () => {
-    const path = join(mkdtempSync(join(tmpdir(), 'teen-tigada-plans-')), 'plans.db');
+    const path = join(mkdtempSync(join(tmpdir(), 'trishund-plans-')), 'plans.db');
     const before = createPlanStore({ path, now: () => START_MS });
     const { id } = before.create(sharedOf(), 'whatsapp');
     before.setPlace('whatsapp', id);

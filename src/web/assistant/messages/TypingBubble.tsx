@@ -3,7 +3,7 @@
  *
  * Responsibility: show "Mastermind is thinking…", "Workhorse is drafting…", "Devil's Advocate is
  * checking…" in turn every ~1.7 s (the first one only, standing still, under reduced motion);
- * a screen reader hears one steady "Tigada is answering…" instead of every change. Boundary:
+ * a screen reader hears one steady "Trishund is answering…" instead of every change. Boundary:
  * shown only while busy; the words are assistant-words.ts's.
  */
 import { type ReactElement, useEffect, useState } from 'react';

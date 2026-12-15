@@ -80,8 +80,9 @@ export function AboutPage(): ReactElement {
       <h1>How {PRODUCT.name} works</h1>
       <p className="lead">{PRODUCT.pitch}</p>
       <p>
-        The name comes from the saying “teen tigada, kaam bigada”: three people spoil the work. Here
-        three agents check each other, so the plan comes out right.
+        Trishund means “three trunks”, like the three-trunked Ganesha, the remover of obstacles that
+        Indian events begin with. Here three agents work as one head and check each other, so the
+        plan comes out right.
       </p>
 
       <AgentsCard />

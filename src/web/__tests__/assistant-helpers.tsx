@@ -22,8 +22,8 @@ import { PlannerJob } from '../planner/PlannerJob.js';
 import { PlannerSessionProvider } from '../planner/planner-session.js';
 import { GEMINI_PROVENANCE, LAZY_PART_MS, renderAt } from './helpers.js';
 
-export const PANEL_NAME = 'Tigada · Online';
-export const QUESTION_BOX = 'Ask Tigada';
+export const PANEL_NAME = 'Trishund · Online';
+export const QUESTION_BOX = 'Ask Trishund';
 
 /**
  * A reply exactly as the server would send it.

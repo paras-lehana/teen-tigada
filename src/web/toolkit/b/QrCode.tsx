@@ -49,7 +49,7 @@ function darkRuns(qr: QrMatrix, count: number): string {
  * The drawing of `text` as a QR code; undefined when no readable code holds it. Rejects only when
  * the encoder's file cannot be loaded.
  * @example
- * (await qrDrawing('https://teen-tigada.lehana.in/passport#z.1VZbb…'))?.size; // 133 for 1,450 characters
+ * (await qrDrawing('https://trishund.in/passport#z.1VZbb…'))?.size; // 133 for 1,450 characters
  */
 export async function qrDrawing(text: string): Promise<QrDrawing | undefined> {
   const { default: encoder } = await import('qrcode-generator');

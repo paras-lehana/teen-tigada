@@ -172,7 +172,7 @@ describe('plan view: actions', () => {
     await vi.runAllTimersAsync();
     vi.useRealTimers();
 
-    expect(names).toEqual([`teen-tigada-plan-${eventFixture().date}.txt`]);
+    expect(names).toEqual([`trishund-plan-${eventFixture().date}.txt`]);
     expect(created[0]?.type).toBe('text/plain;charset=utf-8');
     expect(await created[0]?.text()).toContain('CHECKLIST');
     expect(revoked).toEqual(['blob:plan']);
@@ -193,6 +193,7 @@ describe('plan view: actions', () => {
       '12:30-14:00 Lunch',
     ]);
     const whatsapp = screen.getByRole('link', { name: /Share on WhatsApp/ });
+    expect(whatsapp.querySelector('svg.whatsapp-logo')).toHaveAttribute('aria-hidden', 'true');
     const text = decodeURIComponent(whatsapp.getAttribute('href') ?? '');
     expect(text).toMatch(
       /^https:\/\/wa\.me\/\?text=College fest on .*300 guests, ₹1,50,000 budget/,

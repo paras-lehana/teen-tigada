@@ -1,14 +1,14 @@
 /**
  * The chat thread: the messages on screen, kept in sessionStorage for the tab.
  *
- * Responsibility: one zod shape per message (the reader's question, Tigada's answer with the
+ * Responsibility: one zod shape per message (the reader's question, Trishund's answer with the
  * reader's 👍/👎 and a note on what the page did, or a polite error), read back through that
  * shape (anything else is dropped), capped at the last 30 messages, and the last 12 turns as
  * the history a question carries. Boundary: storage can be blocked, so every access is inside
  * try/catch; spoken audio is never stored (it is played once and dropped).
  */
 import { z } from 'zod';
-import { PRODUCT } from '../../core/product.js';
+import { STORAGE_PREFIX } from '../../core/product.js';
 import {
   type AssistantTurn,
   MAX_ASSISTANT_HISTORY,
@@ -18,7 +18,7 @@ import {
   assistantReplySchema,
 } from '../../core/schemas/index.js';
 
-export const THREAD_STORAGE_KEY = `${PRODUCT.slug}:assistant-thread`;
+export const THREAD_STORAGE_KEY = `${STORAGE_PREFIX}:assistant-thread`;
 export const MAX_THREAD_MESSAGES = 30;
 const MAX_NOTE_CHARS = 300;
 
