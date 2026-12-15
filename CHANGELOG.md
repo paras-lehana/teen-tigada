@@ -5,6 +5,14 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.9.2] - 2026-12-16
+
+### Fixed
+
+- A new plan made in a WhatsApp group (or through the API) where another plan was already open now always comes back with
+  its plan ID and website link. Before, the ID was left out when the new plan and the old one were both at their first
+  version, because only the version numbers were compared (found while recording the film's WhatsApp answers).
+
 ## [0.9.1] - 2026-12-16
 
 ### Fixed

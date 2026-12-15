@@ -1,6 +1,6 @@
 {
   "name": "trishund-ai",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "description": "Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.",
   "license": "MIT",

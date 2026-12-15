@@ -189,7 +189,12 @@ export async function converse(deps: BrainDeps, input: ConverseInput): Promise<C
     return withoutModel(input, kept.memory, { reply: CHANGED_MEANWHILE });
   }
   const suggestions = (outcome.suggestions ?? routed.suggestions).slice(0, 4);
-  const moved = kept.memory.rev !== opened.memory.rev || routed.tool === 'saved_plan';
+  // A different plan (a new one made where an older one was open) counts as moved even when both
+  // sit at the same revision number.
+  const moved =
+    kept.memory.planId !== opened.memory.planId ||
+    kept.memory.rev !== opened.memory.rev ||
+    routed.tool === 'saved_plan';
   return {
     reply: {
       reply: outcome.reply ?? routed.reply,

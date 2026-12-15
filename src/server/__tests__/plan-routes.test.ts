@@ -160,6 +160,19 @@ describe('one plan on the website and on WhatsApp', () => {
     expect((await say('what is my plan id?')).reply.reply).toContain('no saved plan here yet');
   });
 
+  it('names the ID of a new plan made where an older plan was open, even at the same revision', async () => {
+    const { plans, plan, say } = setUp();
+    const { memory } = await say(plan.id);
+    const made = await say(
+      'plan a birthday party on 2027-03-07 for 40 people, budget 60000',
+      memory,
+    );
+    expect(made.reply.planId).toBeDefined();
+    expect(made.reply.planId).not.toBe(plan.id);
+    expect(plans.read(made.reply.planId ?? '')).toMatchObject({ rev: 1, source: 'whatsapp' });
+    expect(plans.read(plan.id)?.rev).toBe(1);
+  });
+
   it('keeps chatting about a plan someone deleted, without its ID', async () => {
     const { plans, plan, say } = setUp();
     const { memory } = await say(plan.id);
