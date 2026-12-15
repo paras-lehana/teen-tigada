@@ -58,14 +58,12 @@ html.has-assistant .site-footer {
   background: var(--color-bg-alt);
 }
 
-.trio-mark {
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-.trio-mark line {
-  stroke: var(--color-border);
-  stroke-width: 2;
+/* The face: the logo's elephant head, filling the round frame. */
+.trishund-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 /* The online dot: decoration; the word "Online" says it. */

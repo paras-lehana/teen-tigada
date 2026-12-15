@@ -8,7 +8,7 @@
 import type { ReactElement } from 'react';
 import type { VoiceLanguage } from '../../core/schemas/index.js';
 import { ASSISTANT_NAME, PANEL_SUBTITLE } from './assistant-words.js';
-import { TrioMark } from './TrioMark.js';
+import { TrishundFace } from './TrishundFace.js';
 
 const LANGUAGES: readonly {
   readonly id: VoiceLanguage;
@@ -39,7 +39,7 @@ export function PanelHeader({
     <div className="assistant-panel__header">
       <div className="assistant-panel__who">
         <span className="assistant-panel__face">
-          <TrioMark />
+          <TrishundFace />
           <span className="assistant-online-dot" />
         </span>
         <div>

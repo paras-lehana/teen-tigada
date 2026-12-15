@@ -12,6 +12,7 @@
  */
 import { type ReactElement, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { BRAND_MARK } from '../../core/product.js';
 import { Faq } from '../home/Faq.js';
 import { FinalCall } from '../home/FinalCall.js';
 import { HeroSlip } from '../home/HeroSlip.js';
@@ -48,7 +49,10 @@ export function HomePage(): ReactElement {
     <div className="home">
       <section className="hero no-print" aria-labelledby="hero-title" {...tourTarget('hero')}>
         <div className="hero__copy">
-          <p className="hero__eyebrow">Trishund: three trunks, one wise head.</p>
+          <p className="hero__eyebrow">
+            <img className="hero__eyebrow-mark" src={BRAND_MARK} width="28" height="28" alt="" />
+            Trishund · Three minds. One mission.
+          </p>
           <h1 id="hero-title" className="hero__title">
             Plan your event with <span className="hero__mark">three AI agents</span> that check each
             other

@@ -1,7 +1,8 @@
 /**
  * Trishund, the site's assistant: the launcher in the bottom-right corner and its chat panel.
  *
- * Responsibility: own the open state, the voice language and the conversation (use-assistant.ts,
+ * Responsibility: own the open state (open on arrival at chat.trishund.in or /?chat, once the page
+ * is hydrated), the voice language and the conversation (use-assistant.ts,
  * so a question in flight survives closing the panel); move focus to the panel's input on open
  * and back to the launcher on close (when focus was in the panel, or nowhere); close on Escape
  * from anywhere; tell the brain what the page shows (planner session + route). The panel's code
@@ -10,12 +11,23 @@
  * Boundary: mount it once inside the router and the PlannerSessionProvider (Layout.tsx); the
  * panel's markup is AssistantPanel's, the launcher's AssistantLauncher's.
  */
-import { type ReactElement, Suspense, lazy, useCallback, useId, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import {
+  type ReactElement,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { VoiceLanguage } from '../../core/schemas/index.js';
 import { LoadingState } from '../components/LoadingState.js';
+import { useHydrated } from '../lib/use-hydrated.js';
 import { usePlannerSession } from '../planner/planner-session.js';
 import { AssistantLauncher } from './AssistantLauncher.js';
+import { CHAT_PARAM, arrivedForChat } from './chat-arrival.js';
 import { buildContext } from './context.js';
 import { useAssistant } from './use-assistant.js';
 import { useReplyActions } from './use-reply-actions.js';
@@ -29,14 +41,18 @@ const AssistantPanel = lazy(async () => {
 });
 
 export function AssistantWidget(): ReactElement {
-  const [open, setOpen] = useState(false);
+  // A visit for the chat starts open; it shows once hydrated, so the built page still matches.
+  const [wantsOpen, setOpen] = useState(arrivedForChat);
+  const hydrated = useHydrated();
+  const open = wantsOpen && hydrated;
+  const navigate = useNavigate();
   const [language, setLanguage] = useState<VoiceLanguage>('en-IN');
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const { values, state, locks, saved } = usePlannerSession();
   const planId = saved.id;
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   const close = useCallback((returnFocus: boolean) => {
     setOpen(false);
@@ -61,6 +77,12 @@ export function AssistantWidget(): ReactElement {
   );
   const assistant = useAssistant({ context, language, applyAction: actions.apply });
   const hasPlan = state.status === 'done';
+
+  // The ?chat flag has done its job once the chat is open; a reload should not open it again.
+  useEffect(() => {
+    if (open && new URLSearchParams(search).has(CHAT_PARAM))
+      void navigate(pathname, { replace: true });
+  }, [open, search, pathname, navigate]);
 
   useLauncherGutter();
   useEscapeAnywhere(open, closeFromEscape);

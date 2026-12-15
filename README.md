@@ -2,14 +2,23 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.8.0 · live: **https://trishund.in** · health: https://trishund.in/api/health
+Version 0.9.0 · live: **https://trishund.in** · health: https://trishund.in/api/health
 
 Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
+| Go straight to                   | What is there                                                            |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| **https://trishund.in**          | The planner, the toolkit, the event-day dashboard and the assistant      |
+| **https://demo.trishund.in**     | The demo film                                                            |
+| **https://about.trishund.in**    | The product, its three agents (the logo's three trunks) and its features |
+| **https://whatsapp.trishund.in** | Trishund in a WhatsApp group: what to type, and the link to join         |
+| **https://chat.trishund.in**     | The site with the chat already open                                      |
+
 ## What's new here
 
-Trishund means "three trunks": three heads would mean three opinions, but here three agents work as one head and check
-each other, so the plan comes out right. Most AI planners ask one model for a plan and trust it. In Trishund AI the **Devil's
+Trishund means "three trunks": the logo is Ganpati with three trunks, and each trunk is one of the three agents (the left
+plans, the middle builds, the right checks). Three heads would mean three opinions; here three agents work as one head
+and check each other, so the plan comes out right. Most AI planners ask one model for a plan and trust it. In Trishund AI the **Devil's
 Advocate is half calculator, half critic**: tested rules in code catch the mistakes that can be checked with certainty
 (a budget that does not add up, clashing timings, tasks already too late, loudspeakers after 10 PM outdoors), and
 Gemini adds the risks that need judgement (weather, permissions, food, your notes). You **watch** the team work: every
@@ -55,7 +64,7 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 
 ```bash
 curl -s https://trishund.in/api/health
-# {"status":"ok","version":"0.8.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.9.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does

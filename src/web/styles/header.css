@@ -1,6 +1,6 @@
 /**
- * The site header: the sticky bar, the brand with its three-dot mark, the main navigation and the
- * toran strip under it.
+ * The site header: the sticky bar, the brand with its logo mark, the main navigation, the links to
+ * the product's subdomains and the toran strip under it.
  *
  * Responsibility: the banner landmark's look, phone first (390 px) with one widening step.
  * Boundary: reads tokens.css only and loads straight after base.css, so nothing else sits between
@@ -37,29 +37,23 @@
   text-decoration: none;
 }
 
-/* The brand mark: three linked dots, one per agent. */
+/* The brand mark: the logo's elephant head (three trunks, one per agent) as a small navy tile. */
 .brand__mark {
   flex: none;
   width: 1.9rem;
   height: 1.9rem;
   margin-right: var(--space-2);
+  border-radius: 0.55rem;
+  box-shadow: 0 1px 3px rgb(13 26 48 / 0.3);
 }
 
-.brand__mark line {
-  stroke: var(--color-border);
-  stroke-width: 2;
-}
-
-.brand__dot--mastermind {
-  fill: var(--agent-mastermind);
-}
-
-.brand__dot--workhorse {
-  fill: var(--agent-workhorse);
-}
-
-.brand__dot--advocate {
-  fill: var(--agent-advocate);
+/* A phone keeps the old 30 px so the name and "Event day" stay on one row; wider screens get more. */
+@media (min-width: 48rem) {
+  .brand__mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+  }
 }
 
 /* The toran under the header: marigolds and mango leaves on a string, drawn with gradients (no
@@ -156,5 +150,65 @@
 @media (max-width: 23.9375rem) {
   .brand {
     font-size: var(--text-base);
+  }
+}
+
+/* "Trishund everywhere": the subdomain links. A slim row under the header on phones and tablets
+   (it scrolls away; the phone header row is already full), inline in the header from 80rem. */
+.everywhere ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.everywhere__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.everywhere__link:hover {
+  text-decoration: underline;
+}
+
+.everywhere--header {
+  display: none;
+}
+
+.everywhere--strip {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.everywhere--strip ul {
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+}
+
+@media (min-width: 80rem) {
+  /* Wide screens: the header row gets more room than the page column, so every link fits. */
+  .site-header__inner.container {
+    width: min(100% - 2 * var(--space-5), 84rem);
+  }
+
+  .everywhere--header {
+    display: block;
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .everywhere--header .everywhere__link {
+    padding: 0 var(--space-2);
+  }
+
+  .everywhere--strip {
+    display: none;
   }
 }

@@ -1,145 +1,152 @@
 /**
- * The home hero's drawing (TrioArt): a spark running round the triangle, glowing rings, a stamp.
+ * The "How it works" picture (TrunkArt): the logo's elephant head on its navy tile, its three
+ * trunks lighting up in turn, one per agent, and the agents' names under it in the same order.
  *
- * Responsibility: the drawing and its loops. Boundary: reads tokens.css only; decoration is
- * aria-hidden in the markup, and every animation stops under prefers-reduced-motion (tokens.css).
+ * Responsibility: the picture, the trunk spots and their loop. Boundary: reads tokens.css only;
+ * decoration is aria-hidden in the markup. Under prefers-reduced-motion the loop stops (tokens.css)
+ * and the three rings stay lit, so the meaning never depends on motion. The spot colours are the
+ * agents' light tones on purpose: the tile is navy in both themes.
  */
-.trio-art {
+.trunk-art {
+  margin: 0;
+}
+
+.trunk-art__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #d8b36a 45%, transparent);
+  border-radius: var(--radius-card);
+  background: #0f1d36;
+  box-shadow: 0 22px 44px -24px rgb(13 26 48 / 0.65);
+}
+
+.trunk-art__head {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
 }
 
-.trio-art__halo {
-  fill: light-dark(rgb(242 154 18 / 8%), rgb(255 176 46 / 7%));
+/* One spot per trunk, centred on it (percentages of the 640 px head picture). */
+.trunk-art__spot {
+  position: absolute;
+  width: 24%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
 }
 
-.trio-art__edge {
-  fill: none;
-  stroke: var(--color-border);
-  stroke-width: 2;
-  stroke-dasharray: 6 8;
+.trunk-art__spot--mastermind {
+  --trunk-color: #c4a8ff;
+  top: 71%;
+  left: 22%;
 }
 
-.trio-art__run {
-  fill: none;
-  stroke: var(--marigold-deep);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-dasharray: 9 91;
-  animation: trio-run 6s linear infinite;
+.trunk-art__spot--workhorse {
+  --trunk-color: #79d9a8;
+  top: 76%;
+  left: 52%;
 }
 
-.trio-art__disc {
-  fill: var(--color-surface);
+.trunk-art__spot--advocate {
+  --trunk-color: #ff8f8f;
+  top: 71%;
+  left: 78%;
 }
 
-.trio-art__ring {
-  stroke-width: 4;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: trio-glow 6s ease-in-out infinite;
+.trunk-art__glow,
+.trunk-art__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  animation: trunk-light 4.5s ease-in-out infinite;
 }
 
-.trio-art__glyph {
-  fill: none;
-  stroke: var(--color-text);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.trunk-art__glow {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--trunk-color) 55%, transparent) 0,
+    transparent 68%
+  );
 }
 
-.trio-art__dot {
-  fill: var(--color-text);
+.trunk-art__ring {
+  inset: 22%;
+  border: 3px solid var(--trunk-color);
 }
 
-.trio-art__node--mastermind .trio-art__ring {
-  fill: var(--agent-mastermind-soft);
-  stroke: var(--agent-mastermind);
+/* The turn passes left, middle, right: each trunk is lit for about a third of the loop. */
+.trunk-art__spot--workhorse > * {
+  animation-delay: 1.5s;
 }
 
-.trio-art__node--workhorse .trio-art__ring {
-  fill: var(--agent-workhorse-soft);
-  stroke: var(--agent-workhorse);
-  animation-delay: 2s;
+.trunk-art__spot--advocate > * {
+  animation-delay: 3s;
 }
 
-.trio-art__node--advocate .trio-art__ring {
-  fill: var(--agent-advocate-soft);
-  stroke: var(--agent-advocate);
-  animation-delay: 4s;
+.trunk-art__names {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-align: center;
 }
 
-.trio-art__horns {
-  fill: var(--agent-advocate);
+.trunk-art__name {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.15rem;
 }
 
-.trio-art__label {
-  fill: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  text-anchor: middle;
+/* A short bar in the agent's colour above each name, so a name on two lines still lines up. */
+.trunk-art__name::before {
+  content: '';
+  width: 1.75rem;
+  height: 4px;
+  margin-bottom: var(--space-1);
+  border-radius: 2px;
+  background: var(--agent-color);
 }
 
-.trio-art__chip rect {
-  fill: var(--color-surface);
-  stroke: var(--color-rule);
+.trunk-art__name span {
+  color: var(--color-text-muted);
 }
 
-.trio-art__chip text {
-  fill: var(--color-text);
-  font-size: 13px;
-  font-weight: 600;
-  text-anchor: middle;
+.trunk-art__name--mastermind {
+  --agent-color: var(--agent-mastermind);
 }
 
-.trio-art__stamp rect {
-  fill: none;
-  stroke: var(--agent-workhorse);
-  stroke-width: 3;
+.trunk-art__name--workhorse {
+  --agent-color: var(--agent-workhorse);
 }
 
-.trio-art__stamp text {
-  fill: var(--agent-workhorse);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-anchor: middle;
+.trunk-art__name--advocate {
+  --agent-color: var(--agent-advocate);
 }
 
-.trio-art__stamp {
-  animation: trio-stamp 6s ease-out infinite;
-}
-
-@keyframes trio-run {
-  to {
-    stroke-dashoffset: -100;
-  }
-}
-
-/* Each ring swells while the spark passes its corner (the delays above set the turn). */
-@keyframes trio-glow {
-  0% {
-    transform: scale(1.14);
-  }
-
-  18%,
+@keyframes trunk-light {
+  0%,
+  38%,
   100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  10%,
+  26% {
+    opacity: 1;
     transform: scale(1);
   }
 }
 
-/* The stamp lands once per loop, after the Devil's Advocate's turn. */
-@keyframes trio-stamp {
-  0%,
-  68% {
-    opacity: 0.25;
-  }
-
-  76%,
-  100% {
+/* Without motion, the three trunks stay lit so the picture still says which is which. */
+@media (prefers-reduced-motion: reduce) {
+  .trunk-art__glow,
+  .trunk-art__ring {
     opacity: 1;
+    animation-name: none;
   }
 }

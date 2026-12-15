@@ -1,6 +1,7 @@
 /**
- * The page shell around every route: skip link, banner, main and contentinfo landmarks, the
- * assistant (Trishund) in the corner and the demo tour over everything when it runs.
+ * The page shell around every route: skip link, banner, the subdomain row (narrow screens), main
+ * and contentinfo landmarks, the assistant (Trishund) in the corner and the demo tour over
+ * everything when it runs.
  *
  * Responsibility: one <main id="main" tabIndex={-1}> for the skip link and route focus, with the
  * routed page inside one Suspense boundary so a lazily loaded page shows an announced loading
@@ -15,6 +16,7 @@ import { LoadingState } from '../components/LoadingState.js';
 import { ELEMENT_IDS } from '../lib/element-ids.js';
 import { useHydrated } from '../lib/use-hydrated.js';
 import { TourProvider, useTour } from '../tour/tour-context.js';
+import { EverywhereNav } from './EverywhereNav.js';
 import { Footer } from './Footer.js';
 import { Header } from './Header.js';
 import { RouteFocus } from './RouteFocus.js';
@@ -53,6 +55,7 @@ export function Layout(): ReactElement {
     <TourProvider>
       <SkipLink />
       <Header />
+      <EverywhereNav variant="strip" />
       <main id={ELEMENT_IDS.main} className="site-main" tabIndex={-1}>
         <div className="container">
           <Suspense fallback={<LoadingState label="Loading the page…" announce />}>

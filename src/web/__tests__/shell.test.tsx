@@ -28,7 +28,9 @@ describe('layout', () => {
     renderApp('/');
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-    expect(within(nav).getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
+    expect(within(nav).getByRole('link', { name: 'How it works' })).not.toHaveAttribute(
+      'aria-current',
+    );
   });
 });
 
@@ -79,7 +81,7 @@ describe('route focus', () => {
     const user = userEvent.setup();
     renderApp('/');
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    await user.click(within(nav).getByRole('link', { name: 'About' }));
+    await user.click(within(nav).getByRole('link', { name: 'How it works' }));
 
     const heading = await screen.findByRole('heading', { level: 1 });
     await waitFor(() => {

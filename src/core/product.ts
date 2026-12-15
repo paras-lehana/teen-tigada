@@ -28,3 +28,17 @@ export const PAGE_PATHS: readonly string[] = ['/', '/about', '/passport', '/live
 
 /** The public address search engines should index; the lehana.in and aidhunik.com names serve the same app. */
 export const SITE_URL = 'https://trishund.in';
+
+/**
+ * The product's own subdomains, linked from the header: the demo film, the product page, the
+ * WhatsApp bot and the chat. Every feature also stays on the main site.
+ */
+export const SUBDOMAIN_LINKS = [
+  { key: 'demo', label: 'Demo', href: 'https://demo.trishund.in' },
+  { key: 'whatsapp', label: 'WhatsApp', href: 'https://whatsapp.trishund.in' },
+  { key: 'chat', label: 'Chat', href: 'https://chat.trishund.in' },
+  { key: 'about', label: 'About', href: 'https://about.trishund.in' },
+] as const;
+
+/** The logo's elephant head (Ganpati with three trunks), square, on its navy ground. */
+export const BRAND_MARK = '/brand/trishund-mark.webp';

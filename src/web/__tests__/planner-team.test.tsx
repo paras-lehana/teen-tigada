@@ -129,7 +129,7 @@ describe('team room', () => {
     await screen.findByRole('heading', { name: 'Your event plan' });
     const nav = screen.getByRole('navigation', { name: 'Main' });
 
-    await user.click(within(nav).getByRole('link', { name: 'About' }));
+    await user.click(within(nav).getByRole('link', { name: 'How it works' }));
     // About is a lazy chunk: under the full suite's load its import can outlast the default 1 s.
     expect(
       await screen.findByRole('heading', { level: 1, name: /works$/ }, { timeout: LAZY_PART_MS }),

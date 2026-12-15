@@ -3,13 +3,13 @@
  * with a chevron from 768 px.
  *
  * Responsibility: one button (aria-expanded, named "Trishund · Online: open the Trishund AI
- * assistant", so the name starts with the bar's visible words) with the trio mark and a green
+ * assistant", so the name starts with the bar's visible words) with the logo mark and a green
  * online dot; the bar's words are the same button seen wider. Boundary:
  * markup only; the widget owns the open state and where focus goes.
  */
 import type { ReactElement, Ref } from 'react';
 import { LAUNCHER_BAR, LAUNCHER_LABEL } from './assistant-words.js';
-import { TrioMark } from './TrioMark.js';
+import { TrishundFace } from './TrishundFace.js';
 import { tourTarget } from '../tour/tour-targets.js';
 
 export interface AssistantLauncherProps {
@@ -38,7 +38,7 @@ export function AssistantLauncher({
       onClick={onToggle}
     >
       <span className="assistant-launcher__face">
-        <TrioMark />
+        <TrishundFace />
         <span className="assistant-online-dot" />
       </span>
       <span className="assistant-launcher__bar" aria-hidden="true">

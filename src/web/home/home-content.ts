@@ -29,6 +29,10 @@ export const HERO_PROOFS = [
   'Free, no sign-up',
 ] as const;
 
+/** Under the "How it works" heading: the name, and which trunk is which agent. */
+export const TRUNKS_LINE =
+  'Trishund means “three trunks”, and each trunk is an agent: the left one plans, the middle one builds and the right one checks. Three minds, one mission.';
+
 /** What the AI half of the review looks for: the things no rule can see (core/planner/prompts.ts). */
 export const RISK_REVIEW_WORDS =
   'Then the AI reads the plan for what rules cannot see: weather, permissions, safety and crowding, food and dietary needs, access for everyone, and anything in your notes the plan ignores. A high or medium risk sends the plan back too.';

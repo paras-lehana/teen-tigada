@@ -35,7 +35,13 @@
 
 .how__art {
   justify-self: center;
-  width: min(100%, 17rem);
+  width: min(100%, 20rem);
+}
+
+/* Under the heading: which trunk of Trishund is which agent. */
+.how__trunks {
+  margin-bottom: var(--space-5);
+  color: var(--color-text-muted);
 }
 
 .how-step {

@@ -5,6 +5,28 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.9.0] - 2026-12-16
+
+The Trishund logo, and the product's own subdomains.
+
+### Added
+
+- **The Trishund logo** (Ganpati with three trunks) beside the name in the header, in the line above the headline
+  ("Trishund · Three minds. One mission."), as the chat's face and as the site icon.
+- **The three trunks are the three agents.** "How it works" shows the logo with each trunk lighting up in turn in its
+  agent's colour: the left trunk plans (Mastermind), the middle one builds (Workhorse), the right one checks (Devil's
+  Advocate). Under reduced motion all three stay lit.
+- **Trishund everywhere**: the header links to demo.trishund.in (the demo film), whatsapp.trishund.in (the WhatsApp
+  bot), chat.trishund.in (the chat) and about.trishund.in (the product page); on phones and tablets the four links sit
+  in a row under the header. Everything they lead to also stays on the main site.
+- **chat.trishund.in opens the chat on arrival** (and `/?chat` does the same on any of the site's addresses; the flag
+  then drops from the address).
+
+### Changed
+
+- The header's link to the method page reads "How it works" (the page is the same, `/about`), so it is not confused
+  with the new product page.
+
 ## [0.8.0] - 2026-12-15
 
 A new name and its own address: **Trishund AI - Event Manager**, at **https://trishund.in**.
