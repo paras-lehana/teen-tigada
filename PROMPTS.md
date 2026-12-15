@@ -10,30 +10,31 @@ failover) and Sarvam AI for voice.
 
 ## Timeline
 
-| #   | Time (IST) | Step                                            | Prompt                                                                        |
-| --- | ---------- | ----------------------------------------------- | ----------------------------------------------------------------------------- |
-| 1   | 10:12      | Understanding the problem                       | [1](#1-understanding-the-problem)                                             |
-| 2   | 10:15      | Choosing the idea                               | [2](#2-choosing-the-idea)                                                     |
-| 3   | 10:18      | The contract between the agents                 | [3](#3-the-contract-between-the-agents)                                       |
-| 4   | 10:22      | Building the rules and the three agents         | [4](#4-building-the-rules-and-the-three-agents)                               |
-| 5   | 10:22      | Building the screens and the team room          | [5](#5-building-the-screens-and-the-team-room)                                |
-| 6   | 11:23      | The About page                                  | [6](#6-the-about-page)                                                        |
-| 7   | 10:56      | Going live                                      | [7](#7-going-live)                                                            |
-| 8   | 11:00      | Fix: a critic that never runs out of objections | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections)                    |
-| 9   | 11:15      | Fix: advice that disappeared on approval        | [Fix 2](#fix-2-advice-that-disappeared-on-approval)                           |
-| 10  | 11:47      | A second look: a festive war room               | [8](#8-a-second-look-a-festive-war-room)                                      |
-| 11  | 12:35      | A fresh-eyes review of our own code             | [9](#9-a-fresh-eyes-review-of-our-own-code)                                   |
-| 12  | 13:22      | Checks before the clean-up                      | [10](#10-checks-before-the-clean-up)                                          |
-| 13  | 13:41      | The clean-up in six parts                       | [11](#11-the-clean-up-in-six-parts)                                           |
-| 14  | 14:03      | Proving nothing changed                         | [12](#12-proving-nothing-changed)                                             |
-| 15  | 14:23      | A second review, area by area                   | [13](#13-a-second-review-area-by-area)                                        |
-| 16  | 19:40      | A new home page, then every feature checked     | [14](#14-a-new-home-page-then-every-feature-checked)                          |
-| 17  | 14 Dec     | The final round: a team of three                | [15](#15-the-final-round-a-team-of-three)                                     |
-| 18  | 14 Dec     | The group as Tigada's chat, and a demo tour     | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)                           |
-| 19  | 15 Dec     | The testers' findings: edits, event day, speed  | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
-| 20  | 15 Dec     | Round two: change the programme, find anything  | [18](#18-round-two-change-the-programme-find-anything)                        |
-| 21  | 15 Dec     | One plan on the website and on WhatsApp         | [19](#19-one-plan-on-the-website-and-on-whatsapp)                             |
-| 22  | 15 Dec     | A new name, its own address, the WhatsApp logo  | [20](#20-a-new-name-its-own-address-and-the-whatsapp-logo)                    |
+| #   | Time (IST) | Step                                             | Prompt                                                                        |
+| --- | ---------- | ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| 1   | 10:12      | Understanding the problem                        | [1](#1-understanding-the-problem)                                             |
+| 2   | 10:15      | Choosing the idea                                | [2](#2-choosing-the-idea)                                                     |
+| 3   | 10:18      | The contract between the agents                  | [3](#3-the-contract-between-the-agents)                                       |
+| 4   | 10:22      | Building the rules and the three agents          | [4](#4-building-the-rules-and-the-three-agents)                               |
+| 5   | 10:22      | Building the screens and the team room           | [5](#5-building-the-screens-and-the-team-room)                                |
+| 6   | 11:23      | The About page                                   | [6](#6-the-about-page)                                                        |
+| 7   | 10:56      | Going live                                       | [7](#7-going-live)                                                            |
+| 8   | 11:00      | Fix: a critic that never runs out of objections  | [Fix 1](#fix-1-a-critic-that-never-runs-out-of-objections)                    |
+| 9   | 11:15      | Fix: advice that disappeared on approval         | [Fix 2](#fix-2-advice-that-disappeared-on-approval)                           |
+| 10  | 11:47      | A second look: a festive war room                | [8](#8-a-second-look-a-festive-war-room)                                      |
+| 11  | 12:35      | A fresh-eyes review of our own code              | [9](#9-a-fresh-eyes-review-of-our-own-code)                                   |
+| 12  | 13:22      | Checks before the clean-up                       | [10](#10-checks-before-the-clean-up)                                          |
+| 13  | 13:41      | The clean-up in six parts                        | [11](#11-the-clean-up-in-six-parts)                                           |
+| 14  | 14:03      | Proving nothing changed                          | [12](#12-proving-nothing-changed)                                             |
+| 15  | 14:23      | A second review, area by area                    | [13](#13-a-second-review-area-by-area)                                        |
+| 16  | 19:40      | A new home page, then every feature checked      | [14](#14-a-new-home-page-then-every-feature-checked)                          |
+| 17  | 14 Dec     | The final round: a team of three                 | [15](#15-the-final-round-a-team-of-three)                                     |
+| 18  | 14 Dec     | The group as Tigada's chat, and a demo tour      | [16](#16-the-group-as-tigadas-chat-and-a-demo-tour)                           |
+| 19  | 15 Dec     | The testers' findings: edits, event day, speed   | [17](#17-the-testers-findings-plans-you-can-edit-the-event-day-a-faster-site) |
+| 20  | 15 Dec     | Round two: change the programme, find anything   | [18](#18-round-two-change-the-programme-find-anything)                        |
+| 21  | 15 Dec     | One plan on the website and on WhatsApp          | [19](#19-one-plan-on-the-website-and-on-whatsapp)                             |
+| 22  | 15 Dec     | A new name, its own address, the WhatsApp logo   | [20](#20-a-new-name-its-own-address-and-the-whatsapp-logo)                    |
+| 23  | 16 Dec     | The logo, three trunks, five addresses, the film | [21](#21-the-logo-its-three-trunks-five-addresses-and-a-longer-film)          |
 
 ## 1. Understanding the problem
 
@@ -840,6 +841,45 @@ buttons; the words beside it stay the button's name for screen readers.
 | Unit tests (core, server, web)                   | 896, 277, 316                     | 898, 282, 316                         |
 | Browser checks with accessibility scans          | 58                                | 58                                    |
 | Source lines (TypeScript and CSS, without tests) | 37,704                            | 37,777                                |
+
+## 21. The logo, its three trunks, five addresses and a longer film
+
+**Goal:** the product had a name and a domain, but no face. The owner brought the logo and asked for the rest of the
+brand around it.
+
+**Prompt**
+
+```text
+Here is our logo: Ganpati with three trunks, and the three trunks are the trio. Use it on the website, and somewhere show
+the trunks as the three agents, animated. Give the product its own subdomains: demo for the video, about for the product,
+whatsapp to join the bot, chat to chat. Keep everything on the main site as it is; just link them from the header. Then
+rework the demo video with the new name, show a plan continuing from the website to WhatsApp, highlight the WhatsApp bot
+and the domain, and make it a bit longer.
+```
+
+**What came back:** the logo became the header mark, the chat's face and the site icon, and "How it works" now shows the
+head with each trunk lighting up in its agent's colour, left to right: the Mastermind plans, the Workhorse builds, the
+Devil's Advocate checks. Under reduced motion all three stay lit, so the meaning never depends on movement. The four
+subdomains are small static pages beside the app (demo, about, whatsapp) or the app itself with the chat open (chat);
+the header links them, and nothing left the main site.
+
+The film is two minutes and shows a plan carried from the website into a WhatsApp group and back. Its WhatsApp answers
+are the assistant's own words, recorded by a second copy of the app whose messages were kept instead of sent, so the
+group saw nothing and the open web page still changed by itself. Recording them found three real bugs, each now fixed
+with a test: schedule lines in the cards dropped their minutes ("6 PM–7 PM" for a half-hour block), a plan opened by its
+ID claimed "after 0 fix rounds" when the count was not saved, and a new plan made where another was open lost its plan ID
+when both were at their first version, because only the version numbers were compared.
+
+| Measure                                          | 0.8.0                     | 0.9.2                                                 |
+| ------------------------------------------------ | ------------------------- | ----------------------------------------------------- |
+| The product's face                               | three linked dots         | the logo: header, hero line, chat, icon, How it works |
+| Addresses                                        | trishund.in               | trishund.in + demo, about, whatsapp, chat             |
+| Demo film                                        | 84 s, made as Teen Tigada | 2 min, website ⇄ WhatsApp, real answers               |
+| A half-hour block in a card                      | "6 PM–7 PM"               | "6:30 PM–7:00 PM"                                     |
+| New plan in a group, both at version 1           | no plan ID in the answer  | plan ID and link                                      |
+| Unit tests (core, server, web)                   | 898, 282, 316             | 900, 283, 321                                         |
+| Browser checks with accessibility scans          | 58                        | 58                                                    |
+| Source lines (TypeScript and CSS, without tests) | 37,777                    | 37,943                                                |
 
 ## Prompts inside the app
 

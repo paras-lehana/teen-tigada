@@ -186,7 +186,7 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,496 automated tests (898 for `src/core`, 282 for `src/server`, 316 for `src/web`) and 58 browser checks with
+1,504 automated tests (900 for `src/core`, 283 for `src/server`, 321 for `src/web`) and 58 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
 tab under a finished plan, editing the budget, the demo tour, the event-day dashboard, the guest page and one plan
 opened on two devices. Coverage of `src/core`: 99.5% lines,
