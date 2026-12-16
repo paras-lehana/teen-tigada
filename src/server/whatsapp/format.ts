@@ -84,9 +84,9 @@ export function groupText({ reply, askerName, transcript }: GroupAnswer): string
   if (transcript !== undefined) parts.push(`🎙️ _Heard:_ “${transcript}”`);
   parts.push(reply.reply);
   if (reply.card !== undefined) {
-    parts.push(
-      [`*${reply.card.title}*`, ...reply.card.lines.map((line) => `• ${line}`)].join('\n'),
-    );
+    const { title, lines, link } = reply.card;
+    const source = link === undefined ? [] : [`${link.label}: ${link.url}`];
+    parts.push([`*${title}*`, ...lines.map((line) => `• ${line}`), ...source].join('\n'));
   }
   if (reply.suggestions.length > 0) {
     parts.push(['Try next:', ...reply.suggestions.slice(0, 3).map((s) => `› ${s}`)].join('\n'));

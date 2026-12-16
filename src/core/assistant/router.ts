@@ -16,7 +16,7 @@ import type { Prompt } from '../genai/prompt.js';
 import { neutraliseDelimiters, wrapUntrusted } from '../genai/prompt-boundary.js';
 import { ASSISTANT_TOOLS, type AssistantTurn, MAX_SUGGESTIONS } from '../schemas/assistant.js';
 import { redactPii } from '../privacy/redact.js';
-import { EVENT_TYPES, VENUE_KINDS } from '../schemas/planner.js';
+import { EVENT_TYPES, MAX_CITY_CHARS, VENUE_KINDS } from '../schemas/planner.js';
 import { ASSISTANT_NAME, PRODUCT_FACTS, TOOL_GUIDE } from './knowledge.js';
 
 /** The doors the assistant answers on; the prompt adapts its length and format to each. */
@@ -36,6 +36,7 @@ export const routerArgsSchema = z.object({
   delayMinutes: z.number().int().min(0).max(600).optional(),
   extraGuests: z.number().int().min(0).max(100_000).optional(),
   topic: z.string().max(120).optional(),
+  city: z.string().max(MAX_CITY_CHARS).optional(),
 });
 export type RouterArgs = z.infer<typeof routerArgsSchema>;
 

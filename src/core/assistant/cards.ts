@@ -2,10 +2,10 @@
  * The assistant's cards: what each tool found, in a title and a few plain lines.
  *
  * Responsibility: one card per tool result (the checked plan, a what-if, the budget risk, the
- * reality check, the plan passport), at most twelve lines, every figure copied from the engine's
- * own result and written in rupees, Indian dates and 12-hour times. The tone says whether the
- * reader should relax (ok), look (warn) or act (risk). Boundary: pure formatting; the engines in
- * core/tools compute every number.
+ * reality check with the weather, the plan passport), at most twelve lines, every figure copied
+ * from the engine's own result and written in rupees, Indian dates and 12-hour times. The tone
+ * says whether the reader should relax (ok), look (warn) or act (risk). Boundary: pure
+ * formatting; the engines in core/tools compute every number.
  */
 import { formatInr } from '../format.js';
 import { EVENT_TYPE_LABELS } from '../planner/event-type-labels.js';
@@ -16,6 +16,7 @@ import type { RiskReport } from '../tools/budget-risk.js';
 import type { PassportCheck } from '../tools/passport.js';
 import { clockWords, indianDate } from '../tools/plan-words.js';
 import type { RealityCheck } from '../tools/reality/reality-check.js';
+import { type WeatherLines, worseTone } from '../tools/reality/weather-lines.js';
 import { NOTHING_ELSE } from '../tools/what-if/what-if-lines.js';
 import { type WhatIfReport, whatIfNotes } from '../tools/what-if/what-if-report.js';
 
@@ -136,15 +137,23 @@ export function riskCard(report: RiskReport): ToolCard {
 }
 
 /**
- * Clashes, nearby days and the permissions to look at, with the desk-check notice last.
+ * The weather on the date first (when looked up, with its source as the card's link), then
+ * clashes, nearby days and the permissions to look at, with the desk-check notice last. The tone
+ * is the worse of the weather's and the calendar's.
  * @example
- * realityCard(check).lines.at(-1); // the notice
+ * realityCard(check, weatherLines(report, event)).lines.at(-1); // the notice
  */
-export function realityCard(check: RealityCheck): ToolCard {
+export function realityCard(
+  check: RealityCheck,
+  weather?: WeatherLines,
+  link?: ToolCard['link'],
+): ToolCard {
   const clear = check.conflicts.length === 0;
-  const tone = toneFor(clear && check.nearby.length === 0, clear);
-  const room = MAX_CARD_LINES - 1;
-  return toolCard('Reality check', [...check.summary.slice(0, room), check.notice], tone);
+  const calendar = toneFor(clear && check.nearby.length === 0, clear);
+  const tone = weather === undefined ? calendar : worseTone(calendar, weather.tone);
+  const lines = [...(weather?.lines ?? []), ...check.summary].slice(0, MAX_CARD_LINES - 1);
+  const card = toolCard('Reality check', [...lines, check.notice], tone);
+  return link === undefined ? card : { ...card, link };
 }
 
 /**

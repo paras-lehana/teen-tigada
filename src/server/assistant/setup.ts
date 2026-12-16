@@ -1,6 +1,6 @@
 /**
- * The assistant's parts, built once per app: its fast model client, the brain, the voice and the
- * WhatsApp door.
+ * The assistant's parts, built once per app: its fast model client, the brain (with the weather
+ * client), the voice and the WhatsApp door.
  *
  * Responsibility: order the assistant's models fastest first (the planner keeps the strongest
  * first), share the planner's daily budget so the free allowance is counted once, and switch the
@@ -16,6 +16,7 @@ import { type LlmClient, createLlmClient, createOfflineLlmClient } from '../gena
 import type { Logger } from '../logger.js';
 import type { PlanStore } from '../plans/plan-store.js';
 import { type SarvamClient, createSarvamClient } from '../voice/sarvam.js';
+import { createWeatherClient } from '../weather/open-meteo.js';
 import { type WhatsAppDoor, createWhatsAppDoor } from '../whatsapp/door.js';
 import { createNotifySender } from '../whatsapp/notify.js';
 import type { BrainDeps } from './brain.js';
@@ -78,6 +79,7 @@ export function createAssistantParts(
     logger: deps.logger,
     shield: createShieldLog(deps.now),
     plans: deps.plans,
+    weather: createWeatherClient(config.services.weather, deps.fetch, deps.now),
   };
   const voice = createSarvamClient(config.services.voice, deps.fetch);
   const { whatsapp } = config.services;

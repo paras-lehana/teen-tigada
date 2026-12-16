@@ -86,9 +86,19 @@ describe('guessTool', () => {
     ['what if it rains?', 'drill'],
     ['the speaker is 40 minutes late', 'drill'],
     ['light chali gayi', 'drill'],
+    ['what is the weather on 6 Jan?', 'reality_check'],
+    ['will it be cold that evening?', 'reality_check'],
+    ['mausam kaisa rahega, kohra hoga?', 'reality_check'],
+    ['it is raining heavily', 'drill'],
     ['how does the devil’s advocate check?', 'explain_rules'],
   ])('%s → %s', (text, tool) => {
     expect(guessTool(text, WITH_PLAN)).toBe(tool);
+  });
+
+  it('leaves cold drinks and rain to the Plan B words, never to the weather check', () => {
+    for (const text of ['cold drinks ran out', 'what if it rains?', 'baarish ho rahi hai']) {
+      expect(guessTool(text, WITH_PLAN)).not.toBe('reality_check');
+    }
   });
 
   it('reads a bare change as a what-if only when a plan is on screen', () => {

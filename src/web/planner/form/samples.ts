@@ -41,6 +41,7 @@ export function buildSamples(today: string): readonly Sample[] {
         venue: 'outdoor',
         startTime: '10:00',
         notes: 'Vegetarian food only. Music must end by 10 PM.',
+        city: 'Pune',
       },
     },
     {
@@ -53,6 +54,7 @@ export function buildSamples(today: string): readonly Sample[] {
         venue: 'indoor',
         startTime: '10:00',
         notes: 'Every table needs Wi-Fi and a power socket.',
+        city: 'Bengaluru',
       },
     },
     {
@@ -65,6 +67,7 @@ export function buildSamples(today: string): readonly Sample[] {
         venue: 'indoor',
         startTime: '18:00',
         notes: 'Kids are coming, so keep the music soft. Cake at 7 PM.',
+        city: 'Delhi',
       },
     },
   ];

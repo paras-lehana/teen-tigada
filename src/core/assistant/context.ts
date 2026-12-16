@@ -2,7 +2,7 @@
  * The assistant's view of the page, and event details pulled out of someone's words.
  *
  * Responsibility: describe the event and plan on screen in a few plain lines for the router
- * prompt, and turn the router's flat arguments into form values that core's own limits accept,
+ * prompt (its city and the season's typical weather included), and turn the router's flat arguments into form values that core's own limits accept,
  * listing what is still missing ("the date", "the budget") so the reply can ask for exactly that.
  * Boundary: pure; `today` is passed in. Values that fail a limit are dropped rather than guessed.
  */
@@ -21,6 +21,9 @@ import {
   MIN_GUESTS,
   eventDetailsSchema,
 } from '../schemas/planner.js';
+import { programmeWindow } from '../tools/reality/permission-letters.js';
+import { averagesAt, listedPlace } from '../tools/reality/weather-lines.js';
+import { weatherContextLine } from '../tools/reality/weather-words.js';
 import type { RouterArgs } from './router.js';
 
 /** The four answers the planner needs before it can run. */
@@ -35,7 +38,17 @@ const FIELD_WORDS: Readonly<Record<RequiredField, string>> = {
 };
 
 /**
- * A few lines about the event and plan on screen, for the router prompt.
+ * The season on the event's date from the offline averages (the city's region, else north
+ * India's), so a general answer does not call kulfi refreshing at a January night party.
+ */
+function seasonLine(event: EventDetails, plan?: EventPlan): string {
+  const hours = programmeWindow(event, plan);
+  return weatherContextLine(averagesAt(listedPlace(event.city), event.date, hours));
+}
+
+/**
+ * A few lines about the event and plan on screen (with its city and the season's weather), for
+ * the router prompt.
  * @example
  * contextLines(undefined, undefined); // []
  */
@@ -44,7 +57,9 @@ export function contextLines(event?: EventDetails, plan?: EventPlan): string[] {
   const lines = [
     `Event: ${EVENT_TYPE_LABELS[event.eventType]}, ${event.date}, ${String(event.guests)} guests, budget ${formatInr(event.budget)}, ${event.venue}${event.startTime === undefined ? '' : `, starts ${event.startTime}`}.`,
   ];
+  if (event.city !== undefined) lines.push(`City: ${event.city}.`);
   if (event.notes !== undefined) lines.push(`Notes: ${event.notes}`);
+  lines.push(seasonLine(event, plan));
   if (plan === undefined) return [...lines, 'No plan yet.'];
   const blocks = plan.schedule.map((item) => `${item.start}-${item.end} ${item.title}`).join('; ');
   lines.push(`Plan schedule: ${blocks}.`);
@@ -75,6 +90,7 @@ export function formFillFrom(args: RouterArgs, today: string): FormFill {
       ? args.startTime
       : undefined;
   const notes = args.notes?.trim();
+  const city = args.city?.trim();
   return {
     ...(args.eventType === undefined ? {} : { eventType: args.eventType }),
     ...(date === undefined ? {} : { date }),
@@ -83,6 +99,7 @@ export function formFillFrom(args: RouterArgs, today: string): FormFill {
     ...(args.venue === undefined ? {} : { venue: args.venue }),
     ...(start === undefined ? {} : { startTime: start }),
     ...(notes === undefined || notes === '' ? {} : { notes }),
+    ...(city === undefined || city === '' ? {} : { city }),
   };
 }
 
@@ -130,6 +147,7 @@ export function eventFromFill(fill: FormFill): EventDetails | undefined {
     venue: fill.venue ?? 'indoor',
     ...(fill.startTime === undefined ? {} : { startTime: fill.startTime }),
     ...(fill.notes === undefined ? {} : { notes: fill.notes }),
+    ...(fill.city === undefined ? {} : { city: fill.city }),
   });
   return parsed.success ? parsed.data : undefined;
 }

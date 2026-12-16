@@ -69,6 +69,7 @@ export default defineConfig({
             LLM_SERVICE_URL: '',
             LLM_SERVICE_KEY: '',
             LLM_UPSTREAM_KEY: '',
+            WEATHER_SOURCE: 'offline',
           },
         },
       }

@@ -14,6 +14,7 @@ import {
   EVENT_TYPES,
   type EventDetails,
   MAX_BUDGET_INR,
+  MAX_CITY_CHARS,
   MAX_GUESTS,
   MAX_NOTES_CHARS,
   MIN_BUDGET_INR,
@@ -21,6 +22,7 @@ import {
   eventDetailsSchema,
   hhmmSchema,
   isoDateSchema,
+  userTextFieldSchema,
 } from '../../../core/schemas/index.js';
 
 /** Everything the reader typed or picked, as text. `venue` starts on indoor, the rest empty. */
@@ -32,6 +34,8 @@ export interface FormValues {
   readonly venue: string;
   readonly startTime: string;
   readonly notes: string;
+  /** Optional town or city, for real weather on the date. */
+  readonly city: string;
 }
 
 /** The fields that can show a problem, in the order they appear on the page. */
@@ -47,6 +51,7 @@ export const EMPTY_FORM: FormValues = {
   venue: 'indoor',
   startTime: '',
   notes: '',
+  city: '',
 };
 
 export type Validation =
@@ -177,6 +182,12 @@ function plainProblems(values: FormValues, today: string, clock: string): FieldE
   return collect((name) => problems[name]);
 }
 
+/** The city when it is usable; an unusable one is left out (the weather then asks for it). */
+function cityOf(text: string): { readonly city?: string } {
+  const city = userTextFieldSchema(MAX_CITY_CHARS).safeParse(text);
+  return city.success ? { city: city.data } : {};
+}
+
 /**
  * Checks the form against India's date and clock (`clock` HH:MM; the default never passes a time):
  * the event to send, or the problem for each field that has one.
@@ -194,6 +205,7 @@ export function validateForm(values: FormValues, today: string, clock = '00:00')
     venue: values.venue,
     ...(values.startTime === '' ? {} : { startTime: values.startTime }),
     ...(values.notes.trim() === '' ? {} : { notes: values.notes }),
+    ...cityOf(values.city),
   });
   if (parsed.success) return { ok: true, event: parsed.data };
   const rejected = new Set(parsed.error.issues.map((issue) => issue.path[0]));

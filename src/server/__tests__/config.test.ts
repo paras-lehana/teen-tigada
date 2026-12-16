@@ -160,6 +160,7 @@ describe('.env.example', () => {
       voice: undefined,
       whatsapp: undefined,
       apiKeyHashes: [],
+      weather: { live: true },
     });
   });
 });
@@ -178,7 +179,14 @@ describe('the services', () => {
       voice: undefined,
       whatsapp: undefined,
       apiKeyHashes: [],
+      weather: { live: true },
     });
+  });
+
+  it('take the weather live from Open-Meteo by default, offline when told, and nothing else', () => {
+    expect(loadConfig({ WEATHER_SOURCE: 'offline' }).services.weather).toEqual({ live: false });
+    expect(loadConfig({ WEATHER_SOURCE: 'open-meteo' }).services.weather).toEqual({ live: true });
+    expect(() => loadConfig({ WEATHER_SOURCE: 'elsewhere' })).toThrow();
   });
 
   it('switch WhatsApp on only when all four values are set, with safe defaults', () => {

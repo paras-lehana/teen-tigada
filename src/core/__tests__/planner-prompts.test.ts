@@ -81,4 +81,18 @@ describe('advocatePrompt', () => {
     expect(prompt.user).toContain(`<<<PLAN_${NONCE}>>>`);
     expect(prompt.schema).toHaveProperty('properties.risks');
   });
+
+  it('judges the weather for the city when the event has one', () => {
+    const inJaipur = { ...event, city: 'jaipur' };
+    const prompt = advocatePrompt({ event: inJaipur, today: TODAY, plan }, NONCE);
+    expect(prompt.system).toContain('The event is in Jaipur');
+    expect(prompt.system).not.toContain('The city is not known');
+    expect(prompt.user).toContain('City: jaipur.');
+    const unlisted = advocatePrompt(
+      { event: { ...event, city: 'Bikaner' }, today: TODAY, plan },
+      NONCE,
+    );
+    expect(unlisted.system).toContain('the city given in the event facts');
+    expect(unlisted.system).not.toContain('Bikaner');
+  });
 });

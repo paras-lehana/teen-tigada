@@ -53,7 +53,7 @@ export const PRODUCT_FACTS: readonly string[] = [
 /** When to use each tool and its arguments, for the router prompt. */
 export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   fill_form:
-    'The person describes an event (type, date, guests, budget, indoor/outdoor, start time, notes) but did not ask to start planning. args: eventType, date (YYYY-MM-DD), guests, budget (whole rupees: "2 lakh" = 200000), venue, startTime (HH:MM 24 h), notes.',
+    'The person describes an event (type, date, guests, budget, indoor/outdoor, start time, city, notes) but did not ask to start planning. args: eventType, date (YYYY-MM-DD), guests, budget (whole rupees: "2 lakh" = 200000), venue, startTime (HH:MM 24 h), city (the town or city, as named), notes.',
   plan_event:
     'The person asks to plan / make the plan now and gives (or already gave) event type, date, guests and budget. Same args as fill_form.',
   what_if:
@@ -63,7 +63,7 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   budget_risk:
     'Will we stay within budget / what could cost more / how risky is the money. No args.',
   reality_check:
-    'Festivals, holidays, exams or weather on the date, or permissions (police, fire, music licence, college approval). args: topic.',
+    'Festivals, holidays, exams, permissions (police, fire, music licence, college approval), or the weather: real weather for the date and city (forecast, cold, heat, rain chance, fog, what to serve for the weather). args: topic, city (only when the person names a town or city).',
   event_kit:
     'Invitation, WhatsApp invite, poster text, sponsor email, volunteer list or registration form. args: topic = which one.',
   tasks: 'Who does what by when, reminders, overdue or blocked work. No args.',

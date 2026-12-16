@@ -218,6 +218,12 @@
   font-size: var(--text-sm);
 }
 
+/* Where a card's figures came from (the weather's source and licence). */
+.assistant-card__source {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+
 /* Suggested questions. */
 .assistant-chips {
   display: flex;

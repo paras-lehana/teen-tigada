@@ -27,7 +27,7 @@ const TOOL_WORDS: readonly (readonly [AssistantTool, RegExp])[] = [
   ],
   [
     'reality_check',
-    /\bholidays?\b|\bfestivals?\b|\bdiwali\b|\bholi\b|\beid\b|\bexams?\b|\bpermissions?\b|\bpolice\b|\bnoc\b|\blicen[cs]e\b|reality check|\bclash(?:es)?\b|\bchhutti\b|\btyohar\b/,
+    /\bholidays?\b|\bfestivals?\b|\bdiwali\b|\bholi\b|\beid\b|\bexams?\b|\bpermissions?\b|\bpolice\b|\bnoc\b|\blicen[cs]e\b|reality check|\bclash(?:es)?\b|\bchhutti\b|\btyohar\b|\bweather\b|\bforecast\b|\bmausam\b|\btemperatures?\b|\bthand\b|\bsardi\b|\bgarmi\b|\bkohra\b|\bfog(?:gy)?\b|\bheat ?wave\b|\bwill it (?:rain|be (?:cold|hot|foggy))\b|\bbaa?rish hogi\b|\bhow (?:cold|hot)\b/,
   ],
   [
     'event_kit',

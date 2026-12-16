@@ -135,7 +135,8 @@ export function makeConfig(
   env: Readonly<Record<string, string>> = {},
   webDistDir = '',
 ): ServerConfig {
-  const config = loadConfig({ ...env, WEB_DIST_DIR: webDistDir });
+  // Weather stays offline unless a test asks for the live client (no real network in tests).
+  const config = loadConfig({ WEATHER_SOURCE: 'offline', ...env, WEB_DIST_DIR: webDistDir });
   return webDistDir === ''
     ? { ...config, webDistDir: join(tmpdir(), 'trishund-no-web-build') }
     : config;

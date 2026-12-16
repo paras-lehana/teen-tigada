@@ -52,6 +52,7 @@ export function formValuesFrom(fill: FormFill, current: FormValues): FormValues 
     venue: textOf(fill.venue, current.venue),
     startTime: textOf(fill.startTime, current.startTime),
     notes: textOf(fill.notes, current.notes),
+    city: textOf(fill.city, current.city),
   };
 }
 

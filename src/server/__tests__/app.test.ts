@@ -187,6 +187,7 @@ const AI_ROUTES: readonly (readonly [string, object])[] = [
   ['/api/trio/mastermind', { event: TRIO_EVENT }],
   ['/api/trio/workhorse', { event: TRIO_EVENT, steps: mastermindOffline(TRIO_EVENT, TRIO_TODAY) }],
   ['/api/trio/advocate', { event: TRIO_EVENT, plan: workhorseOffline(TRIO_EVENT, TRIO_TODAY) }],
+  ['/api/weather', { event: TRIO_EVENT }],
 ];
 
 describe.each(AI_ROUTES)('AI route %s', (path, body) => {

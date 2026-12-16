@@ -1,11 +1,12 @@
 /**
  * Reality check: what India's calendar and public rules say about this event before it is booked.
  *
- * Responsibility: the desk-check notice first, the days left, the holidays, festivals, exam
- * seasons and other big days on the date and within three days of it (each with what it means,
- * "approximate" when the date hangs on the moon, and its source), then the permissions the event
- * probably needs, each with a draft letter (PermissionCard.tsx). Boundary: display only; the
- * check runs on this device (core's reality-check.ts), never as legal advice.
+ * Responsibility: the weather on the date first (WeatherPanel.tsx), then the desk-check notice,
+ * the days left, the holidays, festivals, exam seasons and other big days on the date and within
+ * three days of it (each with what it means, "approximate" when the date hangs on the moon, and
+ * its source), then the permissions the event probably needs, each with a draft letter
+ * (PermissionCard.tsx). Boundary: display only; the check runs on this device (core's
+ * reality-check.ts), never as legal advice; the weather is asked of the server.
  */
 import { type ReactElement, useMemo } from 'react';
 import { countOf, daysLeftWords } from '../../../core/format.js';
@@ -16,6 +17,7 @@ import { formatDay } from '../../lib/day-format.js';
 import { ToolIcon } from '../ToolIcon.js';
 import type { ToolTabProps } from '../types.js';
 import { PermissionCard } from './PermissionCard.js';
+import { WeatherPanel } from './WeatherPanel.js';
 
 const KIND_WORDS: Readonly<Record<CalendarKind, string>> = {
   national_holiday: 'National holiday',
@@ -58,6 +60,7 @@ export function RealityTab({ result, onNotice }: ToolTabProps): ReactElement {
   const clearDay = check.covered && check.conflicts.length === 0;
   return (
     <div className="reality stack">
+      <WeatherPanel event={event} plan={plan} today={today} />
       <p className="tool-status tool-status--warn">
         <ToolIcon name="info" />
         {check.notice}

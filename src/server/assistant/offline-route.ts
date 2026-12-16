@@ -18,7 +18,8 @@ export const OPENERS: Readonly<Record<AssistantTool, string>> = {
   what_if: 'Here is what that change does to your plan.',
   drill: 'Here is the Plan B for that.',
   budget_risk: 'Here is how likely the plan is to stay within budget.',
-  reality_check: 'Here is what falls on or near your date, and the permissions to look at.',
+  reality_check:
+    'Here is the weather on your date, what falls on or near it, and the permissions to look at.',
   event_kit: 'Here is your event kit, written from the plan.',
   tasks: 'Here are the tasks, with owners and deadlines.',
   passport: 'Here is your plan passport.',

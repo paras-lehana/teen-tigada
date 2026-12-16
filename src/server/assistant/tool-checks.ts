@@ -1,5 +1,6 @@
 /**
- * The assistant's plan tools: what-if, budget risk, reality check and the plan passport.
+ * The assistant's plan tools: what-if, budget risk and the plan passport (the reality check with
+ * the weather lives in tool-reality.ts).
  *
  * Responsibility: run core's engine on the chat's event and plan and answer with its card; on the
  * website also open the matching toolkit tab, and on WhatsApp keep a changed plan as the group's
@@ -7,7 +8,7 @@
  * when it is short enough for a message. Boundary: every number is the engine's; this file only
  * picks the engine and packs the answer.
  */
-import { passportCard, realityCard, riskCard, whatIfCard } from '../../core/assistant/cards.js';
+import { passportCard, riskCard, whatIfCard } from '../../core/assistant/cards.js';
 import { ASSISTANT_NAME } from '../../core/assistant/knowledge.js';
 import { reviewPlan, verdictFor } from '../../core/planner/checks.js';
 import { SITE_URL } from '../../core/product.js';
@@ -25,7 +26,6 @@ import {
   planFingerprint,
 } from '../../core/tools/passport.js';
 import { clipText } from '../../core/text.js';
-import { realityCheck } from '../../core/tools/reality/reality-check.js';
 import { type ChangeImpact, parseChange } from '../../core/tools/what-if/what-if.js';
 import {
   type WhatIfInput,
@@ -154,13 +154,6 @@ export const budgetRisk = (context: ToolContext): ToolOutcome | Promise<ToolOutc
     card: riskCard(simulateBudget(event.budget, defaultAssumptions(event, plan))),
     ...tabFor(context, 'budget_risk'),
     suggestions: ['What if the budget is 20% lower?', 'Run a vendor no-show drill'],
-  }));
-
-export const reality = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
-  withPlan(context, (event, plan) => ({
-    card: realityCard(realityCheck(event, context.today, plan)),
-    ...tabFor(context, 'reality_check'),
-    suggestions: ['Show the task list', 'Write the invite'],
   }));
 
 /** The passport of the chat's plan: its id, the fresh checks and, when it fits, the link. */

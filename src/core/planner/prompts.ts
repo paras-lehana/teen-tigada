@@ -1,8 +1,8 @@
 /**
  * The three agents' model prompts.
  *
- * Responsibility: tell each agent its job in plain words with the event's facts, India's date
- * today and the days left, the event type's guidance (budget weights, food floor, contingency,
+ * Responsibility: tell each agent its job in plain words with the event's facts (its city when
+ * known), India's date today and the days left, the event type's guidance (budget weights, food floor, contingency,
  * the outdoor quiet hours) and the contract's limits. Everything the browser sent as free text
  * (the user's notes, the steps, a plan, the issues) is PII-redacted and fenced with the
  * per-request nonce, because the model must treat it as data. Boundary: strings only; the server
@@ -30,6 +30,7 @@ import {
   mastermindOutputSchema,
   modelRisksSchema,
 } from '../schemas/planner.js';
+import { listedPlace } from '../tools/reality/weather-lines.js';
 import { EVENT_PROFILES } from './event-types.js';
 import {
   MAX_EVENT_MINUTES,
@@ -89,9 +90,22 @@ const ADVOCATE_RULES: readonly string[] = [
   `List at most ${MAX_MODEL_RISKS} soft risks the rules cannot see: weather, permissions and licences, safety and crowding, food and dietary needs, accessibility, and anything in the user notes that the plan ignores.`,
   'Severity: "high" only for a real danger or a likely failure of the event, "medium" for something the plan should add, "low" for a nice-to-have. Skip any risk that a checklist task or schedule item already covers, even in other words; return an empty list when the plan already handles these.',
   'Do not state any number that is not in the facts or the plan.',
-  'The city is not known: judge the weather only from the month and whether the venue is indoors or outdoors, and never name a place.',
   'Raise allergies or special diets only when the user notes mention food needs; raise children, elderly or disabled guests only when the notes mention them.',
 ];
+
+/**
+ * The Advocate's weather rule: the month only when the city is not known; with a city, that
+ * city's usual weather (a listed city by its own name, any other as "the city in the facts", so
+ * typed text never reaches the system prompt).
+ */
+function weatherRule(event: EventDetails): string {
+  if (event.city === undefined) {
+    return 'The city is not known: judge the weather only from the month and whether the venue is indoors or outdoors, and never name a place.';
+  }
+  const listed = listedPlace(event.city);
+  const where = listed === undefined ? 'the city given in the event facts' : listed.name;
+  return `The event is in ${where}: judge the weather from that city's usual weather in that month and whether the venue is indoors or outdoors, and name no other place.`;
+}
 
 /** Untrusted text: redacted again (the plan and issues come from the browser), then fenced. */
 function fence(label: string, text: string, nonce: string): string {
@@ -106,6 +120,7 @@ function eventFacts({ event, today }: PlannerInput): string {
     `Date: ${event.date}. Today in India is ${today}, so ${daysLeftWords(daysLeft(today, event.date))}.`,
     `Total budget: ${event.budget} rupees (${formatInr(event.budget)}).`,
     `Start time: ${eventStart(event)}${usual}.`,
+    ...(event.city === undefined ? [] : [`City: ${event.city}.`]),
   ]);
 }
 
@@ -184,5 +199,5 @@ export function advocatePrompt(input: AdvocateInput, nonce: string): Prompt {
     `Plan to review:\n${fence('PLAN', JSON.stringify(input.plan), nonce)}`,
     notesBlock(input, nonce),
   ].join('\n\n');
-  return buildPrompt(ADVOCATE_RULES, user, modelRisksSchema);
+  return buildPrompt([...ADVOCATE_RULES, weatherRule(input.event)], user, modelRisksSchema);
 }

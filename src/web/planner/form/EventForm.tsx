@@ -13,6 +13,7 @@ import { Button } from '../../components/Button.js';
 import { indiaNow, indiaToday } from '../../lib/india-time.js';
 import { useHydrated } from '../../lib/use-hydrated.js';
 import { SUBMIT_LABEL } from '../labels.js';
+import { CityField } from './CityField.js';
 import { EventFields } from './EventFields.js';
 import {
   FIELD_ORDER,
@@ -110,6 +111,7 @@ export function EventForm({
         idOf={idOf}
         onChange={change}
       />
+      <CityField value={values.city} onChange={(event) => change('city', event.target.value)} />
       <div>
         <Button type="submit" variant="primary" busy={busy}>
           {SUBMIT_LABEL}

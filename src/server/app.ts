@@ -38,6 +38,7 @@ import { createPlanStore } from './plans/plan-store.js';
 import { registerPlanRoutes } from './routes/plans.js';
 import { registerTrioRoutes } from './routes/trio.js';
 import { registerVoiceRoute } from './routes/voice.js';
+import { registerWeatherRoute } from './routes/weather.js';
 import { registerWhatsAppRoute } from './routes/whatsapp.js';
 import { registerStaticWeb } from './static-web.js';
 
@@ -155,6 +156,8 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   registerAssistantRoutes(api, assistantDeps);
   registerPlanRoutes(api, { plans, limiter: limiter(PLAN_REQUESTS_PER_MINUTE), now });
   registerArenaRoute(api, { llm, aiGuards, newNonce: deps.newNonce });
+  // The weather at the event: free, but behind the same guards so other sites cannot spend it.
+  registerWeatherRoute(api, { weather: assistant.brain.weather, aiGuards });
   // Event day: the guest QR's live event, guest reports and the guest chat (the fast model).
   const { brain } = assistant;
   const chat = {

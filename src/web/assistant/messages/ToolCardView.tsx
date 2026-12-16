@@ -2,8 +2,8 @@
  * A tool's card inside an answer: a title and a few lines, with its tone in words.
  *
  * Responsibility: "Looks good", "Check this" or "Risk" before the title (the border colour
- * repeats it, never alone), then the lines as a list. Boundary: markup only; the card comes from
- * the server's tool call.
+ * repeats it, never alone), then the lines as a list, and the figures' source as a link when the
+ * card has one (the weather's). Boundary: markup only; the card comes from the server's tool call.
  */
 import type { ReactElement } from 'react';
 import type { ToolCard } from '../../../core/schemas/index.js';
@@ -36,6 +36,14 @@ export function ToolCardView({ card }: ToolCardViewProps): ReactElement {
             <li key={index}>{line}</li>
           ))}
         </ul>
+      )}
+      {card.link === undefined ? null : (
+        <p className="assistant-card__source">
+          <a href={card.link.url} target="_blank" rel="noopener noreferrer">
+            {card.link.label}
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </p>
       )}
     </div>
   );

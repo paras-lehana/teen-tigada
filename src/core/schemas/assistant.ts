@@ -18,6 +18,7 @@ import {
   eventDetailsSchema,
   eventPlanSchema,
   EVENT_TYPES,
+  MAX_CITY_CHARS,
   VENUE_KINDS,
 } from './planner.js';
 
@@ -98,6 +99,7 @@ export const formFillSchema = z.strictObject({
   venue: z.enum(VENUE_KINDS).optional(),
   startTime: z.string().max(5).optional(),
   notes: z.string().max(500).optional(),
+  city: z.string().max(MAX_CITY_CHARS).optional(),
 });
 export type FormFill = z.infer<typeof formFillSchema>;
 
@@ -120,6 +122,8 @@ export const toolCardSchema = z.strictObject({
   title: lineSchema,
   lines: z.array(z.string().trim().min(1).max(400)).max(MAX_CARD_LINES),
   tone: z.enum(['ok', 'warn', 'risk']).optional(),
+  /** Where the card's figures came from, shown as a link (the weather's source and licence). */
+  link: z.strictObject({ label: lineSchema, url: z.url({ protocol: /^https$/ }) }).optional(),
 });
 export type ToolCard = z.infer<typeof toolCardSchema>;
 

@@ -82,6 +82,33 @@ describe('plan cards', () => {
     );
     expect(passport).toMatchObject({ title: 'Plan passport FP-1A2B3C4D5E', tone: 'warn' });
   });
+
+  it('puts the weather first and the notice last, links the source and takes the worse tone', () => {
+    const check = realityCheck(EVENT, TODAY, PLAN);
+    const weather = {
+      lines: ['Forecast for Delhi: 8–19°C.', 'Rain is likely.'],
+      tone: 'risk' as const,
+    };
+    const card = valid(
+      realityCard(check, weather, { label: 'Open-Meteo', url: 'https://open-meteo.com/' }),
+    );
+    expect(card.lines.slice(0, 2)).toEqual(weather.lines);
+    expect(card.lines.at(-1)).toBe(check.notice);
+    expect(card.lines.length).toBeLessThanOrEqual(12);
+    expect(card).toMatchObject({ tone: 'risk', link: { url: 'https://open-meteo.com/' } });
+    const many = {
+      lines: Array.from({ length: 14 }, (_, i) => `Line ${String(i)}.`),
+      tone: 'ok' as const,
+    };
+    expect(valid(realityCard(check, many)).lines).toEqual([
+      ...many.lines.slice(0, 11),
+      check.notice,
+    ]);
+    expect(
+      toolCardSchema.safeParse({ ...card, link: { label: 'x', url: 'javascript:alert(1)' } })
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe('day-of cards', () => {

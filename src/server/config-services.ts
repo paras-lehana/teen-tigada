@@ -1,6 +1,6 @@
 /**
  * Settings for the services beyond the free-tier gateway: Vertex Gemini, Sarvam voice, the
- * WhatsApp door and the keys of the authenticated tool API.
+ * WhatsApp door, the keys of the authenticated tool API and the weather source.
  *
  * Responsibility: one zod schema for these environment variables and one builder that turns them
  * into typed, frozen settings, each present only when complete. config.ts merges the schema into
@@ -87,6 +87,8 @@ export const servicesEnvSchema = z.object({
     .max(1_000)
     .default(DEFAULT_WHATSAPP_DAILY_ANSWERS),
   TT_API_KEYS: commaList.pipe(z.array(z.string().min(24))),
+  /** Real weather from Open-Meteo (free, no key), or only the offline averages. */
+  WEATHER_SOURCE: z.enum(['open-meteo', 'offline']).default('open-meteo'),
 });
 export type ServicesEnv = z.infer<typeof servicesEnvSchema>;
 
@@ -115,12 +117,18 @@ export interface WhatsAppConfig {
   readonly dailyAnswers: number;
 }
 
+export interface WeatherConfig {
+  /** True: live forecasts and past years from Open-Meteo; false: the offline averages only. */
+  readonly live: boolean;
+}
+
 export interface ServicesConfig {
   readonly vertex: VertexConfig | undefined;
   readonly voice: VoiceConfig | undefined;
   readonly whatsapp: WhatsAppConfig | undefined;
   /** SHA-256 hex of each tool-API key; empty switches the tool API off. */
   readonly apiKeyHashes: readonly string[];
+  readonly weather: WeatherConfig;
 }
 
 /**
@@ -180,5 +188,6 @@ export function servicesFrom(env: ServicesEnv): ServicesConfig {
     voice: voiceFrom(env),
     whatsapp: whatsappFrom(env),
     apiKeyHashes: Object.freeze(env.TT_API_KEYS.map(sha256Hex)),
+    weather: Object.freeze({ live: env.WEATHER_SOURCE === 'open-meteo' }),
   });
 }

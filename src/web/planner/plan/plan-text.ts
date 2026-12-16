@@ -59,6 +59,7 @@ export function planToText(result: TrioResult): string {
   const money = budgetSummary(plan, event.guests);
   const facts = [
     formatDay(event.date),
+    ...(event.city === undefined ? [] : [event.city]),
     VENUE_LABELS[event.venue],
     countOf(event.guests, 'guest'),
     `budget ${formatInr(event.budget)}`,

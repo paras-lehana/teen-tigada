@@ -9,7 +9,8 @@
  */
 import { rulesCard } from '../../core/assistant/cards-more.js';
 import type { AssistantTool } from '../../core/schemas/assistant.js';
-import { budgetRisk, passport, reality, whatIf } from './tool-checks.js';
+import { budgetRisk, passport, whatIf } from './tool-checks.js';
+import { reality } from './tool-reality.js';
 import { arena, drill, eventKit, tasks } from './tool-more.js';
 import { fillForm, planEvent } from './tool-plan.js';
 import { savedPlanTool } from './saved-plans.js';
