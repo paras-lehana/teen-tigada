@@ -168,7 +168,8 @@ export function readSituation(text: string): SituationRead {
   const { clean, clauses } = clausesOf(text);
   const found = firstMatch(clean, clauses);
   const own = clauses.map((clause) => ({ clause, named: firstMatch(clause, [clause]) }));
-  const minutes = parseMinutes(clean);
+  // Minutes are a delay only when the words say something is late ('dinner is an hour away' is not).
+  const minutes = LATE_WORD.test(clean) ? parseMinutes(clean) : undefined;
   const details: DrillDetails = {
     ...(minutes === undefined ? {} : { delayMinutes: minutes }),
     ...situationIn(clean),

@@ -11,7 +11,7 @@ import { RULE_CHECKS, type RuleCheck } from '../planner/check-catalogue.js';
 import { MAX_ASSISTANT_REPLY_CHARS, type ToolCard } from '../schemas/assistant.js';
 import type { Review } from '../schemas/planner.js';
 import type { ArenaScore } from '../tools/arena.js';
-import type { EventKit } from '../tools/event-kit.js';
+import { type EventKit, SPONSOR_PRIVATE_NOTE } from '../tools/event-kit.js';
 import { indianDate } from '../tools/plan-words.js';
 import type { EventTask, TaskAlerts } from '../tools/tasks.js';
 import { toolCard } from './cards.js';
@@ -85,7 +85,9 @@ export function kitCard(kit: EventKit): ToolCard {
     'Event kit',
     [
       `Poster: ${kit.poster.headline} — ${kit.poster.subline}`,
-      `Sponsors: ${kit.sponsorTiers.map((tier) => `${tier.name} ${formatInr(tier.amount)}`).join(', ')}`,
+      kit.sponsored
+        ? `Sponsors: ${kit.sponsorTiers.map((tier) => `${tier.name} ${formatInr(tier.amount)}`).join(', ')}`
+        : SPONSOR_PRIVATE_NOTE,
       `Volunteers: ${String(volunteers)} (${kit.volunteers.map((role) => role.role).join(', ')})`,
       `${kit.registration.title}: ${String(kit.registration.fields.length)} fields, closes ${indianDate(kit.registration.closesOn)}`,
     ],
@@ -103,7 +105,10 @@ export function kitText(kit: EventKit, piece: KitPiece): string {
     invite: () => kit.invite,
     poster: () =>
       [kit.poster.headline, kit.poster.subline, ...kit.poster.details, kit.poster.cta].join('\n'),
-    sponsor: () => `Subject: ${kit.sponsorEmail.subject}\n\n${kit.sponsorEmail.body}`,
+    sponsor: () =>
+      kit.sponsored
+        ? `Subject: ${kit.sponsorEmail.subject}\n\n${kit.sponsorEmail.body}`
+        : SPONSOR_PRIVATE_NOTE,
     volunteers: () =>
       kit.volunteers
         .map(

@@ -1,0 +1,72 @@
+/**
+ * Tests for the cases the real-model run found after the first merge: a hot menu at an outdoor
+ * midday, a double-booked venue and hungry guests with no one late.
+ *
+ * Responsibility: "lunch outside on the lawn at 1 pm with hot soup" on a hot day brings cold
+ * drinks; "the venue double-booked our hall" is a problem (a general Plan B, not "which
+ * problem?"); "kids are hungry and dinner is an hour away" is about hunger, so nothing in the
+ * programme moves and the Plan B is named for the guests' need. Boundary: pure.
+ */
+import { describe, expect, it } from 'vitest';
+import { seasonIssues } from '../planner/season.js';
+import { readSituation, situationDrill } from '../tools/drills/drills.js';
+import { eventOf, goodPlan } from './planner-fixtures.js';
+
+const TODAY = '2026-12-16';
+
+describe('a hot menu in the midday heat', () => {
+  const lunch = eventOf({
+    eventType: 'office_party',
+    date: '2027-05-14',
+    venue: 'outdoor',
+    startTime: '12:00',
+    city: 'Jaipur',
+  });
+
+  it('asks for cold drinks beside hot soup at 1 PM in a Jaipur May', () => {
+    const said = 'lunch outside on the lawn at 1 pm with hot soup';
+    const issue = seasonIssues({ event: lunch, plan: goodPlan(lunch), said }).find(
+      (found) => found.id === 'season-hot-menu',
+    );
+    expect(issue?.message).toMatch(/^Hot soup at 1 PM in the open/);
+    expect(issue?.fix).toMatch(/nimbu pani/);
+  });
+
+  it('stays quiet on a cool day and indoors', () => {
+    const cool = { ...lunch, date: '2027-01-14' };
+    const said = 'serve hot soup at 1 pm';
+    const ids = (event: typeof lunch) =>
+      seasonIssues({ event, plan: goodPlan(event), said }).map((found) => found.id);
+    expect(ids(cool)).not.toContain('season-hot-menu');
+    expect(ids({ ...lunch, venue: 'indoor' })).not.toContain('season-hot-menu');
+  });
+});
+
+describe('problems no standard drill covers', () => {
+  const party = eventOf({ eventType: 'birthday_party', date: '2027-02-20', startTime: '18:00' });
+
+  it.each([
+    'the venue double-booked our hall',
+    'the hall is not available tonight',
+    'hall nahi mila',
+  ])('%s is a problem that gets a general Plan B', (words) => {
+    const read = readSituation(words);
+    expect(read.problem).toBe(true);
+    expect(situationDrill(party, goodPlan(party), read, TODAY)?.title).toMatch(/^Plan B: /);
+  });
+
+  it('hungry guests with dinner an hour away: nothing moves, the Plan B is about hunger', () => {
+    const read = readSituation('kids are hungry and dinner is an hour away');
+    expect(read.details.delayMinutes).toBeUndefined();
+    const plan = goodPlan(party);
+    const drill = situationDrill(party, plan, read, TODAY);
+    expect(drill?.title).toBe('Plan B: the guests are hungry before the meal');
+    expect(drill?.after.map((item) => item.start)).toEqual(plan.schedule.map((item) => item.start));
+  });
+
+  it('a late subject still reads its minutes', () => {
+    expect(
+      readSituation('the bride is stuck in traffic, 30 minutes late').input?.delayMinutes,
+    ).toBe(30);
+  });
+});

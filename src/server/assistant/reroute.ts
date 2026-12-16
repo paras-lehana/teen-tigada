@@ -6,7 +6,7 @@
  * with its own opening line; every other choice stands. Boundary: pure reading of the words; the
  * tools run in the brain.
  */
-import { matchDisruption } from '../../core/tools/drills/drills.js';
+import { matchDisruption, readSituation } from '../../core/tools/drills/drills.js';
 import { parseChange } from '../../core/tools/what-if/what-if.js';
 import { OPENERS } from './offline-route.js';
 import type { ChatMemory, RoutedMessage } from './types.js';
@@ -28,6 +28,7 @@ export function reroute(
   const change =
     parseChange(message, today, event, plan) ??
     parseChange(routed.args.change ?? '', today, event, plan);
-  if (change !== undefined || matchDisruption(message) === undefined) return routed;
+  if (change !== undefined) return routed;
+  if (matchDisruption(message) === undefined && !readSituation(message).problem) return routed;
   return { ...routed, tool: 'drill', reply: OPENERS.drill };
 }

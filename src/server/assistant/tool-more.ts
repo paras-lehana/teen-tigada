@@ -66,7 +66,11 @@ export const drill = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> 
     const shown = needsWriting(read)
       ? (
           await writePlanB(
-            { llm: context.fastLlm, newNonce: context.newNonce },
+            {
+              llm: context.fastLlm,
+              newNonce: context.newNonce,
+              ...(context.logger === undefined ? {} : { logger: context.logger }),
+            },
             {
               event,
               plan,

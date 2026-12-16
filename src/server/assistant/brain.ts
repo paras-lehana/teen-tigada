@@ -137,6 +137,7 @@ async function runTool(
     runner: deps.runner,
     llm: deps.plannerLlm,
     fastLlm: deps.llm,
+    logger: deps.logger,
     ...(deps.weather === undefined ? {} : { weather: deps.weather }),
     newNonce: deps.newNonce,
     ...(input.signal === undefined ? {} : { signal: input.signal }),

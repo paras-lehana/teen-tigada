@@ -9,10 +9,19 @@
  * exact situation, which plan-b-check.ts checks. Boundary: pure; drills.ts assembles it.
  */
 import { type DrillCase, type DrillContext, at, blockAt, mainIndex } from './drill-context.js';
+import type { SituationNeed } from './drill-data.js';
 import { recoverBlock } from './drill-recover.js';
 
 /** How long a general problem is assumed to hold the main block up, when the words give minutes. */
 export const CUSTOM_DELAY = 15;
+
+/** What the general Plan B is about when the words only say what the guests need now. */
+const NEED_TITLES: Readonly<Record<SituationNeed, string>> = {
+  hungry: 'the guests are hungry before the meal',
+  thirsty: 'the guests are thirsty',
+  restless: 'the guests are getting restless',
+  unwell: 'someone feels unwell',
+};
 
 /**
  * A general Plan B on the plan: `timed` when the message gave minutes, so the main block waits.
@@ -24,8 +33,10 @@ export function customBase(context: DrillContext, timed: boolean): DrillCase {
   const block = blockAt(context.spans, index);
   const fix = timed ? recoverBlock(context, index) : undefined;
   const starts = fix?.spans.find((span) => span.title === block.title) ?? block;
+  const [need] = context.needs;
+  const about = need === undefined ? 'something went wrong' : NEED_TITLES[need];
   return {
-    title: 'Plan B: something went wrong',
+    title: `Plan B: ${about}`,
     cascade: [
       `"${block.title}" at ${at(block.from)} is the block most at risk if this is not sorted quickly.`,
       fix?.effect ?? 'Guests notice a pause fastest; a short, calm update keeps them with you.',
@@ -42,7 +53,7 @@ export function customBase(context: DrillContext, timed: boolean): DrillCase {
     messages: [
       {
         to: 'Volunteers',
-        text: `Plan B: something went wrong. One of you take charge of it; the rest stay at your posts and keep guests comfortable. "${block.title}" is at ${at(starts.from)}.`,
+        text: `Plan B: ${about}. One of you take charge of it; the rest stay at your posts and keep guests comfortable. "${block.title}" is at ${at(starts.from)}.`,
       },
       {
         to: 'Host',

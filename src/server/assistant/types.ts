@@ -21,6 +21,7 @@ import type {
 } from '../../core/schemas/planner.js';
 import type { WeatherReport } from '../../core/schemas/weather.js';
 import type { LlmClient } from '../genai/llm-client.js';
+import type { Logger } from '../logger.js';
 import type { JobRunner } from '../genai/job-runner.js';
 
 /** What one chat remembers: the event it is about, its plan and any details collected so far. */
@@ -65,6 +66,8 @@ export interface ToolContext {
   readonly fastLlm: LlmClient;
   /** Absent in setups without a weather client: tools then use the offline averages. */
   readonly weather?: WeatherLookup;
+  /** For fixed hints only (a model draft rejected by code's checks); never the person's words. */
+  readonly logger?: Logger;
   readonly newNonce: () => string;
   readonly signal?: AbortSignal;
 }

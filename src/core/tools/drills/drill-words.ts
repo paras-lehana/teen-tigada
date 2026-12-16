@@ -53,7 +53,7 @@ export const PROJECTOR_WORD = /\b(?:projector|screen|hdmi|slides?|display)\b/;
 
 /** Something broken or gone wrong that no drill reads: the drill then fits only partly. */
 export const PROBLEM_WORD =
-  /\b(?:not\s+working|broke\w*|stopped|fell|fallen|spil\w*|torn|lost|missing|fight\w*|leak\w*|kharab|toot\w*|gir\s+gay\w*|kho\s+gay\w*|not\s+ready|burnt|stolen|chori|jhagda|accident)\b/;
+  /\b(?:not\s+working|broke\w*|stopped|fell|fallen|spil\w*|torn|lost|missing|fight\w*|leak\w*|kharab|toot\w*|gir\s+gay\w*|kho\s+gay\w*|not\s+ready|burnt|stolen|chori|jhagda|accident|double[\s-]?booked|overbooked|cancell?ed\s+(?:our|the)\s+(?:booking|hall|venue)|(?:hall|venue|room)\s+(?:is\s+)?(?:not\s+available|unavailable|closed|locked|flooded)|no\s+(?:hall|venue)|hall\s+nahi\s+mil\w*)\b/;
 
 /** Clause breaks for the "late" readers: a comma or full stop outside a figure, ";", "and", "but". */
 export const DRILL_CLAUSE_BREAK =

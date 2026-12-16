@@ -21,6 +21,7 @@ import { placeIn, placeNamed } from '../tools/reality/india-places.js';
 import { programmeWindow } from '../tools/reality/permission-letters.js';
 import { parseClock } from '../tools/what-if/what-if-when.js';
 import { ruleIssue } from './rule-issue.js';
+import { hotMenuIssue } from './season-heat.js';
 import {
   coldMenu,
   degreesWords,
@@ -236,6 +237,7 @@ export function seasonIssues(input: SeasonInput): ReviewIssue[] {
     gearCoverIssue(season, input.said),
     coldGuestsIssue(season),
     heatIssue(season),
+    hotMenuIssue({ ...season, said: input.said, date: season.event.date }),
     rainIssue(season),
   ];
   return found.flatMap((issue) => issue ?? []);
