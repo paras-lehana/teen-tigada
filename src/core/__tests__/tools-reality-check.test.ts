@@ -4,7 +4,8 @@
  * Responsibility: every calendar entry is a valid, sourced, ordered range; a Diwali-day event
  * sees Diwali and its neighbours; an outdoor 10:30 PM event gets the verified noise-rule
  * requirement with its official source; the other permissions appear for the facts that trigger
- * them; the letters carry the event's details and [placeholders]. Boundary: pure.
+ * them; the letters carry the event's details and [placeholders]; New Year's Eve is a big day in
+ * both years. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import { addDaysIso } from '../dates.js';
@@ -95,6 +96,26 @@ describe('realityCheck on Diwali 2027', () => {
 
   it('asks nothing of a small indoor party that ends before 10 PM', () => {
     expect(check.requirements).toEqual([]);
+  });
+});
+
+describe.each(['2026-12-31', '2027-12-31'])('realityCheck on New Year’s Eve, %s', (date) => {
+  const check = realityCheck(eventOf({ date }), TODAY);
+
+  it('flags the eve itself as a big day, with its source', () => {
+    const [eve] = check.conflicts;
+    expect(check.conflicts).toHaveLength(1);
+    expect(eve).toMatchObject({ name: "New Year's Eve", kind: 'festival', approximate: false });
+    expect(eve?.source.url).toMatch(/^https:\/\/en\.wikipedia\.org\//);
+    expect(check.summary[0]).toBe(`On your date: New Year's Eve. ${eve?.impact ?? ''}`);
+    expect(eve?.impact).toContain('peak rates');
+  });
+});
+
+describe('the day after the eve', () => {
+  it('sees New Year’s Day the day after the 2026 eve', () => {
+    const nearby = realityCheck(eventOf({ date: '2026-12-31' }), TODAY).nearby;
+    expect(nearby.find((e) => e.name === "New Year's Day")?.daysAway).toBe(1);
   });
 });
 

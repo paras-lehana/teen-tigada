@@ -40,7 +40,9 @@ function Line({ line }: { readonly line: ChatLine }): ReactElement {
       </p>
       {line.reported === undefined ? null : (
         <p className="guest-chat__filed">
-          Sent to the organisers as “{REPORT_KIND_LABELS[line.reported]}”.
+          {line.reported === 'message'
+            ? 'Sent to the organisers.'
+            : `Sent to the organisers as “${REPORT_KIND_LABELS[line.reported]}”.`}
         </p>
       )}
       {line.provenance === undefined ? null : (

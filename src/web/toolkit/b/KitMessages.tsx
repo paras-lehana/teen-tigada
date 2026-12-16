@@ -3,13 +3,14 @@
  *
  * Responsibility: show each text as it will be sent (line breaks kept), with Copy, a WhatsApp
  * share link for the invite and a mail link for the email; the three sponsor tiers in rupees
- * with their perks. Boundary: display only; the texts are core's event kit, the links are
- * core's google-links.ts and share-text.ts.
+ * with their perks, for a public event only (a private one gets core's one-line note instead).
+ * Boundary: display only; the texts are core's event kit, the links are core's google-links.ts
+ * and share-text.ts.
  */
 import type { ReactElement } from 'react';
 import { formatInr } from '../../../core/format.js';
 import { whatsappShareLink } from '../../../core/integrations/google-links.js';
-import type { EventKit } from '../../../core/tools/event-kit.js';
+import { type EventKit, SPONSOR_PRIVATE_NOTE } from '../../../core/tools/event-kit.js';
 import { WhatsAppLogo } from '../../components/WhatsAppLogo.js';
 import { CopyButton, NewTabLink } from './KitActions.js';
 import { emailText, mailtoLink } from './share-text.js';
@@ -43,6 +44,7 @@ export function InvitePart({ kit, onNotice }: KitPartProps): ReactElement {
 
 export function SponsorPart({ kit, onNotice }: KitPartProps): ReactElement {
   const { sponsorEmail, sponsorTiers } = kit;
+  if (!kit.sponsored) return <p className="kit-text">{SPONSOR_PRIVATE_NOTE}</p>;
   return (
     <details className="kit-part">
       <summary className="kit-part__title">Sponsor email and tiers</summary>

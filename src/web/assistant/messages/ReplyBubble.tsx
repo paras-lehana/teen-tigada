@@ -4,7 +4,8 @@
  * Responsibility: the reply with its line breaks, bullets and bold (RichText); a "Stopped by
  * the shield" tag on a blocked message; the tool card; the line saying what the action did; a
  * "Plan it now" button when the reply offers to run the plan (never run by itself); the
- * provenance line; read-aloud and 👍/👎 (ReplyTools); follow-up chips on the newest answer.
+ * provenance line (for a blocked message, that no AI was used); read-aloud and 👍/👎
+ * (ReplyTools); follow-up chips on the newest answer.
  * Boundary: markup only; the page effects are the caller's.
  */
 import { type ReactElement, useState } from 'react';
@@ -61,7 +62,11 @@ export function ReplyBubble({
           {planNote === undefined ? null : <p className="assistant-msg__note">{planNote}</p>}
         </div>
       ) : null}
-      <ProvenanceBadge provenance={reply.provenance} verb="Answered" />
+      <ProvenanceBadge
+        provenance={reply.provenance}
+        verb="Answered"
+        blocked={reply.blocked === true}
+      />
       <ReplyTools
         text={reply.reply}
         vote={message.vote}

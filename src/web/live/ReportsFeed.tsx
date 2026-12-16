@@ -11,8 +11,9 @@
 import { type ReactElement, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { INDIA_TIME_ZONE, zonedParts } from '../../core/dates.js';
+import { countOf } from '../../core/format.js';
 import type { LiveReport } from '../../core/live/live-contracts.js';
-import { REPORT_KINDS, REPORT_KIND_LABELS } from '../../core/live/report-words.js';
+import { REPORT_KINDS, REPORT_KIND_LABELS, type ReportKind } from '../../core/live/report-words.js';
 import type { EventDetails } from '../../core/schemas/index.js';
 import { clockWords } from '../../core/tools/plan-words.js';
 import { Button } from '../components/Button.js';
@@ -30,12 +31,17 @@ export interface ReportsFeedProps {
   readonly onAct: (words: string) => void;
 }
 
+/** Plain messages first, then each problem: "3 open: 2 messages, 1 Dustbin full." */
 function countsLine(open: readonly LiveReport[]): string {
   if (open.length === 0) return 'No open reports.';
-  const parts = REPORT_KINDS.flatMap((kind) => {
-    const count = open.filter((report) => report.kind === kind).length;
-    return count === 0 ? [] : [`${REPORT_KIND_LABELS[kind]} ${String(count)}`];
+  const countFor = (kind: ReportKind): number =>
+    open.filter((report) => report.kind === kind).length;
+  const messages = countFor('message');
+  const problems = REPORT_KINDS.flatMap((kind) => {
+    const count = kind === 'message' ? 0 : countFor(kind);
+    return count === 0 ? [] : [`${String(count)} ${REPORT_KIND_LABELS[kind]}`];
   });
+  const parts = messages === 0 ? problems : [countOf(messages, 'message'), ...problems];
   return `${String(open.length)} open: ${parts.join(', ')}.`;
 }
 

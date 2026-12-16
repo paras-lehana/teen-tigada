@@ -3,8 +3,9 @@
  *
  * Responsibility: turn core's Provenance into one honest line, "Checked with Gemini ·
  * gemini-3.5-flash-lite · 1.2 s", "… · saved answer" when the server answered from its cache (no
- * model call, so no time), or "Offline helper · <the server's reason>". Boundary: words only; the
- * badge component owns the markup and the server measures the latency and names the reason.
+ * model call, so no time), or "Offline helper · <the server's reason>"; and the one line for a
+ * message the shield stopped, which no model saw. Boundary: words only; the badge component owns
+ * the markup and the server measures the latency and names the reason.
  */
 import type { OfflineReason, Provenance } from '../../core/schemas/index.js';
 
@@ -24,6 +25,13 @@ const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
   rejected: 'the AI’s answer broke a rule, so tested rules answered',
   not_needed: 'no AI was needed for this',
 };
+
+/**
+ * The badge on a message the shield stopped: "rejected" there means the shield, not a model's
+ * answer, so the usual "broke a rule" words would contradict the "Stopped by the shield" tag.
+ */
+export const SHIELD_STOPPED_WORDS =
+  'No AI was used: the shield stopped this message before any AI saw it.';
 
 /** In place of the time when the same request was answered by Gemini in the last half hour. */
 const SAVED_ANSWER = 'saved answer';

@@ -5,8 +5,9 @@
  * event and never before today, its owner, whether it needs approval because it books, pays,
  * signs or orders from a vendor, and what it waits on: decor, printing and entertainment after
  * the venue, food after the invitations); then, for any set of tasks and today, say what is
- * overdue, blocked or due soon with the Devil's Advocate's impact and the Workhorse's recovery,
- * and write a WhatsApp reminder. Boundary: pure; statuses are changed by the caller.
+ * overdue, blocked or due soon with the Devil's Advocate's impact and the Workhorse's recovery
+ * (the host's own tasks say "Remind yourself"), and write a WhatsApp reminder.
+ * Boundary: pure; statuses are changed by the caller.
  */
 import { addDaysIso, daysBetween } from '../dates.js';
 import { countOf } from '../format.js';
@@ -48,6 +49,8 @@ export interface TaskAlerts {
 const DUE_SOON_DAYS = 3;
 const MAX_ALERT_LINES = 5;
 const MAX_NAMED = 3;
+/** The person using the app owns these tasks: "Remind yourself", not "Send a reminder to Host". */
+const HOST_OWNER = /^(?:the )?host$|^you$/i;
 
 /** Words that commit money or a vendor. */
 const APPROVAL_PATTERN =
@@ -185,7 +188,10 @@ function recoveryLines(parts: AlertParts): string[] {
   const { overdue, dueSoon } = parts;
   const late = [...overdue].sort((a, b) => a.due.localeCompare(b.due));
   const approvals = [...late, ...dueSoon].filter((task) => task.needsApproval);
-  const owners = [...new Set(dueSoon.map((task) => task.owner))];
+  const yours = dueSoon.filter((task) => HOST_OWNER.test(task.owner));
+  const owners = [...new Set(dueSoon.map((task) => task.owner))].filter(
+    (owner) => !HOST_OWNER.test(owner),
+  );
   const lines = [
     ...(late.length > 0 ? [`Do ${quoted(late)} today, in that order.`] : []),
     ...unblockLine(parts),
@@ -193,6 +199,7 @@ function recoveryLines(parts: AlertParts): string[] {
       ? [`Approve ${quoted(approvals)} so the owners can book and pay.`]
       : []),
     ...(owners.length > 0 ? [`Send a reminder to ${owners.slice(0, MAX_NAMED).join(', ')}.`] : []),
+    ...(yours.length > 0 ? [`Remind yourself to do ${quoted(yours)}.`] : []),
   ];
   return lines.length > 0 ? lines.slice(0, MAX_ALERT_LINES) : [nextLine(parts)];
 }

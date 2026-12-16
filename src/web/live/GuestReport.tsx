@@ -54,7 +54,12 @@ export function GuestReport({ guestId }: GuestReportProps): ReactElement {
       setError(filed.error.message);
       return;
     }
-    setSent(`Sent to the organisers: ${REPORT_KIND_LABELS[filed.value.kind]}. Thank you!`);
+    const filedKind = filed.value.kind;
+    setSent(
+      filedKind === 'message'
+        ? 'Sent to the organisers. Thank you!'
+        : `Sent to the organisers: ${REPORT_KIND_LABELS[filedKind]}. Thank you!`,
+    );
     setKind(undefined);
     setDetails('');
   }

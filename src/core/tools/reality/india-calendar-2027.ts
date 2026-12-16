@@ -7,7 +7,8 @@
  * 12/2/2023-JCA dated 16 July 2026 (Annexure I gazetted, Annexure II restricted); the CBSE window
  * is the date sheet released in November 2026 (16 February to 9 April). Moon-sighted holidays
  * are approximate, as the O.M. says their dates may change; the monsoon and wedding seasons are
- * approximate windows.
+ * approximate windows. New Year's Eve is an observance, not a holiday: its row points at the
+ * shared source.
  * Boundary: data only; india-calendar.ts turns rows into entries.
  */
 import type { CalendarRow, YearSources } from './india-calendar.js';
@@ -65,4 +66,5 @@ export const ROWS_2027: readonly CalendarRow[] = [
   ['2027-11-10/2027-12-15', 'Winter wedding season', 'wedding', 'weddings', true],
   ['2027-11-14', "Guru Nanak's Birthday", 'worship', 'gazetted'],
   ['2027-12-25', 'Christmas', 'christmas', 'gazetted'],
+  ['2027-12-31', "New Year's Eve", 'newYearsEve', 'newYearsEve'],
 ];

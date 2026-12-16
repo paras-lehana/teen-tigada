@@ -136,7 +136,19 @@ describe('taskAlerts', () => {
     expect(alerts.dueSoon.every((task) => daysBetween(day, task.due) <= 3)).toBe(true);
     expect(alerts.impact[1]).toBe('3 tasks are due in the next 3 days.');
     expect(alerts.impact.join(' ')).toContain(`"${cash.title}" is marked blocked; ask Host`);
-    expect(alerts.recovery.join(' ')).toContain('Send a reminder to Host.');
+    const recovery = alerts.recovery.join(' ');
+    expect(recovery).toContain(`Remind yourself to do "${alerts.dueSoon[0]?.title ?? ''}"`);
+    expect(recovery).not.toContain('Send a reminder to Host');
+  });
+
+  it('sends reminders to the other owners and keeps the host’s own as "Remind yourself"', () => {
+    const day = addDaysIso(EVENT.date, -3);
+    const shared = TASKS.map((task) =>
+      task.title.startsWith('Put up') ? { ...task, owner: 'Decorator' } : task,
+    );
+    const recovery = taskAlerts(shared, day).recovery;
+    expect(recovery).toContain('Send a reminder to Decorator.');
+    expect(recovery.join(' ')).toContain('Remind yourself to do "Send the final headcount');
   });
 });
 

@@ -127,6 +127,21 @@ describe('guest chat', () => {
     expect(await screen.findByText('Sent to the organisers as “Dustbin full”.')).toBeVisible();
     expect(screen.getByText(/Offline helper/)).toBeVisible();
   });
+
+  it('says a plain suggestion was sent, without a “Message” label', async () => {
+    const user = userEvent.setup();
+    const reply = {
+      reply: 'Thank you. The organisers have your message.',
+      reported: 'message',
+      provenance: { source: 'offline', reason: 'not_set_up' },
+    };
+    stubFetch(jsonResponse(reply));
+    openGuestPage();
+    await user.type(await screen.findByLabelText(/Your question/), 'We should play antakshari');
+    await user.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByText('Sent to the organisers.')).toBeVisible();
+    expect(screen.queryByText(/as “Message”/)).toBeNull();
+  });
 });
 
 describe('tell the organisers', () => {
@@ -144,7 +159,8 @@ describe('tell the organisers', () => {
     await user.type(screen.getByLabelText(/Your message/), text);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.click(send);
-    expect(await screen.findByText('Sent to the organisers: Message. Thank you!')).toBeVisible();
+    expect(await screen.findByText('Sent to the organisers. Thank you!')).toBeVisible();
+    expect(screen.queryByText(/Message\./)).toBeNull();
     expect(sentBody(fetchMock)).toEqual({ text });
     expect(screen.getByText(/kept on our server for up to 7 days/)).toBeVisible();
   });

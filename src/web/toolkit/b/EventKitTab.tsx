@@ -3,9 +3,9 @@
  *
  * Responsibility: three optional fields (the event's name, the host and the place) that re-run
  * core's buildEventKit as the reader types, then the kit's parts as disclosures, so a phone shows
- * a short list: the WhatsApp invite, the poster, the sponsor email and tiers, the volunteers and
- * the registration form. Boundary: every word of the kit is core's (tools/event-kit.ts); nothing
- * is sent from here.
+ * a short list: the WhatsApp invite, the poster, the sponsor email and tiers (one line instead for
+ * a private event), the volunteers and the registration form. Boundary: every word of the kit is
+ * core's (tools/event-kit.ts); nothing is sent from here.
  */
 import { type ChangeEvent, type ReactElement, useId, useMemo, useState } from 'react';
 import { buildEventKit } from '../../../core/tools/event-kit.js';

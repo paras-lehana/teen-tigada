@@ -5,7 +5,8 @@
  * Responsibility: turn each year's sourced rows (india-calendar-2026.ts, india-calendar-2027.ts)
  * into entries with a kind, one line on what the day does to an event, and the source the date
  * came from; and find the entries that overlap a range of dates. Dates that hang on the moon or a
- * panchang, and the seasons, carry `approximate: true`.
+ * panchang, and the seasons, carry `approximate: true`. New Year's Eve is a fixed-date observance,
+ * not a holiday, so its source is shared across years.
  * Boundary: data and lookups only; what an event should do about a clash lives in
  * reality-check.ts. Sources and how they were checked: docs/research/2026-12-14-india-calendar-sources.md.
  */
@@ -95,6 +96,10 @@ const IMPACTS = {
     kind: 'festival',
     text: "New Year's Day: guests are tired from the night before, and venues and DJs charge peak rates around it.",
   },
+  newYearsEve: {
+    kind: 'festival',
+    text: "New Year's Eve: venues, DJs and cabs book out early and charge peak rates; expect police checks and late-night traffic.",
+  },
   exams: {
     kind: 'exam_season',
     text: 'Board exams: students and parents stay in to study, so college and family events lose guests, and loud music draws complaints.',
@@ -110,11 +115,11 @@ const IMPACTS = {
 } as const satisfies Record<string, { readonly kind: CalendarKind; readonly text: string }>;
 export type ImpactKey = keyof typeof IMPACTS;
 
-/** The sources a year's rows point at; the monsoon and wedding seasons share theirs across years. */
-export type SourceKey = 'gazetted' | 'restricted' | 'exams' | 'monsoon' | 'weddings';
-export type YearSources = Readonly<
-  Record<Exclude<SourceKey, 'monsoon' | 'weddings'>, CalendarSource>
->;
+/** Sources every year shares: the seasons, and New Year's Eve (31 December, an observance). */
+type SharedSourceKey = 'monsoon' | 'weddings' | 'newYearsEve';
+/** The sources a year's rows point at: the year's own, or a shared one. */
+export type SourceKey = 'gazetted' | 'restricted' | 'exams' | SharedSourceKey;
+export type YearSources = Readonly<Record<Exclude<SourceKey, SharedSourceKey>, CalendarSource>>;
 
 /**
  * One row of a year table: a date or an ISO interval (`start/end`), the name, the impact key, the
@@ -139,7 +144,16 @@ const SHARED_SOURCES = {
       'Muhurat calendars: weddings resume after Dev Uthani Ekadashi and pause for Kharmas (approximate; varies by panchang)',
     url: 'https://www.ganeshaspeaks.com/predictions/festivals/auspicious-marriage-dates-after-dev-uthani-ekadashi/',
   },
-} as const satisfies Record<'monsoon' | 'weddings', CalendarSource>;
+  newYearsEve: {
+    label:
+      "New Year's Eve, 31 December: parties, fireworks and night events in India's cities (Wikipedia)",
+    url: 'https://en.wikipedia.org/wiki/New_Year%27s_Eve#India',
+  },
+} as const satisfies Record<SharedSourceKey, CalendarSource>;
+
+function isSharedSource(key: SourceKey): key is SharedSourceKey {
+  return key === 'monsoon' || key === 'weddings' || key === 'newYearsEve';
+}
 
 /** The first and last day the calendar covers; dates outside are not checked. */
 export const CALENDAR_FIRST_DAY = '2026-01-01';
@@ -149,10 +163,7 @@ function toEntry(row: CalendarRow, yearSources: YearSources): CalendarEntry {
   const [dates, name, impactKey, sourceKey, approximate] = row;
   const [start = dates, end = start] = dates.split('/');
   const impact = IMPACTS[impactKey];
-  const source =
-    sourceKey === 'monsoon' || sourceKey === 'weddings'
-      ? SHARED_SOURCES[sourceKey]
-      : yearSources[sourceKey];
+  const source = isSharedSource(sourceKey) ? SHARED_SOURCES[sourceKey] : yearSources[sourceKey];
   return {
     start,
     end,

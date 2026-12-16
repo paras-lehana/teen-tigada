@@ -56,7 +56,7 @@ const ROLES: readonly RoleSpec[] = [
     tenths: 2,
     wholeDay: false,
     early: 15,
-    fixed: ['Keep drinking water filled all day.'],
+    fixed: ['Keep drinking water filled through the event.'],
     partner: 0,
   },
   {

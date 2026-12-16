@@ -5,18 +5,21 @@
  * RSVP or sign-up line; host-typed names are cleaned; deadlines never fall before today; sponsor
  * tiers are 5, 10 and 20 percent of the budget rounded to ₹500 and always rising; the crew adds
  * up to one volunteer per 25 guests (at least two); the form fits the event type and the food
- * notes; the same input gives the same kit. Expected figures are derived, not typed. Boundary: pure.
+ * notes; the same input gives the same kit; the invite says the food in invite words and the
+ * poster keeps the meals; only public events get the sponsor pitch. Expected figures are derived,
+ * not typed. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import { addDaysIso } from '../dates.js';
 import { countOf, formatInr } from '../format.js';
-import { MAX_GUESTS, MIN_BUDGET_INR } from '../schemas/planner.js';
+import { EVENT_TYPES, MAX_GUESTS, MIN_BUDGET_INR, type ScheduleItem } from '../schemas/planner.js';
 import {
   GUESTS_PER_VOLUNTEER,
   buildEventKit,
   sponsorTiers,
   volunteerCount,
 } from '../tools/event-kit.js';
+import { foodLine, kitHighlights, posterLines } from '../tools/event-kit-programme.js';
 import { clockWords, indianDate } from '../tools/plan-words.js';
 import { EVERY_TYPE, TODAY, eventOf, goodPlan } from './planner-fixtures.js';
 
@@ -107,6 +110,64 @@ describe('buildEventKit', () => {
   });
 });
 
+const block = (start: string, title: string): ScheduleItem => ({
+  start,
+  end: start,
+  title,
+  owner: 'Host',
+});
+
+describe('the food and the programme', () => {
+  it.each([
+    [['Dinner service'], 'Dinner will be served.'],
+    [['Lunch', 'Tea break'], 'Lunch and tea will be served.'],
+    [
+      ['Chai and snacks', 'Breakfast', 'Dinner'],
+      'Breakfast, tea, snacks and dinner will be served.',
+    ],
+    [['Buffet'], 'Food will be served.'],
+    [['Registration and tea', 'Team intros'], undefined],
+  ])('reads %j as an invite line', (titles, line) => {
+    expect(foodLine(titles.map((title) => block('12:00', title)))).toBe(line);
+  });
+
+  it('keeps the meals on the poster, in the plan’s order, but not arrival', () => {
+    const schedule = [
+      block('18:00', 'Guests arrive'),
+      block('18:30', 'Team intros'),
+      block('19:00', 'Cake cutting'),
+      block('20:00', 'Dinner service'),
+    ];
+    expect(kitHighlights(schedule).map((item) => item.title)).toEqual([
+      'Team intros',
+      'Cake cutting',
+    ]);
+    expect(posterLines(schedule)).toEqual([
+      `${clockWords('18:30')}: Team intros`,
+      `${clockWords('19:00')}: Cake cutting`,
+      `${clockWords('20:00')}: Dinner service`,
+    ]);
+  });
+
+  it('writes the invite’s food line from the plan and puts the meal on the poster', () => {
+    const event = eventOf();
+    const plan = goodPlan(event);
+    const kit = buildEventKit(event, plan);
+    const meal = plan.schedule.find((item) => /dinner|lunch/i.test(item.title));
+    expect(kit.invite).not.toMatch(/^Food:/m);
+    expect(kit.invite.split('\n')).toContain(foodLine(plan.schedule));
+    expect(kit.poster.details).toContain(`${clockWords(meal?.start ?? '')}: ${meal?.title ?? ''}`);
+  });
+});
+
+describe('sponsorship', () => {
+  it.each(EVENT_TYPES)('pitches sponsors only for a public event (%s)', (eventType) => {
+    const event = eventOf({ eventType });
+    const open = ['college_fest', 'workshop', 'meetup'].includes(eventType);
+    expect(buildEventKit(event, goodPlan(event)).sponsored).toBe(open);
+  });
+});
+
 describe('sponsorTiers', () => {
   it.each([MIN_BUDGET_INR, 37_250, 200_000, 10_000_000])(
     'rounds 5, 10 and 20 percent of ₹%i to ₹500 and keeps them rising',
@@ -155,5 +216,8 @@ describe('volunteers', () => {
     const event = eventOf({ venue: 'outdoor', guests: 200 });
     const crew = buildEventKit(event, goodPlan(event)).volunteers;
     expect(crew.flatMap((role) => role.tasks).join(' ')).toContain('10 PM');
+    expect(crew.flatMap((role) => role.tasks)).toContain(
+      'Keep drinking water filled through the event.',
+    );
   });
 });

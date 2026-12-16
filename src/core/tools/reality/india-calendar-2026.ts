@@ -6,7 +6,8 @@
  * Government of India (DoPT) list for central government offices in Delhi/New Delhi, O.M. No.
  * 12/2/2023-JCA dated 3 July 2025 (Annexure I gazetted, Annexure II restricted). Moon-sighted
  * holidays (Eid, Muharram, Milad-un-Nabi) are approximate, as that O.M. says their dates may
- * change; the exam end, the monsoon and the wedding seasons are approximate windows.
+ * change; the exam end, the monsoon and the wedding seasons are approximate windows. New Year's
+ * Eve is an observance, not a holiday: its row points at the shared source.
  * Boundary: data only; india-calendar.ts turns rows into entries.
  */
 import type { CalendarRow, YearSources } from './india-calendar.js';
@@ -59,4 +60,5 @@ export const ROWS_2026: readonly CalendarRow[] = [
   ['2026-11-21/2026-12-15', 'Winter wedding season', 'wedding', 'weddings', true],
   ['2026-11-24', "Guru Nanak's Birthday", 'worship', 'gazetted'],
   ['2026-12-25', 'Christmas', 'christmas', 'gazetted'],
+  ['2026-12-31', "New Year's Eve", 'newYearsEve', 'newYearsEve'],
 ];

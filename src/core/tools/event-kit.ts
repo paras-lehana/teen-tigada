@@ -2,10 +2,11 @@
  * Event kit: the ready-to-send words for a planned event.
  *
  * Responsibility: from the event and its plan, write a WhatsApp invite (Indian-format date, the
- * time, the venue and an RSVP line), poster copy, a sponsor email with Bronze, Silver and Gold
- * tiers priced as shares of the budget, the volunteer crew and the registration form. Every fact
- * comes from the event or the plan; anything the plan does not know stays a [placeholder].
- * Boundary: pure text; nothing is sent from here.
+ * time, the venue, the food in invite words and an RSVP line), poster copy (meals included), a
+ * sponsor email with Bronze, Silver and Gold tiers priced as shares of the budget (offered only
+ * for public events: a fest, a workshop, a meetup), the volunteer crew and the registration form.
+ * Every fact comes from the event or the plan; anything the plan does not know stays a
+ * [placeholder]. Boundary: pure text; nothing is sent from here.
  */
 import { addDaysIso, minutesOfDay, clockOf } from '../dates.js';
 import { countOf, formatInr, withArticle } from '../format.js';
@@ -15,7 +16,8 @@ import type { EventDetails, EventPlan, EventType, ScheduleItem } from '../schema
 import { sanitizeUserText } from '../text.js';
 import { registrationFields, type RegistrationField } from './event-kit-form.js';
 import { volunteerRoles, type VolunteerRole } from './event-kit-crew.js';
-import { MEAL_PATTERN, clockWords, indianDate } from './plan-words.js';
+import { foodLine, kitHighlights, posterLines } from './event-kit-programme.js';
+import { clockWords, indianDate } from './plan-words.js';
 
 export { FIELD_TYPES, type FieldType, type RegistrationField } from './event-kit-form.js';
 export { GUESTS_PER_VOLUNTEER, volunteerCount, type VolunteerRole } from './event-kit-crew.js';
@@ -48,6 +50,8 @@ export interface EventKit {
   readonly poster: PosterCopy;
   readonly sponsorEmail: { readonly subject: string; readonly body: string };
   readonly sponsorTiers: SponsorTier[];
+  /** True for a public event; a private one shows SPONSOR_PRIVATE_NOTE instead of the pitch. */
+  readonly sponsored: boolean;
   readonly volunteers: VolunteerRole[];
   readonly registration: {
     readonly title: string;
@@ -61,17 +65,17 @@ const MAX_OPTION_CHARS = 60;
 const RSVP_DAYS_BEFORE = 3;
 const SIGNUP_DAYS_BEFORE = 1;
 const TIER_STEP = 500;
-const MAX_HIGHLIGHTS = 4;
 const TIERS: readonly Omit<SponsorTier, 'amount'>[] = [
   { name: 'Bronze', perks: 'your name on the poster and the registration page' },
   { name: 'Silver', perks: 'Bronze, plus a stall or standee at the venue' },
   { name: 'Gold', perks: 'Silver, plus a thank-you on stage and the top spot on the poster' },
 ];
 const TIER_SHARES = [0.05, 0.1, 0.2] as const;
-/** Arrival blocks: neither a highlight nor a meal, even when tea is served. */
-const ARRIVAL = /registration|gates|arriv/i;
-/** Types where strangers register; the others RSVP to the host. */
-const REGISTERS: ReadonlySet<EventType> = new Set(['college_fest', 'workshop', 'meetup']);
+/** Public events: strangers register and sponsors are worth asking; the others RSVP to the host. */
+const PUBLIC_EVENTS: ReadonlySet<EventType> = new Set(['college_fest', 'workshop', 'meetup']);
+
+/** Shown instead of the sponsor pitch for a private event (a party or a family function). */
+export const SPONSOR_PRIVATE_NOTE = 'Sponsorship is for public events such as fests and meetups.';
 
 /**
  * Sponsor tiers as 5, 10 and 20 percent of the budget, rounded to ₹500, each above the last.
@@ -110,13 +114,6 @@ function venueWords(event: EventDetails, place: string | undefined): string {
   return place === undefined ? `[Venue address], ${kind}` : `${place}, ${kind}`;
 }
 
-/** The programme blocks worth naming on a poster: not registration, not meals. */
-function highlights(schedule: readonly ScheduleItem[]): ScheduleItem[] {
-  return schedule
-    .filter((item) => !MEAL_PATTERN.test(item.title) && !ARRIVAL.test(item.title))
-    .slice(0, MAX_HIGHLIGHTS);
-}
-
 interface KitFacts {
   readonly event: EventDetails;
   readonly plan: EventPlan;
@@ -133,11 +130,9 @@ interface KitFacts {
 
 function inviteText(facts: KitFacts): string {
   const { event, plan } = facts;
-  const meals = plan.schedule.filter(
-    (item) => MEAL_PATTERN.test(item.title) && !ARRIVAL.test(item.title),
-  );
-  const programme = highlights(plan.schedule).map((item) => item.title);
-  const reply = REGISTERS.has(event.eventType)
+  const programme = kitHighlights(plan.schedule).map((item) => item.title);
+  const food = foodLine(plan.schedule);
+  const reply = PUBLIC_EVENTS.has(event.eventType)
     ? `Register by ${indianDate(facts.closesOn)}; there are ${countOf(event.guests, 'seat')}.`
     : `RSVP by ${indianDate(facts.rsvpBy)}: reply YES with how many of you are coming.`;
   return [
@@ -146,7 +141,7 @@ function inviteText(facts: KitFacts): string {
     `Time: ${facts.when}`,
     `Venue: ${venueWords(event, facts.place)}`,
     ...(programme.length > 0 ? [`Programme: ${programme.join(', ')}.`] : []),
-    ...(meals.length > 0 ? [`Food: ${meals.map((item) => item.title).join(', ')}.`] : []),
+    ...(food === undefined ? [] : [food]),
     reply,
     ...(facts.host === undefined ? [] : [`From ${facts.host}`]),
   ].join('\n');
@@ -157,8 +152,8 @@ function posterCopy(facts: KitFacts): PosterCopy {
   return {
     headline: facts.name,
     subline: `${indianDate(event.date)} | ${facts.when} | ${venueWords(event, facts.place)}`,
-    details: highlights(plan.schedule).map((item) => `${clockWords(item.start)}: ${item.title}`),
-    cta: REGISTERS.has(event.eventType)
+    details: posterLines(plan.schedule),
+    cta: PUBLIC_EVENTS.has(event.eventType)
       ? `Register by ${indianDate(facts.closesOn)}. Seats are limited.`
       : `RSVP by ${indianDate(facts.rsvpBy)}.`,
   };
@@ -222,6 +217,7 @@ export function buildEventKit(
     poster: posterCopy(facts),
     sponsorEmail: sponsorEmail(facts, tiers),
     sponsorTiers: tiers,
+    sponsored: PUBLIC_EVENTS.has(event.eventType),
     volunteers: volunteerRoles(event, plan),
     registration: {
       title: `Register for ${given ?? `the ${label}`}`,

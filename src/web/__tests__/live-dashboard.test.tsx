@@ -132,15 +132,31 @@ describe('guest reports', () => {
     ];
     const fetchMock = stubFetch(jsonResponse({ reports }));
     renderAt(<Board />);
-    expect(await screen.findByText('2 open: Dustbin full 1, Too loud 1.')).toBeVisible();
+    expect(await screen.findByText('2 open: 1 Dustbin full, 1 Too loud.')).toBeVisible();
     expect(screen.getByText('Near gate 2')).toBeVisible();
     expect(screen.getByText('1:00 PM')).toBeVisible();
     const [path, init] = fetchMock.mock.calls[0] ?? [];
     expect(path).toBe(`/api/live/events/${LIVE.guestId}/reports`);
     expect(new Headers(init?.headers).get('x-organiser-key')).toBe(LIVE.organiserKey);
     await user.click(screen.getByRole('button', { name: /^Mark done: Dustbin full/ }));
-    expect(screen.getByText('1 open: Too loud 1.')).toBeVisible();
+    expect(screen.getByText('1 open: 1 Too loud.')).toBeVisible();
     expect(screen.queryByText('Near gate 2')).toBeNull();
+  });
+
+  it('counts plain messages in words, before the problems', async () => {
+    const user = userEvent.setup();
+    rememberLive(EVENT, LIVE);
+    const at = Date.UTC(2026, 11, 14, 8, 5);
+    const reports = [
+      { id: 'r3', kind: 'message', text: 'Let’s play antakshari', at },
+      { id: 'r2', kind: 'dustbin', text: 'Near gate 2', at },
+      { id: 'r1', kind: 'message', text: 'Please start the DJ', at },
+    ];
+    stubFetch(jsonResponse({ reports }));
+    renderAt(<Board />);
+    expect(await screen.findByText('3 open: 2 messages, 1 Dustbin full.')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^Mark done: Dustbin full/ }));
+    expect(screen.getByText('2 open: 2 messages.')).toBeVisible();
   });
 
   it('links to the guest QR when this device has none', () => {

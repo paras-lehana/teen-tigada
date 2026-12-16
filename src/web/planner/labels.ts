@@ -60,7 +60,8 @@ export const STANDING_WORDS: Readonly<Record<PlanStanding, StandingWords>> = {
   approved: {
     line: 'Verified by the Devil’s Advocate: approved.',
     title: 'Approved',
-    detail: ': the Devil’s Advocate checked this plan and found nothing the team could still fix.',
+    detail:
+      ': the Devil’s Advocate checked this plan against every rule. Any notes below are advice you can take or leave.',
     tone: 'approved',
     text: 'Approved: the plan passed every check.',
   },
