@@ -63,6 +63,8 @@ export const MIN_GUESTS = 1;
 export const MAX_GUESTS = 5_000;
 /** Free-text notes ("vegetarian food, ends by 9 PM") the agents must respect. */
 export const MAX_NOTES_CHARS = 500;
+/** The town or city ("Jaipur", "Navi Mumbai"): optional, used for real weather on the date. */
+export const MAX_CITY_CHARS = 60;
 /** One short line of plan text (a task, a note, an issue). Kept short so a plan fits a 32 kB body. */
 export const MAX_PLAN_TEXT_CHARS = 160;
 /** A step title, a schedule block's title or an owner: a few words. */
@@ -91,6 +93,8 @@ export const eventDetailsSchema = z.strictObject({
   /** When the event starts; absent → the event type's usual start. */
   startTime: hhmmSchema.optional(),
   notes: userTextFieldSchema(MAX_NOTES_CHARS).optional(),
+  /** Where it happens; absent → weather from India's monthly averages, and the chat asks. */
+  city: userTextFieldSchema(MAX_CITY_CHARS).optional(),
 });
 export type EventDetails = z.infer<typeof eventDetailsSchema>;
 export type EventDetailsInput = z.input<typeof eventDetailsSchema>;

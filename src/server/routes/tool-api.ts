@@ -121,6 +121,8 @@ export function registerToolApi(router: Router, deps: ToolApiDeps): void {
         memory,
         runner: brain.runner,
         llm: brain.plannerLlm,
+        fastLlm: brain.llm,
+        ...(brain.weather === undefined ? {} : { weather: brain.weather }),
         newNonce: brain.newNonce,
         signal: abortOnClose(res),
       });

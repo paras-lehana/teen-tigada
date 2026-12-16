@@ -19,6 +19,7 @@ import type {
   EventPlan,
   Review,
 } from '../../core/schemas/planner.js';
+import type { WeatherReport } from '../../core/schemas/weather.js';
 import type { LlmClient } from '../genai/llm-client.js';
 import type { JobRunner } from '../genai/job-runner.js';
 
@@ -42,6 +43,15 @@ export const EMPTY_MEMORY: ChatMemory = { fill: {} };
 /** The doors with a page beside the chat: the answer opens a tab or fills the form there. */
 export const PAGE_SOURCES: ReadonlySet<AssistantSource> = new Set(['web', 'voice']);
 
+/** Looks up the weather at an event (a live forecast, past years, or the offline averages). */
+export type WeatherLookup = (input: {
+  readonly event: EventDetails;
+  readonly plan?: EventPlan;
+  /** A city named in the message, before the event's own. */
+  readonly city?: string;
+  readonly signal?: AbortSignal;
+}) => Promise<WeatherReport>;
+
 export interface ToolContext {
   readonly args: RouterArgs;
   readonly message: string;
@@ -51,6 +61,10 @@ export interface ToolContext {
   readonly runner: JobRunner;
   /** The planner's LLM client, for the one plain Solo call of the arena. */
   readonly llm: LlmClient;
+  /** The assistant's own fast client, for short writing jobs (a Plan B written for the words). */
+  readonly fastLlm: LlmClient;
+  /** Absent in setups without a weather client: tools then use the offline averages. */
+  readonly weather?: WeatherLookup;
   readonly newNonce: () => string;
   readonly signal?: AbortSignal;
 }

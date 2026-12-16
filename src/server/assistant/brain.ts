@@ -28,7 +28,13 @@ import type { ShieldLog } from './shield-log.js';
 import { planFirst } from './tool-checks.js';
 import { reroute } from './reroute.js';
 import { TOOL_RUNNERS } from './tools.js';
-import { type ChatMemory, PAGE_SOURCES, type RoutedMessage, type ToolOutcome } from './types.js';
+import {
+  type ChatMemory,
+  PAGE_SOURCES,
+  type RoutedMessage,
+  type ToolOutcome,
+  type WeatherLookup,
+} from './types.js';
 
 /** The router's reply is short; 900 characters of JSON plus arguments fit well inside this. */
 const ROUTER_MAX_OUTPUT_TOKENS = 700;
@@ -45,6 +51,8 @@ export interface BrainDeps {
   readonly shield: ShieldLog;
   /** The plans every door opens and saves by ID. */
   readonly plans: PlanStore;
+  /** The weather client; absent → the offline averages. */
+  readonly weather?: WeatherLookup;
 }
 
 export interface ConverseInput {
@@ -128,6 +136,8 @@ async function runTool(
     memory: input.memory,
     runner: deps.runner,
     llm: deps.plannerLlm,
+    fastLlm: deps.llm,
+    ...(deps.weather === undefined ? {} : { weather: deps.weather }),
     newNonce: deps.newNonce,
     ...(input.signal === undefined ? {} : { signal: input.signal }),
   });
