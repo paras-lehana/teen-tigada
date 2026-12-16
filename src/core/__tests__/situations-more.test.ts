@@ -10,6 +10,9 @@
 import { describe, expect, it } from 'vitest';
 import { seasonIssues } from '../planner/season.js';
 import { readSituation, situationDrill } from '../tools/drills/drills.js';
+import { normalsFor } from '../tools/reality/india-climate.js';
+import { placeLike } from '../tools/reality/india-places.js';
+import { weatherAdvice } from '../tools/reality/weather.js';
 import { eventOf, goodPlan } from './planner-fixtures.js';
 
 const TODAY = '2026-12-16';
@@ -78,9 +81,78 @@ describe('problems no standard drill covers', () => {
     expect(venue?.title).toBe('Plan B: the venue is not available');
   });
 
+  it('the meal moves up for hungry guests even when the host runs both the cake and dinner', () => {
+    const plan = goodPlan(party);
+    const hostRuns = {
+      ...plan,
+      schedule: plan.schedule.map((item) => ({ ...item, owner: 'Host' })),
+    };
+    const words =
+      'Birthday person is stuck in traffic, arriving 45 mins late, and 25 guests are already hungry';
+    const drill = situationDrill(party, hostRuns, readSituation(words), TODAY);
+    const order = (drill?.after ?? []).map((item) => item.title);
+    const meal = order.findIndex((title) => /dinner|meal|lunch/i.test(title));
+    const cake = order.findIndex((title) => /cake/i.test(title));
+    expect(meal).toBeGreaterThanOrEqual(0);
+    expect(meal).toBeLessThan(cake);
+  });
+
   it('a late subject still reads its minutes', () => {
     expect(
       readSituation('the bride is stuck in traffic, 30 minutes late').input?.delayMinutes,
     ).toBe(30);
+  });
+});
+
+describe('weather the plan already covers', () => {
+  it('a cool February evening with heaters on the checklist is "covered", not "mild"', () => {
+    const party = eventOf({ date: '2027-02-12', venue: 'outdoor', startTime: '18:00' });
+    const plan = goodPlan(party);
+    const heaters = {
+      ...plan,
+      checklist: plan.checklist.map((item, index) =>
+        index === 0 ? { ...item, task: 'Book two patio heaters and shawls' } : item,
+      ),
+    };
+    const facts = normalsFor('north', party.date, { start: 18 * 60, end: 21 * 60 + 30 });
+    const [advice] = weatherAdvice(facts, party, heaters);
+    expect(advice?.text).toMatch(
+      /^Cold during the event \(.*\): your plan already has cover for it; keep it in place\.$/,
+    );
+  });
+});
+
+describe('the live check round', () => {
+  it('reads a misspelt city as the place it means, and leaves nonsense alone', () => {
+    expect(placeLike('Bangalor')?.name).toBe('Bengaluru');
+    expect(placeLike('Hydrabad')?.name).toBe('Hyderabad');
+    expect(placeLike('asdfghjk')).toBeUndefined();
+    expect(placeLike('Goa')).toBeUndefined();
+  });
+
+  it('a late groom holds the ceremony, never the vendor setup before the guests come', () => {
+    const wedding = eventOf({
+      eventType: 'family_function',
+      date: '2027-02-20',
+      startTime: '18:00',
+    });
+    const plan = goodPlan(wedding);
+    const setupFirst = {
+      ...plan,
+      // As in the tester's plan: a long setup block first, and no block named for a ceremony.
+      schedule: plan.schedule.map((item, index) =>
+        index === 0
+          ? { ...item, title: 'Vendor setup and arrival', owner: 'Host', start: '12:00' }
+          : { ...item, title: item.title.replace(/puja|pooja|ceremony|blessing/gi, 'programme') },
+      ),
+    };
+    const drill = situationDrill(
+      wedding,
+      setupFirst,
+      readSituation('dulha 40 minute late hai'),
+      TODAY,
+    );
+    expect(drill?.title).toMatch(/groom is 40 minutes late/i);
+    expect(drill?.cascade.join(' ')).not.toMatch(/Vendor setup/);
   });
 });

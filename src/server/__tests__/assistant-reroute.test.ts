@@ -42,7 +42,10 @@ describe('code over the model', () => {
   it('runs Plan B when What if was picked for a problem on the day', async () => {
     const text = 'Entertainment and games are cancled';
     const body = await whatIfChosen(text, text);
-    expect(body).toMatchObject({ tool: 'drill', reply: 'Here is the Plan B for that.' });
+    expect(body).toMatchObject({
+      tool: 'drill',
+      reply: 'Here is a Plan B for that. Your plan stays as it is unless you apply it.',
+    });
     expect(body.card?.title).toMatch(/does not turn up/);
   });
 

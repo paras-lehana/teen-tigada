@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.10.0 · live: **https://trishund.in** · health: https://trishund.in/api/health
+Version 0.10.1 · live: **https://trishund.in** · health: https://trishund.in/api/health
 
 Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
@@ -71,7 +71,7 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 
 ```bash
 curl -s https://trishund.in/api/health
-# {"status":"ok","version":"0.10.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.10.1","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -194,7 +194,7 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,738 automated tests (1,081 for `src/core`, 320 for `src/server`, 337 for `src/web`) and 58 browser checks with
+1,742 automated tests (1,085 for `src/core`, 320 for `src/server`, 337 for `src/web`) and 58 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
 tab under a finished plan, editing the budget, the demo tour, the event-day dashboard, the guest page and one plan
 opened on two devices. Coverage of `src/`: 98.1% lines, 87.8% branches (from the run at 17:30 IST, 16 Dec). A

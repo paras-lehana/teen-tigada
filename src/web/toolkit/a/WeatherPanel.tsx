@@ -89,7 +89,7 @@ export function WeatherPanel(props: WeatherPanelProps): ReactElement {
   }
 
   return (
-    <section className="stack" aria-labelledby={headingId}>
+    <section className="stack reality__weather" aria-labelledby={headingId}>
       <h3 id={headingId}>Weather on your date</h3>
       <div className="stack" aria-live="polite">
         {state.kind === 'idle' ? <p>{WEATHER_ASK}</p> : null}

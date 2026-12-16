@@ -20,12 +20,32 @@ import {
   mealNotice,
 } from './drill-context.js';
 import { type Recovered, recoverBlock } from './drill-recover.js';
-import { capitalised } from '../plan-words.js';
-import type { Span } from '../schedule-ops.js';
+import { capitalised, isMealBlock } from '../plan-words.js';
+import { type Span, lengthOf } from '../schedule-ops.js';
 
 /** Blocks that need the guest of honour: the cake, a ceremony, awards or felicitation. */
 const HONOUR_PATTERN =
   /cake|ceremony|puja|pooja|varmala|jaimala|phera|ring|engagement|award|felicitat|honou?r|blessing|toast|surprise|inaugura|prize/i;
+
+/** Blocks that run before or without the guest of honour: setup, arrivals, registration. */
+const BEFORE_HONOUR =
+  /set\s*-?\s*up|vendor|arriv|registration|welcome|briefing|rehearsal|check-?in/i;
+
+/**
+ * The block the guest of honour is needed for: a named one (cake, ceremony, award), else the
+ * longest block that is neither a meal nor a setup or arrival block.
+ */
+function honourIndex(spans: readonly Span[]): number {
+  const named = spans.findIndex((span) => HONOUR_PATTERN.test(span.title));
+  if (named >= 0) return named;
+  let best = -1;
+  spans.forEach((span, index) => {
+    if (isMealBlock(span) || BEFORE_HONOUR.test(span.title)) return;
+    const current = spans[best];
+    if (current === undefined || lengthOf(span) > lengthOf(current)) best = index;
+  });
+  return best >= 0 ? best : blockIndex(spans, HONOUR_PATTERN);
+}
 
 /** "the 25 guests already here" or "the guests already here". */
 function guestsHere(context: DrillContext): string {
@@ -69,7 +89,7 @@ function guestsNotice(block: Span, fix: Recovered): string {
  * guestOfHonourLate(context).recovery[1]; // 'Serve "Dinner" first at 7:45 PM, then "Cake cutting" at 8:45 PM; …'
  */
 export function guestOfHonourLate(context: DrillContext): DrillCase {
-  const index = blockIndex(context.spans, HONOUR_PATTERN);
+  const index = honourIndex(context.spans);
   const block = blockAt(context.spans, index);
   const fix = recoverBlock(context, index, 'meal_first');
   const late = countOf(context.delay, 'minute');

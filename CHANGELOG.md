@@ -5,6 +5,23 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.10.1] - 2026-12-16
+
+Fixes from an independent check of 0.10.0 on the live site, at phone and desktop sizes.
+
+### Fixed
+
+- A hot (or cold) event whose plan already has shade or heaters no longer says "Mild weather" with a tick: it says it is
+  hot or cold, that the plan has cover for it and to keep it in place, as a "check this" note.
+- A late bride, groom or couple holds the ceremony, never a "Vendor setup" block before the guests arrive; and when the
+  guests are hungry, dinner moves up even if the same person runs the cake and the dinner.
+- On a phone, a Plan B or a "Check this" answer in the chat stays on screen (the toolkit tab still opens behind it).
+- A Plan B reply never says "I am updating your plan": code writes it ("Here is a Plan B for that. Your plan stays as
+  it is unless you apply it."), and a Plan B for something no playbook covers is never marked "looks good".
+- A misspelt city ("Bangalor", "Hydrabad") finds its place, and a city that cannot be found is a warning, not a tick.
+- Smaller: "with rain is rare" read aloud is now "with little rain"; no sponsor-email suggestion for a private party; the
+  weather panel is set apart from the permissions notice.
+
 ## [0.10.0] - 2026-12-16
 
 Real weather, a Plan B written for the situation typed, and season sense, from the team's QA round.

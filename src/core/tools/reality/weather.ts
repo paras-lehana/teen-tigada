@@ -202,11 +202,16 @@ export function weatherAdvice(
   if (found.length > 0) return found;
   const range =
     s.low === s.high ? `about ${String(s.low)}°C` : `${String(s.low)}–${String(s.high)}°C`;
+  // Cool or hot weather the plan already covers (heaters, shade) is not "mild": say it is covered.
+  const covered = s.low <= COLD_EVENT_C || s.high >= HOT_EVENT_C;
+  const extreme = s.low <= VERY_COLD_EVENT_C || s.high >= HOT_EVENT_C;
   return [
     {
       id: 'mild',
-      tone: 'ok',
-      text: `Mild weather (${range} during the event): no special weather cover needed.`,
+      tone: extreme ? 'warn' : 'ok',
+      text: covered
+        ? `${s.low <= COLD_EVENT_C ? 'Cold' : 'Hot'} during the event (${range}): your plan already has cover for it; keep it in place.`
+        : `Mild weather (${range} during the event): no special weather cover needed.`,
     },
   ];
 }

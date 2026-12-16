@@ -53,7 +53,7 @@ export function useReplyActions(closeSheet: () => void): ReplyActions {
     function apply(action: AssistantAction | undefined): string | undefined {
       if (action === undefined || action.type === 'run_plan') return undefined;
       if (action.type === 'open_tool') {
-        leaveSheet();
+        // The answer's card is in the chat; on a phone the sheet stays open so it is not lost.
         return openedToolNote(action.tool, openToolkitTab(action.tool));
       }
       if (action.type === 'apply_change') {

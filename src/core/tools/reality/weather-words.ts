@@ -124,7 +124,9 @@ export function weatherSpoken(facts: WeatherFacts): string {
         : `, with a ${String(facts.rainChance)} percent chance of rain`;
     return `The forecast for ${facts.place} on ${String(day)} ${month} is ${range}${during}${rain}.`;
   }
-  const rain = daysInTen(facts.wetShare ?? 0);
+  const share = daysInTen(facts.wetShare ?? 0);
+  // "with rain is rare" reads wrong aloud; "with little rain" does not.
+  const rain = share === 'rain is rare' ? 'little rain' : share;
   if (facts.basis === 'normals') {
     return `On average, ${partOfMonth(facts.date)} in ${facts.place} is ${range}${during}, with ${rain}.`;
   }

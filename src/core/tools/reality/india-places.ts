@@ -123,6 +123,41 @@ export function placeNamed(name: string): IndiaPlace | undefined {
   return SPELLINGS.find(([word]) => word === wanted)?.[1];
 }
 
+/** Edits needed to turn one word into another (insert, delete, change one letter). */
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const change = (previous[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1);
+      row.push(Math.min((previous[j] ?? 0) + 1, (row[j - 1] ?? 0) + 1, change));
+    }
+    previous = row;
+  }
+  return previous[b.length] ?? Number.MAX_SAFE_INTEGER;
+}
+
+/** A typed name needs this many letters before a near miss counts as the place. */
+const MIN_FUZZY_LETTERS = 5;
+/** At most this many typos ("Bangalor", "Jaipurr", "Hydrabad"). */
+const MAX_TYPOS = 2;
+
+/**
+ * The listed place a misspelt name most likely means, or undefined when nothing is close.
+ * @example
+ * placeLike('Bangalor')?.name; // 'Bengaluru'
+ */
+export function placeLike(name: string): IndiaPlace | undefined {
+  const wanted = name.trim().toLowerCase();
+  if (wanted.length < MIN_FUZZY_LETTERS) return undefined;
+  let best: { readonly place: IndiaPlace; readonly typos: number } | undefined;
+  for (const [word, place] of SPELLINGS) {
+    const typos = editDistance(wanted, word);
+    if (typos <= MAX_TYPOS && (best === undefined || typos < best.typos)) best = { place, typos };
+  }
+  return best?.place;
+}
+
 /** Squared distance on a flat map: enough to pick the nearest of a few dozen Indian cities. */
 function distance(place: IndiaPlace, lat: number, lon: number): number {
   const dLat = place.lat - lat;

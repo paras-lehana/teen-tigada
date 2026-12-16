@@ -13,7 +13,7 @@ import type { EventDetails, EventPlan } from '../../schemas/planner.js';
 import type { WeatherFacts, WeatherReport } from '../../schemas/weather.js';
 import { indianDate } from '../plan-words.js';
 import { DEFAULT_REGION, type EventHours, normalsFor } from './india-climate.js';
-import { type IndiaPlace, placeIn, placeNamed } from './india-places.js';
+import { type IndiaPlace, placeIn, placeLike, placeNamed } from './india-places.js';
 import { FORECAST_HORIZON_DAYS } from './open-meteo-series.js';
 import { type WeatherTone, weatherAdvice } from './weather.js';
 import { weatherHeadline } from './weather-words.js';
@@ -25,7 +25,8 @@ import { weatherHeadline } from './weather-words.js';
  */
 export function listedPlace(text: string | undefined): IndiaPlace | undefined {
   const trimmed = text?.trim() ?? '';
-  return trimmed === '' ? undefined : (placeNamed(trimmed) ?? placeIn(trimmed));
+  if (trimmed === '') return undefined;
+  return placeNamed(trimmed) ?? placeIn(trimmed) ?? placeLike(trimmed);
 }
 
 /**
@@ -92,9 +93,9 @@ export function weatherLines(
   today?: string,
 ): WeatherLines {
   const { facts } = report;
-  if (facts === undefined) return { lines: [ASK_CITY_LINE], tone: 'ok' };
+  if (facts === undefined) return { lines: [ASK_CITY_LINE], tone: 'warn' };
   if (report.askCity === true) {
-    return { lines: [ASK_CITY_LINE, weatherHeadline(facts)], tone: 'ok' };
+    return { lines: [ASK_CITY_LINE, weatherHeadline(facts)], tone: 'warn' };
   }
   const advice = weatherAdvice(facts, event, plan).slice(0, MAX_WEATHER_ADVICE);
   return {

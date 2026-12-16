@@ -35,10 +35,13 @@ export interface Recovered {
  */
 function canSwap(context: DrillContext, block: Span, next: Span, mode: SwapMode): boolean {
   const { delay } = context;
-  if (mode === 'none' || next.owner === block.owner || lengthOf(next) < delay) return false;
-  if (!isMealBlock(next)) return true;
-  if (mode === 'any') return false;
-  return context.needs.includes('hungry') || lengthOf(block) - delay < MIN_KEPT_MINUTES;
+  if (mode === 'none' || lengthOf(next) < delay) return false;
+  const meal = isMealBlock(next);
+  // The guest of honour is the one who is late, so whoever runs the blocks, the meal can move up.
+  if (meal && mode === 'meal_first') {
+    return context.needs.includes('hungry') || lengthOf(block) - delay < MIN_KEPT_MINUTES;
+  }
+  return !meal && next.owner !== block.owner;
 }
 
 function swapped(context: DrillContext, index: number, block: Span, next: Span): Recovered {

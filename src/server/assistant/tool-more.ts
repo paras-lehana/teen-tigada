@@ -57,6 +57,9 @@ function situationOf(context: ToolContext): SituationRead {
   };
 }
 
+/** The drill's own words: a Plan B is a rehearsal, so the plan stays as it is until applied. */
+const PLAN_B_REPLY = 'Here is a Plan B for that. Your plan stays as it is unless you apply it.';
+
 export const drill = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
   withPlan(context, async (event, plan) => {
     const read = situationOf(context);
@@ -86,6 +89,7 @@ export const drill = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> 
       : base;
     const [other] = read.also;
     return {
+      reply: PLAN_B_REPLY,
       card: drillCard(shown),
       ...tabFor(context, 'drill'),
       suggestions: [
@@ -115,7 +119,11 @@ export const eventKit = (context: ToolContext): ToolOutcome | Promise<ToolOutcom
       reply: kitText(kit, kitPieceIn(context.args.topic ?? context.message)),
       card: kitCard(kit),
       ...tabFor(context, 'event_kit'),
-      suggestions: ['Write the sponsor email', 'Make the poster text', 'List the volunteers'],
+      suggestions: [
+        kit.sponsored ? 'Write the sponsor email' : 'Write the invite',
+        'Make the poster text',
+        'List the volunteers',
+      ],
     };
   });
 

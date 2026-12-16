@@ -95,6 +95,7 @@ export function drillCard(result: DrillResult): ToolCard {
         ? 'The rules pass the recovered plan.'
         : `${String(result.issues.length)} rule issue(s) remain after the recovery.`,
     ],
-    clean ? 'ok' : 'warn',
+    // A Plan B for something no playbook covers (a fall, a fainting) is never shown as "looks good".
+    clean && result.disruption !== 'custom' && result.made.kind !== 'custom' ? 'ok' : 'warn',
   );
 }
