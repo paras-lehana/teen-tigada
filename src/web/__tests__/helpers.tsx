@@ -18,9 +18,10 @@ const HTTP_OK = 200;
 
 /**
  * How long a test waits for a lazily loaded part (the demo tour, the chat panel, the toolkit):
- * its first load in a test file transforms its modules, which can take a few seconds.
+ * its first load in a test file transforms its modules, which can take a few seconds. 0.10.0's
+ * toolkit (weather panel, Plan B writer) took 7 s to arrive under coverage in a full run, so 10 s.
  */
-export const LAZY_PART_MS = 5_000;
+export const LAZY_PART_MS = 10_000;
 
 export const GEMINI_PROVENANCE: Provenance = {
   source: 'gemini',

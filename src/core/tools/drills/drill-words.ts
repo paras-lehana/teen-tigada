@@ -11,6 +11,7 @@ import {
   type DrillDetails,
   type DrillSubject,
   HONOREES,
+  type ProblemThing,
   SITUATION_NEEDS,
   type SituationNeed,
   type VendorLine,
@@ -54,6 +55,22 @@ export const PROJECTOR_WORD = /\b(?:projector|screen|hdmi|slides?|display)\b/;
 /** Something broken or gone wrong that no drill reads: the drill then fits only partly. */
 export const PROBLEM_WORD =
   /\b(?:not\s+working|broke\w*|stopped|fell|fallen|spil\w*|torn|lost|missing|fight\w*|leak\w*|kharab|toot\w*|gir\s+gay\w*|kho\s+gay\w*|not\s+ready|burnt|stolen|chori|jhagda|accident|double[\s-]?booked|overbooked|cancell?ed\s+(?:our|the)\s+(?:booking|hall|venue)|(?:hall|venue|room)\s+(?:is\s+)?(?:not\s+available|unavailable|closed|locked|flooded)|no\s+(?:hall|venue)|hall\s+nahi\s+mil\w*)\b/;
+
+/** What a problem is about, first match wins (a broken cake stand is still about the cake). */
+const THING_PATTERNS: readonly (readonly [ProblemThing, RegExp])[] = [
+  ['cake', /\bcakes?\b/],
+  ['venue', /\b(?:venue|hall|banquet|lawn|room|booking|double[\s-]?booked)\b/],
+  ['sound', /\b(?:sound|mic|mike|speakers?|dj|music\s+system|amplifier)\b/],
+  ['lights', /\b(?:lights?|lighting|bulbs?)\b/],
+  ['decor', /\b(?:decor\w*|decoration\w*|flowers?|balloons?|backdrop|stage)\b/],
+  ['food', /\b(?:food|khana|dinner|lunch|snacks?|buffet|caterer)\b/],
+  ['transport', /\b(?:bus|cab|taxi|car|transport|parking)\b/],
+];
+
+/** What a problem is about, or undefined ("the cake fell on the floor" → 'cake'). */
+export function thingIn(text: string): ProblemThing | undefined {
+  return THING_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0];
+}
 
 /** Clause breaks for the "late" readers: a comma or full stop outside a figure, ";", "and", "but". */
 export const DRILL_CLAUSE_BREAK =

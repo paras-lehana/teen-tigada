@@ -30,9 +30,9 @@ const SERVER_FLOOR = { lines: 75, statements: 75, functions: 75, branches: 65 } 
 /**
  * A component journey in jsdom (type, click, await a re-render) takes about 1 s alone and passed
  * vitest's 5 s default on a busy machine, so the limit leaves four times that before a real hang
- * fails the run.
+ * fails the run. The tour's journey waits for several lazy parts in a row (10 s each at most).
  */
-const WEB_TEST_TIMEOUT_MS = 20_000;
+const WEB_TEST_TIMEOUT_MS = 40_000;
 
 /**
  * The stylesheets a web test reads as text (the tokens and the palettes, `?raw` in

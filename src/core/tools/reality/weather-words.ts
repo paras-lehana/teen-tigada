@@ -138,5 +138,24 @@ export function weatherSpoken(facts: WeatherFacts): string {
  */
 export function weatherContextLine(facts: WeatherFacts): string {
   const numbers = `${rangeOf(facts.lowC, facts.highC)}${duringEvent(facts)}`;
-  return `Weather on the date (typical, offline averages for ${facts.place}): ${numbers}; ${daysInTen(facts.wetShare ?? 0)}.`;
+  const line = `Weather on the date (typical, offline averages for ${facts.place}): ${numbers}; ${daysInTen(facts.wetShare ?? 0)}.`;
+  return `${line}${seasonHint(facts)}`;
+}
+
+/** At or below this during the event (°C), food and drink suggestions should be warm. */
+const WARM_FOOD_C = 15;
+/** At or above this during the event (°C), they should be cooling. */
+const COOL_FOOD_C = 34;
+
+/** A nudge for food and drink answers, so "ice cream for a January dinner" comes with a warm side. */
+function seasonHint(facts: WeatherFacts): string {
+  const low = facts.eventLowC ?? facts.lowC;
+  const high = facts.eventHighC ?? facts.highC;
+  if (low <= WARM_FOOD_C) {
+    return ' It is cold then: when suggesting food or drinks, lead with warm ones (chai, coffee, soup, gajar halwa, gulab jamun) and say it is because of the cold.';
+  }
+  if (high >= COOL_FOOD_C) {
+    return ' It is hot then: when suggesting food or drinks, lead with cooling ones (nimbu pani, chaas, lassi, kulfi) and water, and say it is because of the heat.';
+  }
+  return '';
 }

@@ -31,6 +31,7 @@ import {
   RUNNING_OUT,
   SUPPLIER_WORD,
   SURGE_WORD,
+  thingIn,
   VENDOR_WORD,
   extraIn,
   honoreeIn,
@@ -179,7 +180,12 @@ export function readSituation(text: string): SituationRead {
       named === undefined && clause !== found?.used && PROBLEM_WORD.test(clause),
   );
   const problem = found !== undefined || loose || (details.needs ?? []).length > 0;
-  if (found === undefined) return { input: undefined, fit: 'none', also: [], details, problem };
+  if (found === undefined) {
+    // Only a named problem has a subject; "kids are hungry, dinner is an hour away" is about hunger.
+    const thing = PROBLEM_WORD.test(clean) ? thingIn(clean) : undefined;
+    const about = thing === undefined ? details : { ...details, thing };
+    return { input: undefined, fit: 'none', also: [], details: about, problem };
+  }
   const input: DrillInput = {
     disruption: found.disruption,
     ...detailsFor(clean, found.used, found.disruption),

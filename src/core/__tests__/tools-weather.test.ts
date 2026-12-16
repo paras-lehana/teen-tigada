@@ -186,7 +186,7 @@ describe('the words around the numbers', () => {
       'The forecast for Delhi on 6 January is 7 to 19 degrees, about 10 during the event, with a 20 percent chance of rain.',
     );
     expect(weatherContextLine(averagesAt(listedPlace('Gurgaon'), '2027-01-06', EVENING))).toBe(
-      'Weather on the date (typical, offline averages for Gurugram): 8–19°C; 10–12°C during the event; rain on 1 day in 10.',
+      'Weather on the date (typical, offline averages for Gurugram): 8–19°C; 10–12°C during the event; rain on 1 day in 10. It is cold then: when suggesting food or drinks, lead with warm ones (chai, coffee, soup, gajar halwa, gulab jamun) and say it is because of the cold.',
     );
   });
 

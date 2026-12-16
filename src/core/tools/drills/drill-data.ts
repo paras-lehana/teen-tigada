@@ -88,6 +88,18 @@ export const HONOREES: ReadonlySet<DrillSubject> = new Set<DrillSubject>([
 export const SITUATION_NEEDS = ['hungry', 'thirsty', 'restless', 'unwell'] as const;
 export type SituationNeed = (typeof SITUATION_NEEDS)[number];
 
+/** What a problem no drill covers is about, named by fixed words (never the person's own). */
+export const PROBLEM_THINGS = [
+  'cake',
+  'venue',
+  'sound',
+  'decor',
+  'food',
+  'lights',
+  'transport',
+] as const;
+export type ProblemThing = (typeof PROBLEM_THINGS)[number];
+
 /** The facts a message adds to a drill; anything left out takes the drill's usual figure. */
 export interface DrillDetails {
   /** How late, or how long the outage lasts, in minutes. */
@@ -102,6 +114,8 @@ export interface DrillDetails {
   readonly presentGuests?: number;
   /** What the people already there need now. */
   readonly needs?: readonly SituationNeed[];
+  /** For a problem no drill covers: what it is about ("the cake fell" → cake). */
+  readonly thing?: ProblemThing;
 }
 
 /** What a drill is asked to rehearse. */

@@ -122,7 +122,7 @@ function rehearse(event: EventDetails, ask: Rehearsal): DrillResult {
   const context = drillContextFor(event, plan, input);
   const made =
     input.disruption === 'custom'
-      ? customBase(context, input.delayMinutes !== undefined)
+      ? customBase(context, input.delayMinutes !== undefined, input.thing)
       : CASES[input.disruption](context);
   const next = made.guests === event.guests ? event : { ...event, guests: made.guests };
   const locked = made.moves.filter((move) => ask.locks.has(move.category));

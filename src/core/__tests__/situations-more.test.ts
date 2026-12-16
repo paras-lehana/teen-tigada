@@ -64,6 +64,20 @@ describe('problems no standard drill covers', () => {
     expect(drill?.after.map((item) => item.start)).toEqual(plan.schedule.map((item) => item.start));
   });
 
+  it('names what the problem is about, with a concrete first step', () => {
+    const plan = goodPlan(party);
+    const drill = situationDrill(party, plan, readSituation('the cake fell on the floor'), TODAY);
+    expect(drill?.title).toBe('Plan B: the cake is damaged or missing');
+    expect(drill?.recovery[0]).toMatch(/bakery/);
+    const venue = situationDrill(
+      party,
+      plan,
+      readSituation('the venue double-booked our hall'),
+      TODAY,
+    );
+    expect(venue?.title).toBe('Plan B: the venue is not available');
+  });
+
   it('a late subject still reads its minutes', () => {
     expect(
       readSituation('the bride is stuck in traffic, 30 minutes late').input?.delayMinutes,
