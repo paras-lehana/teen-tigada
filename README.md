@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.9.3 · live: **https://trishund.in** · health: https://trishund.in/api/health
+Version 0.10.0 · live: **https://trishund.in** · health: https://trishund.in/api/health
 
 Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
@@ -27,8 +27,8 @@ turn, every objection, who raised it (code or AI) and every fix appears live in 
 Once the plan is checked, it keeps working for you. **Trishund**, the assistant in the corner, fills the form from one
 sentence ("college fest for 300 on ₹2 lakh, 20 Jan 2027"), starts the trio when you say yes, and answers "what if 100
 more people come?" or "it's raining, what now?" with the right tool. It speaks English, Hindi and Hinglish, by text or
-by voice. Under every plan a **toolkit** tests it: what if, Plan B drills, budget risk, a festival and permissions
-check, the invite and sponsor kit, tasks with reminders, Solo vs Trio and a shareable plan passport. The same brain
+by voice. Under every plan a **toolkit** tests it: what if, Plan B drills, budget risk, a festival, permissions and
+real-weather check, the invite and sponsor kit, tasks with reminders, Solo vs Trio and a shareable plan passport. The same brain
 answers in a WhatsApp group and through a key-protected API.
 
 Plans change, so you can change them: lock 🔒 what is booked, change any amount (the rest rebalances and the rules check
@@ -37,6 +37,13 @@ the header, `/live`) keeps the clock, runs Plan B and changes the programme when
 and a **guest QR** gives guests the timings, a chat and one box to send a suggestion or report a problem, which reaches
 the dashboard. A **plan menu** (a sidebar on a computer, "Go to" on a phone) lists every part of the plan, and your last
 plan is kept on your own device.
+
+It knows the day it is planning for. Add a **city** and the Reality check shows the **real weather** on your date (the
+live forecast within 15 days, otherwise the same week in past years), and every plan and change is read against it:
+ice cream alone at 9 PM on a January night gets a hot counter suggested, an LED wall left in the open gets a canopy.
+**Plan B is written for what you type**: "the birthday person is 45 minutes late and 25 guests are hungry" feeds the 25
+now and moves dinner before the cake; anything no standard Plan B covers gets one written for your words, with every
+time and rupee checked by code. And the chat never claims a change it did not make.
 
 One plan, everywhere: every plan is saved under a short **plan ID** (like `TT-7K4M-92QX`). Press **Continue on
 WhatsApp** and Trishund opens the same plan in the group; a plan made there comes back with its ID and a link, and opens
@@ -64,7 +71,7 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 
 ```bash
 curl -s https://trishund.in/api/health
-# {"status":"ok","version":"0.9.3","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.10.0","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -79,17 +86,17 @@ curl -s https://trishund.in/api/health
 
 The toolkit under every plan (and every tool is also one question to Trishund):
 
-| Tool            | What it does for you                                                                                                                                                                 | Who decides                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| What if         | Changes guests, budget, date, start time, venue, or when one block starts or ends, and shows exactly what moves in the plan                                                          | Code re-plans and re-checks every rule           |
-| Plan B drill    | Rain, a late speaker or late guests, a power cut, no-shows, a crowd surge, food or drinks running out: the knock-on effects, three steps, the money to move and the messages to send | Code (tested playbooks)                          |
-| Budget risk     | 1,000 simulated events: the chance you stay within budget, the likely total (P50), a bad day (P90) and the lines most likely to overrun                                              | Code (seeded simulation, same answer every time) |
-| Reality check   | Festivals, holidays and exam season near your date, plus the permissions and letters an event like yours needs                                                                       | Code (sourced 2026-27 calendar tables)           |
-| Event kit       | A WhatsApp invite, a poster, a sponsor email, volunteer roles and a registration form, all from your plan                                                                            | Code fills them from the checked plan            |
-| Tasks           | Owners, due dates, approvals and what is overdue, with a reminder you can forward                                                                                                    | Code                                             |
-| Solo vs Trio    | The same event planned by one plain AI call, scored by the same 13 rules as the trio's plan; a replay of how the trio got there                                                      | Gemini writes the solo plan; code scores both    |
-| Plan passport   | A fingerprint and QR code; the link re-runs every check in the reader's own browser                                                                                                  | Code                                             |
-| Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                                            | Code screens first; Gemini never sees the attack |
+| Tool            | What it does for you                                                                                                                                                                          | Who decides                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| What if         | Changes guests, budget, date, start time, venue, or when one block starts or ends, and shows exactly what moves in the plan                                                                   | Code re-plans and re-checks every rule                                           |
+| Plan B drill    | Rain, a late speaker, guests or guest of honour, a power cut, no-shows, a crowd surge, food or drinks running out, or anything you type: knock-on effects, three steps, money moves, messages | Code (tested playbooks); Gemini writes words for anything else, code checks them |
+| Budget risk     | 1,000 simulated events: the chance you stay within budget, the likely total (P50), a bad day (P90) and the lines most likely to overrun                                                       | Code (seeded simulation, same answer every time)                                 |
+| Reality check   | The real weather on your date and what to do about it, festivals, holidays and exam season nearby, and the permissions and letters an event like yours needs                                  | Code (Open-Meteo data, sourced 2026-27 calendar)                                 |
+| Event kit       | A WhatsApp invite, a poster, a sponsor email, volunteer roles and a registration form, all from your plan                                                                                     | Code fills them from the checked plan                                            |
+| Tasks           | Owners, due dates, approvals and what is overdue, with a reminder you can forward                                                                                                             | Code                                                                             |
+| Solo vs Trio    | The same event planned by one plain AI call, scored by the same 13 rules as the trio's plan; a replay of how the trio got there                                                               | Gemini writes the solo plan; code scores both                                    |
+| Plan passport   | A fingerprint and QR code; the link re-runs every check in the reader's own browser                                                                                                           | Code                                                                             |
+| Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                                                     | Code screens first; Gemini never sees the attack                                 |
 
 Trishund everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group that is
 its chat (every message and voice note gets an answer, no tag needed) and `POST /api/v1/chat` or
@@ -161,7 +168,8 @@ flowchart LR
 
 Models: Gemini on Vertex AI (gemini-3.5-flash, then gemini-3.1-flash-lite) on Google Cloud trial credit, failing over to
 gemini-3.5-flash-lite on the Gemini API free tier; all called only from the server through a self-hosted gateway.
-Voice: Sarvam AI (saaras:v4 speech to text, bulbul:v4 text to speech), also server-side. Saved plans live in one SQLite file on our server until 30 days after the event,
+Voice: Sarvam AI (saaras:v4 speech to text, bulbul:v4-flash text to speech), also server-side. Weather: Open-Meteo
+(forecast, archive and place search; free, CC BY 4.0), called only by the server with the city and the date. Saved plans live in one SQLite file on our server until 30 days after the event,
 or until someone deletes them. Personal details are removed before any model call and before a plan is saved; answers are cached; attacks are stopped before any model sees them.
 
 ## Prompts
@@ -186,11 +194,12 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,567 automated tests (961 for `src/core`, 285 for `src/server`, 321 for `src/web`) and 58 browser checks with
+1,738 automated tests (1,081 for `src/core`, 320 for `src/server`, 337 for `src/web`) and 58 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
 tab under a finished plan, editing the budget, the demo tour, the event-day dashboard, the guest page and one plan
-opened on two devices. Coverage of `src/core`: 99.5% lines,
-91.1% branches (from the run at 23:56 IST, 15 Dec).
+opened on two devices. Coverage of `src/`: 98.1% lines, 87.8% branches (from the run at 17:30 IST, 16 Dec). A
+real-model check (the live assistant on 80 sentences people typed: budget and guest changes, Plan B situations, weather
+questions and winter menus) runs before each release.
 
 ```bash
 npm test

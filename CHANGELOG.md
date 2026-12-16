@@ -5,6 +5,48 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.10.0] - 2026-12-16
+
+Real weather, a Plan B written for the situation typed, and season sense, from the team's QA round.
+
+### Added
+
+- **Real weather on the event's date.** An optional **City** on the form (or a city named in the chat). Within 15 days of
+  the date the Reality check shows the live forecast; further out, the same week in the past five years; with no
+  connection, monthly averages for ten Indian climate regions (2015–2024, measured, labelled as averages). The card leads
+  with the numbers ("Weather in Delhi on Wed, 6 Jan 2027 (same week, past 5 years): usually 8–17°C; 12–14°C during the
+  event; rain on 1 day in 10"), then advice: hot drinks and a corner for shawls on a cold evening, a canopy and covers
+  for sound and power in rain, shade and water in heat, travel time in fog. The chat, voice and WhatsApp say the numbers
+  when asked about the weather. Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0), fetched by our
+  server only; only the city and the date leave it.
+- **A Plan B written for the situation typed.** "Birthday person is stuck in traffic, arriving 45 mins late, and 25
+  guests are already hungry" is now read clause by clause: a new **guest of honour is late** Plan B (birthday person,
+  bride, groom, couple) serves starters to the 25 now and moves dinner before the cake, never later. The chief guest and
+  the CEO are named as typed. A problem no standard Plan B covers ("the cake fell", "a guest fainted", "the venue
+  double-booked our hall") gets one written by the AI for those words, with every time and rupee checked by code; when
+  the AI cannot, code's own Plan B names what it is about and says so. On the website, in the chat, on WhatsApp and on
+  the event-day dashboard.
+- **Season sense.** Plans and changes are read against the weather on the date: "serve only chilled shakes and ice-cream
+  at 9 PM" on a January night suggests a hot counter (masala chai, coffee, soup, gajar halwa); an LED wall and sound desk
+  in the open at night asks for a canopy; hot soup at an outdoor lunch in May asks for cold drinks and shade; rainy
+  spells ask for cover. These are suggestions for you; they never send a plan back.
+
+### Fixed
+
+- **The chat never claims a change it did not make.** Code writes every what-if reply. A change that changes nothing
+  ("place the console in the open lawn" on an outdoor plan, a date that is already the date) says "Nothing changed" and
+  is not offered as an edit; the menu and the stage layout, which the plan does not hold, are named as not changed.
+  "Keep the DJ console in the garden" no longer moves an indoor party outdoors. "Extend party time by more 30min" adds 30
+  minutes indoors and says how many fit before 10 PM outdoors. A vendor quote "… = 56,640" sets that budget line.
+- From the QA tester's screenshots: New Year's Eve is flagged as a big day; the event kit offers a sponsor email only for
+  public events; the invite says "Dinner will be served."; the poster lists the meal; a guest's message confirms "Sent
+  to the organisers. Thank you!" and the dashboard counts "1 open: 1 message."; a message stopped by the shield says no
+  AI was used; the approved verdict no longer says "nothing to fix" above advice; the host's own tasks say "Remind
+  yourself"; the drinks Plan B no longer warns about hot weather in winter, asks the caterer first, sends one volunteer
+  from a small crew and never takes the spare money below 5%; "Plan B · Plan B:" is no longer doubled.
+- Checked with the real model on 24 new sentences (6 from the QA round, 18 written before the fix and kept back): 3 of 24
+  as expected on 0.9.3, 22 of 24 on the first build, then fixed and re-run; the 56 sentences of 0.9.3 still pass 56 of 56.
+
 ## [0.9.3] - 2026-12-16
 
 Understanding what testers really type, from the team's test round.
