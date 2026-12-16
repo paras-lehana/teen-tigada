@@ -4,6 +4,8 @@
 
 Version 0.10.1 · live: **https://trishund.in** · health: https://trishund.in/api/health
 
+_And yes, we got trishund.in just for this hackathon!_
+
 Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
 | Go straight to                   | What is there                                                            |
@@ -213,7 +215,10 @@ Built solo during the PromptWars x Syntax Squad sprint, 9 Dec 2026: the problem 
 the commit history starts after it. We started from our own generic starter kit (project setup, security headers, test
 harness, AI gateway client); everything specific to this problem was built during the event. In the final round
 (13-14 Dec) a team of three took it further: one builds, one tests on the live site, one scouts ideas; the toolkit,
-The assistant, voice and WhatsApp came from that round ([PROMPTS.md, section 15](PROMPTS.md#15-the-final-round-a-team-of-three)).
+the assistant, voice and WhatsApp came from that round ([PROMPTS.md, section 15](PROMPTS.md#15-the-final-round-a-team-of-three)).
+The team's contributions are in the repo: Jayesh Kulkarni's live-site QA findings and re-test checklist in
+[contrib/qa-testing](contrib/qa-testing/README.md), and Dipesh Patil's eval loop with 30 proposed test sentences in
+[contrib/feedback-loop](contrib/feedback-loop/README.md).
 Built with Claude Code (writing and testing the code), Gemini on Vertex AI and the Gemini API free tier, and Sarvam AI
 for voice (inside the app).
 
