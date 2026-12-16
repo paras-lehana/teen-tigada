@@ -45,7 +45,8 @@ Real weather, a Plan B written for the situation typed, and season sense, from t
   yourself"; the drinks Plan B no longer warns about hot weather in winter, asks the caterer first, sends one volunteer
   from a small crew and never takes the spare money below 5%; "Plan B · Plan B:" is no longer doubled.
 - Checked with the real model on 24 new sentences (6 from the QA round, 18 written before the fix and kept back): 3 of 24
-  as expected on 0.9.3, 22 of 24 on the first build, then fixed and re-run; the 56 sentences of 0.9.3 still pass 56 of 56.
+  as expected on 0.9.3, 22 of 24 on the first build, 24 of 24 on the released build; the 56 sentences of
+  0.9.3 still pass 56 of 56.
 
 ## [0.9.3] - 2026-12-16
 

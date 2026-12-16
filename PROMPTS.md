@@ -36,6 +36,7 @@ failover) and Sarvam AI for voice.
 | 22  | 15 Dec     | A new name, its own address, the WhatsApp logo   | [20](#20-a-new-name-its-own-address-and-the-whatsapp-logo)                    |
 | 23  | 16 Dec     | The logo, three trunks, five addresses, the film | [21](#21-the-logo-its-three-trunks-five-addresses-and-a-longer-film)          |
 | 24  | 16 Dec     | "Cut the budget to 18k" means 18k                | [22](#22-cut-the-budget-to-18k-means-18k)                                     |
+| 25  | 16 Dec     | Real weather, Plan B for what you type           | [23](#23-real-weather-a-plan-b-for-what-you-type-and-a-sense-of-the-season)   |
 
 ## 1. Understanding the problem
 
@@ -924,6 +925,51 @@ unit table, and then both sets were run again.
 | Unit tests (core, server, web)                                  | 900, 283, 321           | 961, 285, 321                  |
 | Browser checks with accessibility scans                         | 58                      | 58                             |
 | Source lines (TypeScript and CSS, without tests)                | 37,943                  | 38,225                         |
+
+## 23. Real weather, a Plan B for what you type, and a sense of the season
+
+**Goal:** our QA tester went through every feature on a phone and on WhatsApp and sent screenshots. Three of them showed
+the assistant missing what a person meant. Fix those, the cases like them, and every other problem the screenshots show.
+
+**Prompt**
+
+```text
+Here are a few examples that need work. When asked about the weather, the chat said it was checking the forecast, but
+it only showed a reality check with no weather: add a weather service to get the actual weather. Plan B still picks one
+of the preset options instead of making a Plan B for what we typed. I said the birthday person is stuck in traffic and
+will be 45 minutes late, with 25 guests already hungry, and it gave "guests are 45 minutes late". And when I asked to
+put the LED wall and the mixing console in an open lawn with no canopy and serve only chilled shakes and ice cream at
+9 PM on 1 January, it said everything looks good. It is freezing then; it should suggest serving something else. Build
+the context from all the tester's screenshots and fix what they show too.
+```
+
+**What came back:** a city on the form, and real weather from Open-Meteo (free, no key) fetched by our server: the live
+forecast within 15 days of the date, the same week in the past five years further out, and measured monthly averages
+for ten Indian climate regions when the service cannot be reached. The Reality check, the chat, voice and WhatsApp show
+the numbers first and then what to do about them. Plan B now reads a message part by part, so the late person and the
+hungry guests are two facts, not one: a new Plan B for a late guest of honour feeds the guests who are already there
+and moves dinner before the cake. For anything no standard Plan B covers, the model writes one for the exact words, and
+code checks every time and rupee in it against the plan before it is shown; if the check fails, code's own Plan B names
+what the problem is about and says so. Every plan and change is read against the weather on the date, and code, not the
+model, now writes the reply to a change, so the chat can no longer say it changed something it did not. The tester's
+screenshots also gave ten smaller fixes (New Year's Eve, a sponsor email for a private party, the shield's label and
+others).
+
+The same loop as section 22, with the real model: 24 new sentences, six from the tester's reports and 18 written before
+any fix and kept back. The first build missed two (a double-booked hall, hot soup at an outdoor lunch in May); a second
+round showed the model's own variety (a winter menu without a warm note, a Plan B draft that failed code's check), and
+both were fixed in code, not by retrying.
+
+| Measure                                                          | 0.9.3                        | 0.10.0                                      |
+| ---------------------------------------------------------------- | ---------------------------- | ------------------------------------------- |
+| "The birthday person is 45 minutes late, 25 guests are hungry"   | "guests are 45 minutes late" | the birthday person is late; dinner first   |
+| "What will the weather be on the day?" (Delhi, 6 Jan)            | no numbers                   | 8–17°C, about 12°C at the party, fog advice |
+| LED wall in the open, only ice cream at 9 PM on 1 January        | "Looks good", "Done"         | "Check this": a hot counter, a canopy       |
+| Real-model eval, new sentences (6 from the tester, 18 kept back) | 3 of 24 as expected          | 24 of 24 (on the released build)            |
+| Real-model eval, the 56 sentences of section 22                  | 56                           | 56                                          |
+| Unit tests (core, server, web)                                   | 961, 285, 321                | 1,081, 320, 337                             |
+| Browser checks with accessibility scans                          | 58                           | 58                                          |
+| Source lines (TypeScript and CSS, without tests)                 | 38,225                       | 43,009                                      |
 
 ## Prompts inside the app
 
