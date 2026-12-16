@@ -29,7 +29,7 @@ import {
   leftUncovered,
   listWords,
   monthName,
-  rainWords,
+  seasonRainWords,
   servedAt,
 } from './season-words.js';
 
@@ -173,7 +173,7 @@ function gearCoverIssue(season: Season, said: string | undefined): ReviewIssue |
   const what = capitalised(listWords(gear));
   const why = dew
     ? `${what} in the open at night in ${season.month}: ${season.facts.fog ? 'dew and fog wet' : 'dew wets'} screens and mixers.`
-    : `${what} in the open: ${rainWords(season.facts, season.month)}.`;
+    : `${what} in the open: ${seasonRainWords(season.facts, season.month)}.`;
   return ruleIssue({
     id: 'season-gear-cover',
     area: 'checklist',
@@ -217,7 +217,7 @@ function rainIssue(season: Season): ReviewIssue | undefined {
     area: 'checklist',
     severity: likely ? 'medium' : 'low',
     fixBy: 'you',
-    message: `${capitalised(rainWords(season.facts, season.month))} for an outdoor event on ${indianDate(season.event.date)}.`,
+    message: `${capitalised(seasonRainWords(season.facts, season.month))} for an outdoor event on ${indianDate(season.event.date)}.`,
     fix: 'Book a covered backup space or waterproof tents, and decide a call-off time.',
   });
 }

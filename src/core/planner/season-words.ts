@@ -162,9 +162,9 @@ export function degreesWords(facts: WeatherFacts, celsius: number, night: boolea
 /**
  * The chance of rain in words: a storm or a forecast's percentage, else how many days in ten.
  * @example
- * rainWords(julyNormals, 'July'); // 'about 7 in 10 days in July bring rain in north India'
+ * seasonRainWords(julyNormals, 'July'); // 'about 7 in 10 days in July bring rain in north India'
  */
-export function rainWords(facts: WeatherFacts, month: string): string {
+export function seasonRainWords(facts: WeatherFacts, month: string): string {
   if (facts.storm) return `thunderstorms are forecast for ${facts.place}`;
   if (facts.rainChance !== undefined) {
     return `the forecast for ${facts.place} gives a ${String(facts.rainChance)}% chance of rain`;

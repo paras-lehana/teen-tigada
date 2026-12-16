@@ -148,11 +148,12 @@ echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 # on the device and the dashboard's sample took the source past 36,100 lines.
 # 0.9.3 raised it to 38,500: reading several changes in one message ("budget is now 18k and 30 more
 # guests"), the new figure versus a step, and the late-guests drill took the source to 38,225 lines.
-# 0.10.0 raised it to 41,500: real weather on the event's date (live forecast, past years, offline
-# averages by region), season checks on plans and changes, honest what-if replies, and a Plan B
-# written for the situation typed (guest of honour late, needs like hungry guests, the model's words
-# checked by code).
-BUDGET=41500
+# 0.10.0 raised it to 43,500: real weather on the event's date (live forecast, past years, offline
+# averages by region, the city field and the weather panel), season checks on plans and changes,
+# honest what-if replies, a Plan B written for the situation typed (guest of honour late, needs like
+# hungry guests, the model's words checked by code) and the QA tester's fixes took the source from
+# 38,664 to 43,009 lines.
+BUDGET=43500
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
