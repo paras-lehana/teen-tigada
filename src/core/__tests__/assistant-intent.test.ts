@@ -90,6 +90,9 @@ describe('guessTool', () => {
     ['will it be cold that evening?', 'reality_check'],
     ['mausam kaisa rahega, kohra hoga?', 'reality_check'],
     ['it is raining heavily', 'drill'],
+    ['cold drinks ran out', 'drill'],
+    ['25 guests are hungry and the food is not ready', 'drill'],
+    ['birthday boy abhi tak nahi aaya', 'drill'],
     ['how does the devil’s advocate check?', 'explain_rules'],
   ])('%s → %s', (text, tool) => {
     expect(guessTool(text, WITH_PLAN)).toBe(tool);

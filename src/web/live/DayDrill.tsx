@@ -16,6 +16,7 @@ import type { DayEdits, DayHelp } from './use-day-help.js';
 /** The quick choices; each one reads as its drill through matchDisruption. */
 export const DAY_DRILL_CHOICES = [
   'Speaker is late',
+  'Birthday person or couple is late',
   'Heavy rain',
   'Power cut',
   'Food is running short',

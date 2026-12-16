@@ -2,18 +2,18 @@
  * What every Plan B drill shares: its context, the parts a drill case returns, and the moves.
  *
  * Responsibility: the context one drill reads (event, plan, the schedule as minute spans, rupees
- * per budget line, the venue's last minute, the delay, extra guests, which vendor), the parts a
- * case returns, and the steps several cases take: find the block a disruption hits (the main
- * block, the meal), name its owner in a sentence, spend spare contingency on a line, say how the
- * day's end moved, and tell the caterer about a moved meal. Boundary: pure; a late block's
- * recovery is drill-recover.ts, the cases are the other drill-*.ts files, assembly is drills.ts.
+ * per budget line, the venue's last minute, the delay, extra guests, which vendor, who is late,
+ * how many guests are already there and what they need), the parts a case returns, and the steps
+ * several cases take: find the block a disruption hits (the main block, the meal), name its owner
+ * in a sentence, say how the day's end moved, and tell the caterer about a moved meal. Boundary:
+ * pure; money is drill-money.ts, a late block's recovery drill-recover.ts, the cases the other
+ * drill-*.ts files, assembly drills.ts.
  */
 import { clockOf } from '../../dates.js';
-import { formatInr } from '../../format.js';
 import { EVENT_PROFILES } from '../../planner/event-types.js';
-import { type BudgetAmounts, QUIET_FROM_12H, minContingency } from '../../planner/plan-math.js';
+import { type BudgetAmounts, QUIET_FROM_12H } from '../../planner/plan-math.js';
 import type { BudgetCategory, EventDetails, EventPlan } from '../../schemas/planner.js';
-import type { VendorLine } from './drill-data.js';
+import type { SituationNeed, VendorLine } from './drill-data.js';
 import { clockWords, isMealBlock } from '../plan-words.js';
 import { type Span, lengthOf } from '../schedule-ops.js';
 
@@ -30,6 +30,12 @@ export interface DrillContext {
   readonly vendor: VendorLine;
   /** The event type in a sentence, e.g. "birthday party". */
   readonly label: string;
+  /** Who is late, in a sentence ("the birthday person"), when the message or the drill names them. */
+  readonly who?: string;
+  /** Guests already at the venue (1 to the planned guests), when the message says so. */
+  readonly presentGuests?: number;
+  /** What the people already there need now. */
+  readonly needs: readonly SituationNeed[];
 }
 
 /** Money moved between two budget lines: one entry per line, its total before and after. */
@@ -56,6 +62,8 @@ export interface DrillCase {
   /** Guests after the disruption (more only in a surge). */
   readonly guests: number;
   readonly messages: DrillMessage[];
+  /** Needs the case's own steps already answer (no extra line is added for them). */
+  readonly covers?: readonly SituationNeed[];
 }
 
 /** Shown only for a schedule with no blocks, which the plan contract never allows. */
@@ -138,40 +146,6 @@ export function personWords(owner: string): string {
   return `the ${words.join(' ').replace(/(?<!s)s$/, '')}`;
 }
 
-/**
- * Contingency a drill may spend: what sits above the 5% floor, or half the line when nothing does.
- * @example
- * spareContingency(context); // 6000 for ₹16,000 kept on a ₹2,00,000 budget
- */
-export function spareContingency(context: DrillContext): number {
-  const spare = context.amounts.contingency - minContingency(context.event.budget);
-  return spare > 0 ? spare : Math.floor(context.amounts.contingency / 2);
-}
-
-/**
- * Two budget moves: `amount` out of contingency and into `category`; none for nothing.
- * @example
- * fromContingency(context, 'logistics', 6000, 'generator hire'); // contingency down, logistics up
- */
-export function fromContingency(
-  context: DrillContext,
-  category: BudgetCategory,
-  amount: number,
-  note: string,
-): BudgetMove[] {
-  if (amount <= 0) return [];
-  const { amounts } = context;
-  return [
-    {
-      category: 'contingency',
-      from: amounts.contingency,
-      to: amounts.contingency - amount,
-      note: `Spent on ${note}.`,
-    },
-    { category, from: amounts[category], to: amounts[category] + amount, note: `For ${note}.` },
-  ];
-}
-
 function lastEnd(spans: readonly Span[]): number {
   return Math.max(...spans.map((span) => span.to));
 }
@@ -216,15 +190,4 @@ export function mealNotice(
       ? `Heads up: ${reason}. No change for you: please serve "${meal.title}" at ${at(meal.from)} as planned.`
       : `Heads up: ${reason}. Please serve "${meal.title}" at ${at(moved.from)} instead of ${at(meal.from)}.`;
   return { to: 'Caterer', text };
-}
-
-/**
- * The budget words for a sum moved out of contingency.
- * @example
- * spendWords(6000, 'a stand-in caterer'); // 'spend up to ₹6,000 of the contingency on a stand-in caterer'
- */
-export function spendWords(amount: number, what: string): string {
-  return amount > 0
-    ? `spend up to ${formatInr(amount)} of the contingency on ${what}`
-    : `pay for ${what} only after asking the host, as no contingency is left`;
 }

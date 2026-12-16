@@ -2,9 +2,10 @@
  * The heavy-rain Plan B drill.
  *
  * Responsibility: outdoors, the programme moves under cover (the start slips while sound, power
- * boards and food go under a tent, paid from spare contingency); indoors, the start slips while
- * guests arrive through flooded roads. Either way: the cascade, a three-step recovery, the new
- * schedule and three short messages, with a monsoon warning from June to September.
+ * boards and food go under a tent, paid from spare money above the 5% floor); indoors, the start
+ * slips while guests arrive through flooded roads. Either way: the cascade, a three-step
+ * recovery, the new schedule and three short messages, with a monsoon warning from June to
+ * September.
  * Boundary: pure; drills.ts re-checks the new plan with the rules.
  */
 import { monthOf } from '../../dates.js';
@@ -15,11 +16,9 @@ import {
   at,
   blockAt,
   endLine,
-  fromContingency,
   mealNotice,
-  spareContingency,
-  spendWords,
 } from './drill-context.js';
+import { spareFor } from './drill-money.js';
 import { pushFrom } from '../schedule-ops.js';
 
 const COVER = 'a tent or tarpaulin cover and mats';
@@ -34,7 +33,7 @@ function outdoorRain(context: DrillContext): DrillCase {
   const first = blockAt(context.spans, 0);
   const spans = pushFrom(context.spans, 0, context.delay, context.limit);
   const start = blockAt(spans, 0).from;
-  const spend = spareContingency(context);
+  const spare = spareFor(context, 'logistics', COVER);
   return {
     title: `Plan B: heavy rain at an open-air ${context.label}`,
     cascade: [
@@ -45,11 +44,11 @@ function outdoorRain(context: DrillContext): DrillCase {
     ],
     recovery: [
       'Switch off and cover the sound and power boards first, then move food stations under cover.',
-      `Start at ${at(start)} instead of ${at(first.from)}; ${spendWords(spend, COVER)}.`,
+      `Start at ${at(start)} instead of ${at(first.from)}; ${spare.words}.`,
       'Put mats and a volunteer with umbrellas at the entrance, and tell guests the new time.',
     ],
     spans,
-    moves: fromContingency(context, 'logistics', spend, COVER),
+    moves: spare.moves,
     guests: context.event.guests,
     messages: [
       {

@@ -3,9 +3,10 @@
  *
  * Responsibility: for each, the block it hits, the knock-on effects (the Devil's Advocate's
  * cascade), a three-step recovery (the Workhorse's), the new schedule, any money moved out of
- * contingency, and three short messages for volunteers, a vendor and guests. Every figure comes
- * from the plan itself: its times, its budget lines, its contingency. Boundary: pure; drills.ts
- * re-checks the new plan with the rules.
+ * contingency (never below its 5% floor), and three short messages for volunteers, a vendor and
+ * guests. Every figure comes from the plan itself: its times, its budget lines, its contingency.
+ * A late chief guest or CEO is named as typed ("the chief guest"), not as the block's owner.
+ * Boundary: pure; drills.ts re-checks the new plan with the rules.
  */
 import { countOf } from '../../format.js';
 import {
@@ -15,13 +16,11 @@ import {
   blockAt,
   blockIndex,
   endLine,
-  fromContingency,
   mainIndex,
   mealNotice,
   personWords,
-  spareContingency,
-  spendWords,
 } from './drill-context.js';
+import { spareFor } from './drill-money.js';
 import { recoverBlock } from './drill-recover.js';
 import { pushFrom } from '../schedule-ops.js';
 
@@ -45,7 +44,7 @@ export function speakerLate(context: DrillContext): DrillCase {
   const block = blockAt(context.spans, index);
   const fix = recoverBlock(context, index);
   const late = countOf(context.delay, 'minute');
-  const who = personWords(block.owner);
+  const who = context.who ?? personWords(block.owner);
   const starts = fix.spans.find((span) => span.title === block.title) ?? block;
   return {
     title: `Plan B: ${who} is ${late} late`,
@@ -87,7 +86,7 @@ export function guestsLate(context: DrillContext): DrillCase {
   const first = context.spans.findIndex((span) => !ARRIVAL_PATTERN.test(span.title));
   const index = Math.max(0, first);
   const block = blockAt(context.spans, index);
-  const fix = recoverBlock(context, index, false);
+  const fix = recoverBlock(context, index, 'none');
   const late = countOf(context.delay, 'minute');
   const starts = fix.spans.find((span) => span.title === block.title) ?? block;
   return {
@@ -176,7 +175,7 @@ export function powerCut(context: DrillContext): DrillCase {
   const block = blockAt(context.spans, index);
   const spans = pushFrom(context.spans, index, context.delay, context.limit);
   const restart = blockAt(spans, index).from;
-  const spend = spareContingency(context);
+  const spare = spareFor(context, 'logistics', 'generator or inverter hire and fuel');
   const late = countOf(context.delay, 'minute');
   const dark = context.spans.some((span) => span.to > DUSK_MINUTE);
   return {
@@ -191,10 +190,10 @@ export function powerCut(context: DrillContext): DrillCase {
     recovery: [
       'Switch to the generator or inverter; with none, pause and open doors and windows for light and air.',
       `Restart "${block.title}" at ${at(restart)}; later blocks move back by ${late}.`,
-      `Test the mic and lights before restarting; ${spendWords(spend, 'generator hire if the cut lasts')}.`,
+      `Test the mic and lights before restarting; if the cut lasts, ${spare.words}.`,
     ],
     spans,
-    moves: fromContingency(context, 'logistics', spend, 'generator or inverter hire and fuel'),
+    moves: spare.moves,
     guests: context.event.guests,
     messages: [
       {

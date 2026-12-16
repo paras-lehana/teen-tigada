@@ -4,9 +4,15 @@
  * Responsibility: read the figures in a text (counts, decimals, grouped thousands, clock times,
  * in any digit script) and compare them with the figures in the facts, so an answer that invents
  * "40%" or "16:00" is rejected and the offline twin answers instead ("the model proposes, code
- * decides"). Boundary: pure; it never edits a number, it only says which ones are unsupported.
+ * decides"). Also the whole hours a reply may say without minutes ("lunch is at 1"), shared by
+ * every job that checks times. Boundary: pure; it never edits a number, it only says which ones
+ * are unsupported.
  */
+import { MINUTES_PER_HOUR } from '../dates.js';
 import { asciiDigits } from '../text.js';
+
+/** Hours on a 12-hour clock face: 13:00 is also said "1". */
+const HOURS_ON_A_CLOCK = 12;
 
 /** Digit groups: 1,234 and the Indian 1,00,000. */
 const GROUPED = /\d{1,3}(?:,\d{2,3})+(?!\d)/g;
@@ -74,4 +80,23 @@ export function figuresGrounded(
   options: FaithfulnessOptions = {},
 ): boolean {
   return ungroundedFigures(texts, facts, options).length === 0;
+}
+
+/**
+ * Whole hours a text may say without minutes ("lunch is at 1", "1 baje"): the hour of every
+ * minute of the day that falls on the hour, in 24-hour and 12-hour form, without repeats.
+ * @example
+ * wholeHourFigures([600, 780, 790]); // ['10', '13', '1']
+ */
+export function wholeHourFigures(minutes: readonly number[]): string[] {
+  return [
+    ...new Set(
+      minutes
+        .filter((minute) => minute % MINUTES_PER_HOUR === 0)
+        .flatMap((minute) => {
+          const hour = minute / MINUTES_PER_HOUR;
+          return [String(hour), String(hour % HOURS_ON_A_CLOCK || HOURS_ON_A_CLOCK)];
+        }),
+    ),
+  ];
 }

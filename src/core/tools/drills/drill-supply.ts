@@ -2,9 +2,11 @@
  * Plan B drills about supply: a vendor who does not turn up, and food or drinks running out.
  *
  * Responsibility: for each, the knock-on effects (cascade), a three-step recovery, the new
- * schedule (a late or longer meal pushes later blocks back), spare contingency moved to the
- * failing line, and three short messages. No vendor names or prices are invented: every figure
- * is the plan's own. Boundary: pure; drills.ts re-checks the new plan with the rules.
+ * schedule (a late or longer meal pushes later blocks back), spare money moved to the failing
+ * line (never below the 5% contingency floor), and three short messages. When drinks run out the
+ * caterer is asked first and one volunteer (two from a big crew) shops only if the caterer cannot
+ * come in time, and the weather line fits the season. No vendor names or prices are invented:
+ * every figure is the plan's own. Boundary: pure; drills.ts re-checks the new plan with the rules.
  */
 import { countOf, formatInr, withArticle } from '../../format.js';
 import { CATEGORY_LABELS } from '../../planner/event-types.js';
@@ -15,11 +17,10 @@ import {
   at,
   blockAt,
   endLine,
-  fromContingency,
   mealIndex,
-  spareContingency,
-  spendWords,
 } from './drill-context.js';
+import { spareFor } from './drill-money.js';
+import { seasonLine, shopRunners } from './drill-needs.js';
 import { capitalised } from '../plan-words.js';
 import { extendBlock, pushFrom } from '../schedule-ops.js';
 
@@ -48,7 +49,7 @@ function cateringNoShow(context: DrillContext): DrillCase {
       ? context.spans
       : pushFrom(context.spans, index, context.delay, context.limit);
   const served = meal === undefined ? undefined : blockAt(spans, index);
-  const spend = spareContingency(context);
+  const spare = spareFor(context, 'food', 'the stand-in caterer');
   const guests = countOf(context.event.guests, 'guest');
   const when = served === undefined ? 'today' : `by ${at(served.from)} today`;
   return {
@@ -60,11 +61,11 @@ function cateringNoShow(context: DrillContext): DrillCase {
     ],
     recovery: [
       `Call the next caterer on your shortlist now and order a simple menu for ${guests}.`,
-      `${served === undefined ? 'Serve snacks meanwhile' : `Move "${served.title}" to ${at(served.from)}`}; ${spendWords(spend, 'the stand-in caterer')}.`,
+      `${served === undefined ? 'Serve snacks meanwhile' : `Move "${served.title}" to ${at(served.from)}`}; ${spare.words}.`,
       'Ask the caterer who did not turn up, in writing, to return the advance.',
     ],
     spans,
-    moves: fromContingency(context, 'food', spend, 'a stand-in caterer'),
+    moves: spare.moves,
     guests: context.event.guests,
     messages: [
       {
@@ -86,7 +87,7 @@ function cateringNoShow(context: DrillContext): DrillCase {
 function otherNoShow(context: DrillContext, vendor: keyof typeof VENDOR_GAPS): DrillCase {
   const name = VENDOR_NAMES[vendor];
   const gap = VENDOR_GAPS[vendor];
-  const spend = spareContingency(context);
+  const spare = spareFor(context, vendor, `a stand-in ${name}`);
   const first = blockAt(context.spans, 0);
   return {
     title: `Plan B: the ${name} does not turn up`,
@@ -96,12 +97,12 @@ function otherNoShow(context: DrillContext, vendor: keyof typeof VENDOR_GAPS): D
       'A stand-in booked on the day usually costs more than the first quote.',
     ],
     recovery: [
-      `Call the next ${name} on your shortlist now and ask what they can do today; ${spendWords(spend, `a stand-in ${name}`)}.`,
+      `Call the next ${name} on your shortlist now and ask what they can do today; ${spare.words}.`,
       gap.fallback,
       `Ask the ${name} who did not turn up, in writing, to return the advance.`,
     ],
     spans: context.spans,
-    moves: fromContingency(context, vendor, spend, `a stand-in ${name}`),
+    moves: spare.moves,
     guests: context.event.guests,
     messages: [
       { to: 'Volunteers', text: `Plan B: the ${name} has not turned up. ${gap.fallback}` },
@@ -136,7 +137,7 @@ export function foodShort(context: DrillContext): DrillCase {
       ? context.spans
       : extendBlock(context.spans, index, context.delay, context.limit);
   const longer = meal === undefined ? undefined : blockAt(spans, index);
-  const spend = spareContingency(context);
+  const spare = spareFor(context, 'food', 'a quick top-up order of food');
   const perGuest = formatInr(context.amounts.food / context.event.guests);
   const stretch =
     longer === undefined ? '' : `, and let "${longer.title}" run until ${at(longer.to)}`;
@@ -150,11 +151,11 @@ export function foodShort(context: DrillContext): DrillCase {
     ],
     recovery: [
       'Ask the caterer for a quick top-up that cooks fast, such as rice, dal, puri or pav.',
-      `${capitalised(spendWords(spend, 'the top-up'))}${stretch}.`,
+      `${capitalised(spare.words)}${stretch}.`,
       'Serve elders, children and anyone who has not eaten first; put out fruit or snacks meanwhile.',
     ],
     spans,
-    moves: fromContingency(context, 'food', spend, 'a quick top-up order of food'),
+    moves: spare.moves,
     guests: context.event.guests,
     messages: [
       {
@@ -171,37 +172,40 @@ export function foodShort(context: DrillContext): DrillCase {
 }
 
 /**
- * Water, juice or tea runs out: a quick shop run paid from contingency; the day keeps its times.
+ * Water, juice or tea runs out: the caterer is asked first; a shop run, paid from spare money, only
+ * if they cannot come in time; the day keeps its times.
  * @example
  * drinksShort(context).title; // 'Plan B: the drinks run out'
  */
 export function drinksShort(context: DrillContext): DrillCase {
-  const spend = spareContingency(context);
+  const spare = spareFor(context, 'food', 'extra water and drinks');
   const guests = countOf(context.event.guests, 'guest');
   const back = countOf(context.delay, 'minute');
+  const runners = shopRunners(context.event.guests);
   return {
     title: 'Plan B: the drinks run out',
     cascade: [
-      `${guests} are left without a drink for about ${back} unless someone goes out now.`,
+      `${capitalised(guests)} are left without a drink for about ${back} unless someone acts now.`,
       'Thirsty guests crowd the counter, and some leave to buy water outside.',
-      'In hot weather children and elders can feel unwell first.',
+      seasonLine(context),
     ],
     recovery: [
-      'Send two volunteers to the nearest shop now for water cans, juice and paper cups.',
-      `${capitalised(spendWords(spend, 'the extra drinks'))}.`,
-      'Until they are back, pour half glasses of plain water, and serve elders and children first.',
+      `Ask the caterer for more water and juice now; if they cannot bring it within ${back}, send ${runners.step} to the nearest shop for water cans, juice and paper cups.`,
+      `${capitalised(spare.words)}.`,
+      'Until more comes, pour half glasses of plain water, and serve elders and children first.',
     ],
     spans: context.spans,
-    moves: fromContingency(context, 'food', spend, 'extra water and drinks'),
+    moves: spare.moves,
     guests: context.event.guests,
+    covers: ['thirsty'],
     messages: [
       {
         to: 'Volunteers',
-        text: 'Plan B: drinks are running out. Two of you please buy water cans, juice and cups from the nearest shop; the rest, serve half glasses and look after elders and children first.',
+        text: `Plan B: drinks are running out. The caterer is bringing more; if it is not here within ${back}, ${runners.team.toLowerCase()} buy water cans, juice and cups from the nearest shop. The rest, stay at your posts, serve half glasses and look after elders and children first.`,
       },
       {
         to: 'Caterer',
-        text: `Drinks are running out for ${guests}. Can you bring more water and juice in ${back}? Please tell us the cost first.`,
+        text: `Drinks are running out for ${guests}. Can you bring more water and juice within ${back}? Please tell us the cost first.`,
       },
       { to: 'Guests', text: 'More water and drinks are on the way. Thank you for your patience!' },
     ],

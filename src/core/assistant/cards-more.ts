@@ -1,6 +1,6 @@
 /**
- * The assistant's cards for the day-of and hand-off tools: a Plan B drill, the task list and the
- * event kit.
+ * The assistant's cards for the day-of and hand-off tools: the task list, the event kit, the
+ * rules and Solo vs Trio (the Plan B card is cards-drill.ts).
  *
  * Responsibility: turn each engine's result into a title and a few plain lines (rupees, Indian
  * dates), with the text a person would copy (an invite, a sponsor email, a coordinator message)
@@ -8,19 +8,14 @@
  */
 import { formatInr } from '../format.js';
 import { RULE_CHECKS, type RuleCheck } from '../planner/check-catalogue.js';
-import { CATEGORY_LABELS } from '../planner/event-types.js';
 import { MAX_ASSISTANT_REPLY_CHARS, type ToolCard } from '../schemas/assistant.js';
 import type { Review } from '../schemas/planner.js';
 import type { ArenaScore } from '../tools/arena.js';
-import type { DrillResult } from '../tools/drills/drills.js';
 import type { EventKit } from '../tools/event-kit.js';
 import { indianDate } from '../tools/plan-words.js';
 import type { EventTask, TaskAlerts } from '../tools/tasks.js';
 import { toolCard } from './cards.js';
 
-const CASCADE_LINES = 3;
-const MOVE_LINES = 2;
-const MESSAGE_LINES = 2;
 const TASK_LINES = 6;
 const ALERT_LINES = 2;
 
@@ -50,35 +45,6 @@ function clip(text: string): string {
   if (text.length <= MAX_ASSISTANT_REPLY_CHARS) return text;
   const cut = text.slice(0, MAX_ASSISTANT_REPLY_CHARS - 1);
   return `${cut.slice(0, Math.max(cut.lastIndexOf('\n'), 0)).trimEnd()}…`;
-}
-
-/**
- * A rehearsed disruption: knock-on effects, the three recovery steps, money moved, messages.
- * @example
- * drillCard(runDrill(event, plan, { disruption: 'heavy_rain' }, today)).title; // 'Plan B · Heavy rain …'
- */
-export function drillCard(result: DrillResult): ToolCard {
-  const clean = result.issues.length === 0;
-  return toolCard(
-    `Plan B · ${result.title}`,
-    [
-      ...result.cascade.slice(0, CASCADE_LINES).map((line) => `Knock-on: ${line}`),
-      ...result.recovery.map((step, index) => `Step ${String(index + 1)}: ${step}`),
-      ...result.budgetMoves
-        .slice(0, MOVE_LINES)
-        .map(
-          (move) =>
-            `${CATEGORY_LABELS[move.category]}: ${formatInr(move.from)} → ${formatInr(move.to)} (${move.note})`,
-        ),
-      ...result.messages
-        .slice(0, MESSAGE_LINES)
-        .map((message) => `To ${message.to}: “${message.text}”`),
-      clean
-        ? 'The rules pass the recovered plan.'
-        : `${String(result.issues.length)} rule issue(s) remain after the recovery.`,
-    ],
-    clean ? 'ok' : 'warn',
-  );
 }
 
 const taskLine = (task: EventTask): string =>

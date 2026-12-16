@@ -3,49 +3,91 @@
  *
  * Responsibility: read what the person asked for (which disruption, which kit piece), run core's
  * engine on the chat's plan and answer with its card. A drill never changes the plan: it is a
- * rehearsal. On the website the matching toolkit tab opens; elsewhere (WhatsApp, the API) the
- * text a person would forward comes in the reply, and the arena makes its one Solo call here.
+ * rehearsal, run with the page's locked lines; when it fits the words only partly, the fast model
+ * writes a Plan B for them (checked by code) and the card says how it was made. On the website
+ * the matching toolkit tab opens; elsewhere (WhatsApp, the API) the text a person would forward
+ * comes in the reply, and the arena makes its one Solo call here.
  * Boundary: every value is the engine's; this file picks the engine and packs the answer.
  */
+import { drillCard } from '../../core/assistant/cards-drill.js';
 import {
   arenaCard,
-  drillCard,
   kitCard,
   kitPieceIn,
   kitText,
   tasksCard,
 } from '../../core/assistant/cards-more.js';
 import { scorePlan } from '../../core/tools/arena.js';
-import { type DrillInput, matchDisruption, runDrill } from '../../core/tools/drills/drills.js';
+import {
+  DISRUPTION_LABELS,
+  type SituationRead,
+  needsWriting,
+  readSituation,
+  situationDrill,
+} from '../../core/tools/drills/drills.js';
 import { buildEventKit } from '../../core/tools/event-kit.js';
 import { reminderText, taskAlerts, tasksFromPlan } from '../../core/tools/tasks.js';
+import { writePlanB } from './plan-b.js';
 import { askSolo } from './solo.js';
 import { tabFor, withPlan } from './tool-checks.js';
 import { PAGE_SOURCES, type ToolContext, type ToolOutcome } from './types.js';
 
 const DRILL_HELP =
-  'Which problem should we rehearse? Try "the speaker is 45 minutes late", "guests are 30 minutes late", "heavy rain at 5", "power cut", "the DJ cancelled", "projector down", "50 extra guests" or "food is running short".';
+  'Which problem should we rehearse? Try "the speaker is 45 minutes late", "the birthday person is 30 minutes late", "guests are 30 minutes late", "heavy rain at 5", "power cut", "the DJ cancelled", "projector down", "50 extra guests" or "food is running short".';
+const DRILL_SUGGESTIONS = [
+  'Run a power cut drill',
+  'What if 50 extra guests come?',
+  'Show the task list',
+];
 
-/** The disruption in the person's own words first, then the router's (their figures win too). */
-function drillInputOf(context: ToolContext): DrillInput | undefined {
-  const found = matchDisruption(context.message) ?? matchDisruption(context.args.change ?? '');
-  if (found === undefined) return undefined;
+/** The situation in the person's own words first, then the router's copy (their figures win too). */
+function situationOf(context: ToolContext): SituationRead {
+  const own = readSituation(context.message);
+  const copied = readSituation(context.args.change ?? '');
+  const read = own.input === undefined && copied.input !== undefined ? copied : own;
+  if (read.input === undefined) return read;
   const { delayMinutes, extraGuests } = context.args;
   return {
-    ...(delayMinutes === undefined ? {} : { delayMinutes }),
-    ...(extraGuests === undefined ? {} : { extraGuests }),
-    ...found,
+    ...read,
+    input: {
+      ...(delayMinutes === undefined ? {} : { delayMinutes }),
+      ...(extraGuests === undefined ? {} : { extraGuests }),
+      ...read.input,
+    },
   };
 }
 
 export const drill = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
-  withPlan(context, (event, plan) => {
-    const input = drillInputOf(context);
-    if (input === undefined) return { reply: DRILL_HELP };
+  withPlan(context, async (event, plan) => {
+    const read = situationOf(context);
+    const locks = new Set(context.memory.locks ?? []);
+    const base = situationDrill(event, plan, read, context.today, locks);
+    if (base === undefined) return { reply: DRILL_HELP };
+    const shown = needsWriting(read)
+      ? (
+          await writePlanB(
+            { llm: context.fastLlm, newNonce: context.newNonce },
+            {
+              event,
+              plan,
+              today: context.today,
+              locks,
+              base,
+              details: read.input ?? read.details,
+              message: context.message,
+              ...(context.signal === undefined ? {} : { signal: context.signal }),
+            },
+          )
+        ).drill
+      : base;
+    const [other] = read.also;
     return {
-      card: drillCard(runDrill(event, plan, input, context.today)),
+      card: drillCard(shown),
       ...tabFor(context, 'drill'),
-      suggestions: ['Run a power cut drill', 'What if 50 extra guests come?', 'Show the task list'],
+      suggestions: [
+        ...(other === undefined ? [] : [`Plan B for: ${DISRUPTION_LABELS[other].toLowerCase()}`]),
+        ...DRILL_SUGGESTIONS,
+      ],
     };
   });
 

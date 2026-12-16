@@ -1,8 +1,9 @@
 /**
  * A change asked for on the event day, in the dashboard's one box: a guest's wish repeated by the
  * organiser ("extend games time to 8pm from 7:30pm") changes the programme once applied and is
- * undone in one press; problems still get a Plan B; and a guest's message the plan can act on is
- * tried from the feed. Runs on the sample party the dashboard itself offers.
+ * undone in one press; problems still get a Plan B, and one that fits the words only partly asks
+ * for words written for them and says why when none come; and a guest's message the plan can act
+ * on is tried from the feed. Runs on the sample party the dashboard itself offers.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -72,6 +73,26 @@ describe('a change asked for on the day', () => {
     ['extend karaoke to 8pm', 'error'],
   ] as const)('answers "%s" with a %s', (words, kind) => {
     expect(answerDay(PARTY, words, new Set()).kind).toBe(kind);
+  });
+
+  it('asks for words for a Plan B that fits only partly, and says why none came', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch();
+    fetchMock.mockImplementation((input) =>
+      Promise.resolve(
+        input === '/api/assistant/plan-b'
+          ? jsonResponse({ provenance: { source: 'offline', reason: 'quota' } })
+          : jsonResponse({}, 404),
+      ),
+    );
+    renderAt(<PartyBoard />);
+    await user.type(screen.getByLabelText(HAPPENED), 'the birthday boy is late and the cake fell');
+    await user.click(screen.getByRole('button', { name: 'Get a Plan B' }));
+    const why = /^Closest standard Plan B: .*today’s free AI allowance is used up/;
+    expect(await screen.findByText(why)).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: /the birthday person is 30 minutes late/ }),
+    ).toBeVisible();
   });
 
   it('tries a guest’s message from the feed, and only one the plan can act on', async () => {

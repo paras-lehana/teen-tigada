@@ -59,7 +59,7 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   what_if:
     'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), a block running longer or ending at another time ("extend the games to 8 PM", "30 more minutes for dinner"), indoor/outdoor, or several of these in one message ("budget is now 18k and 30 more guests are coming"). Your reply only says you are checking the change; code writes what changed. args: change = the person’s words copied exactly, every change they asked for; never add, subtract or convert their figures ("cut the budget to 18k" stays as it is, it is not 18k less).',
   drill:
-    'Something goes wrong on the day: speaker late, guests arriving late, rain, power cut, a vendor or the entertainment cancelled (DJ, games, band), projector down, more guests turn up, food short, water or drinks running out. args: change = the problem in the person’s words copied exactly, delayMinutes, extraGuests.',
+    'Something goes wrong on the day: speaker or chief guest late, the birthday person, bride, groom or couple late, guests arriving late, rain, power cut, a vendor or the entertainment cancelled (DJ, games, band), projector down, more guests turn up, food short, water or drinks running out, guests hungry or waiting, or anything else that goes wrong (a Plan B is written for it). args: change = the whole description copied exactly (who, how late, how many guests and what they need), delayMinutes, extraGuests.',
   budget_risk:
     'Will we stay within budget / what could cost more / how risky is the money. No args.',
   reality_check:

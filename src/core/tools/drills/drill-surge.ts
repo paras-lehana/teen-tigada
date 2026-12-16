@@ -3,9 +3,10 @@
  *
  * Responsibility: re-check the food floor per guest for the new head count and move just enough
  * money into food to meet it, line by line: contingency above its 5% floor first, then decor,
- * printing and gifts, entertainment, and only then the rest of contingency. Say plainly when even
- * that cannot close the gap (only a bigger budget can), plus the cascade, a three-step recovery
- * and three short messages. Boundary: pure; drills.ts re-checks the new plan for the new count.
+ * printing and gifts, and entertainment; contingency never goes below its floor. Say plainly
+ * when even that cannot close the gap (only a bigger budget can), plus the cascade, a three-step
+ * recovery and three short messages. Boundary: pure; drills.ts re-checks the new plan for the new
+ * count.
  */
 import { countOf, formatInr } from '../../format.js';
 import { CATEGORY_LABELS } from '../../planner/event-types.js';
@@ -19,7 +20,6 @@ const SURGE_SOURCES: readonly (readonly [BudgetCategory, 'reserve' | 'all'])[] =
   ['decor', 'all'],
   ['printing_gifts', 'all'],
   ['entertainment', 'all'],
-  ['contingency', 'all'],
 ];
 
 /** Money into food to meet `need`, taken line by line from SURGE_SOURCES. */

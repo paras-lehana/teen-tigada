@@ -1,12 +1,14 @@
 /**
- * POST /api/assistant/chat and /api/assistant/speak, GET /api/shield and POST /api/shield/try:
- * the website's assistant, its read-aloud and the injection shield's public counter.
+ * POST /api/assistant/chat, /api/assistant/speak and /api/assistant/plan-b, GET /api/shield and
+ * POST /api/shield/try: the website's assistant, its read-aloud, a Plan B written for the words
+ * typed, and the injection shield's public counter.
  *
  * Responsibility: chat takes the AI guards, validates the body, rebuilds the chat's memory from
  * the page's own event and plan (the browser holds the thread; the server keeps nothing), and
- * answers through the shared brain. Speak reads a reply aloud with Sarvam. The shield routes show
- * how many attempts were stopped (without their text) and let anyone test a sentence against it;
- * a blocked test counts too. Boundary: wiring only; the brain decides, core computes.
+ * answers through the shared brain. Speak reads a reply aloud with Sarvam. Plan B takes the AI
+ * guards and asks the fast model only when code's own Plan B does not cover the words. The shield
+ * routes show how many attempts were stopped (without their text) and let anyone test a sentence
+ * against it; a blocked test counts too. Boundary: wiring only; the brain decides, core computes.
  */
 import type { RequestHandler, Router } from 'express';
 import { INDIA_TIME_ZONE, localDate } from '../../core/dates.js';
@@ -20,8 +22,10 @@ import {
   speakRequestSchema,
   shieldTryRequestSchema,
 } from '../../core/schemas/assistant.js';
+import { PLAN_B_ROUTE, planBRequestSchema } from '../../core/schemas/plan-b.js';
 import { screenMessage } from '../../core/assistant/intent.js';
 import { type BrainDeps, converse } from '../assistant/brain.js';
+import { answerPlanB } from '../assistant/plan-b.js';
 import type { ChatMemory } from '../assistant/types.js';
 import { abortOnClose, sendError } from '../http/respond.js';
 import { validate } from '../middleware/validate.js';
@@ -97,6 +101,14 @@ export function registerAssistantRoutes(router: Router, deps: AssistantRouteDeps
       const spoken = await voice.speak(speakableText(input.text), language, abortOnClose(res));
       if (spoken.ok) res.json({ audio: spoken.value });
       else sendError(res, appError('UPSTREAM_FAILURE', undefined, spoken.error.hint));
+    }),
+  );
+
+  router.post(
+    PLAN_B_ROUTE,
+    ...deps.aiGuards,
+    validate(planBRequestSchema, async (input, res) => {
+      res.json(await answerPlanB(brain, input, serverToday(deps.now), abortOnClose(res)));
     }),
   );
 

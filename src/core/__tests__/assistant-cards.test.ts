@@ -11,9 +11,9 @@ import {
   riskCard,
   whatIfCard,
 } from '../assistant/cards.js';
+import { drillCard, planBName } from '../assistant/cards-drill.js';
 import {
   arenaCard,
-  drillCard,
   kitCard,
   kitPieceIn,
   kitText,
@@ -115,7 +115,8 @@ describe('day-of cards', () => {
   it('shows a drill as knock-on effects and exactly three steps', () => {
     const result = runDrill(EVENT, PLAN, { disruption: 'heavy_rain' }, TODAY);
     const card = valid(drillCard(result));
-    expect(card.title).toBe(`Plan B · ${result.title}`);
+    expect(card.title).toBe(`Plan B · ${planBName(result)}`);
+    expect(card.title).not.toMatch(/Plan B · Plan B/);
     expect(card.lines.filter((line) => line.startsWith('Step '))).toHaveLength(3);
     expect(card.tone).toBe(result.issues.length === 0 ? 'ok' : 'warn');
   });

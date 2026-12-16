@@ -4,18 +4,15 @@
  * Responsibility: one pressable button per disruption (the chosen one marked by aria-pressed, a
  * thicker border and a tick, not colour alone); pressing it runs core's runDrill on this device
  * with the drill's usual figure; a field then lets the reader change the minutes or the extra
- * guests and run it again. The drill's title is announced through the planner's live region.
- * Boundary: composition and state; the rehearsal is core's drills.ts, the report DrillReport.tsx.
+ * guests and run it again. A sentence gets the Plan B for exactly what it says (use-plan-b.ts).
+ * The drill's title is announced through the planner's live region. Boundary: composition and
+ * state; the rehearsal is core's drills.ts, the report DrillReport.tsx.
  */
 import { type ReactElement, type SubmitEvent, useId, useState } from 'react';
 import {
   DISRUPTIONS,
   DISRUPTION_LABELS,
   type Disruption,
-  type DrillInput,
-  type DrillResult,
-  matchDisruption,
-  runDrill,
 } from '../../../core/tools/drills/drills.js';
 import { Button } from '../../components/Button.js';
 import { Field } from '../../components/Field.js';
@@ -32,20 +29,15 @@ import {
 import { ApplyToPlan } from './ApplyToPlan.js';
 import { DrillDescribe } from './DrillDescribe.js';
 import { DrillReport } from './DrillReport.js';
+import { usePlanB } from './use-plan-b.js';
 
 export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
   const fieldId = useId();
   const [chosen, setChosen] = useState<Disruption | undefined>(undefined);
   const [figure, setFigure] = useState('');
   const [error, setError] = useState<string | undefined>(undefined);
-  const [drill, setDrill] = useState<DrillResult | undefined>(undefined);
-  const locks = useOptionalPlannerSession()?.locks;
-
-  function rehearse(input: DrillInput): void {
-    const made = runDrill(result.event, result.plan, input, result.today, locks);
-    setDrill(made);
-    onNotice(`${made.title}: three recovery steps ready.`);
-  }
+  const planB = usePlanB(result, useOptionalPlannerSession()?.locks, onNotice);
+  const { drill } = planB;
 
   function run(disruption: Disruption, typed: string): void {
     const read = drillInput(disruption, typed);
@@ -55,19 +47,20 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
       return;
     }
     setError(undefined);
-    rehearse(read.input);
+    planB.rehearse(read.input);
   }
 
-  /** Free text: the same word reader the assistant uses; undefined when it named no problem. */
+  /** Free text: the same reader the assistant uses; undefined when it named no problem. */
   function describe(text: string): string | undefined {
-    const input = matchDisruption(text);
-    if (input === undefined) return undefined;
-    setChosen(input.disruption);
+    const read = planB.describe(text);
+    if (read === undefined) return undefined;
+    const { input } = read;
+    setChosen(input?.disruption);
+    setError(undefined);
+    if (input === undefined) return 'a general Plan B';
     setFigure(
       String(input.extraGuests ?? input.delayMinutes ?? drillStartFigure(input.disruption)),
     );
-    setError(undefined);
-    rehearse(input);
     return DISRUPTION_LABELS[input.disruption];
   }
 
@@ -129,10 +122,10 @@ export function DrillTab({ result, onNotice }: ToolTabProps): ReactElement {
       )}
       {drill === undefined ? null : (
         <>
-          <DrillReport drill={drill} onNotice={onNotice} />
+          <DrillReport drill={drill} writing={planB.writing} onNotice={onNotice} />
           {drill.heldBack === undefined ? null : <p className="drill__held">{drill.heldBack}</p>}
           <ApplyToPlan
-            label={`Plan B: ${drill.title}`}
+            label={drill.title}
             event={drill.event}
             plan={drill.plan}
             onNotice={onNotice}

@@ -12,3 +12,4 @@ export * from './privacy.js';
 export * from './planner.js';
 export * from './assistant.js';
 export * from './weather.js';
+export * from './plan-b.js';

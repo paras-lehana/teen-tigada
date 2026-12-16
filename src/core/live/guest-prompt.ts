@@ -9,7 +9,8 @@
  * Boundary: strings only; the server sends the prompt and code decides what is filed and shown.
  */
 import { z } from 'zod';
-import { MINUTES_PER_HOUR, minutesOfDay } from '../dates.js';
+import { minutesOfDay } from '../dates.js';
+import { wholeHourFigures } from '../genai/faithfulness.js';
 import { toModelJsonSchema } from '../genai/model-output.js';
 import type { Prompt } from '../genai/prompt.js';
 import { wrapUntrusted } from '../genai/prompt-boundary.js';
@@ -40,8 +41,6 @@ export interface GuestPromptInput extends GuestClock {
   readonly message: string;
   readonly history: readonly GuestTurn[];
 }
-
-const HOURS_ON_A_CLOCK = 12;
 
 /** The block that ends last (the facts are not trusted to be in order). */
 function lastBlock(facts: GuestFacts): GuestFacts['schedule'][number] | undefined {
@@ -84,17 +83,7 @@ export function hourFigures(facts: GuestFacts, clock: string): string[] {
     clock,
     ...facts.schedule.flatMap((block) => [block.start, block.end]),
   ];
-  return [
-    ...new Set(
-      times
-        .map(minutesOfDay)
-        .filter((minutes) => minutes % MINUTES_PER_HOUR === 0)
-        .flatMap((minutes) => {
-          const hour = minutes / MINUTES_PER_HOUR;
-          return [String(hour), String(hour % HOURS_ON_A_CLOCK || HOURS_ON_A_CLOCK)];
-        }),
-    ),
-  ];
+  return wholeHourFigures(times.map(minutesOfDay));
 }
 
 const REPORT_KIND_LIST = REPORT_KINDS.map((kind) => `${kind} (${REPORT_KIND_LABELS[kind]})`).join(

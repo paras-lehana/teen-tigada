@@ -16,7 +16,7 @@ import type { DayEdits, DayHelp } from './use-day-help.js';
 
 export interface DayAnswerViewProps {
   readonly answer: Exclude<DayAnswer, { kind: 'error' }>;
-  readonly help: Pick<DayHelp, 'applied' | 'apply' | 'undo'>;
+  readonly help: Pick<DayHelp, 'applied' | 'writing' | 'apply' | 'undo'>;
   readonly edits: Pick<DayEdits, 'canUndo' | 'lastEdit'>;
   readonly onNotice: (message: string) => void;
 }
@@ -41,7 +41,7 @@ export function DayAnswerView({ answer, help, edits, onNotice }: DayAnswerViewPr
         </div>
       )}
       {answer.kind === 'drill' ? (
-        <DrillReport drill={answer.drill} onNotice={onNotice} />
+        <DrillReport drill={answer.drill} writing={help.writing} onNotice={onNotice} />
       ) : (
         <WhatIfResult impact={answer.impact} plan={answer.before} />
       )}

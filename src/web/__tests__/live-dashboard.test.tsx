@@ -74,6 +74,7 @@ describe('something happened', () => {
   it('reads every quick choice as a drill', () => {
     expect(DAY_DRILL_CHOICES.map((choice) => matchDisruption(choice)?.disruption)).toEqual([
       'speaker_late',
+      'guest_of_honour_late',
       'heavy_rain',
       'power_cut',
       'food_short',

@@ -36,7 +36,7 @@ const TOOL_WORDS: readonly (readonly [AssistantTool, RegExp])[] = [
   ['tasks', /\btasks?\b|to-?do|\bdeadlines?\b|\bremind(?:er)?s?\b|\boverdue\b|\bwho does\b/],
   [
     'drill',
-    /\bdrill\b|\bplan b\b|\blate\b|\brain(?:s|ing)?\b|\bbaa?rish\b|power cut|\blight (?:chali|gayi|gone)\b|no[- ]show|\bcancell?ed\b|\bprojector\b|\bmic\b|\bcrowd\b|\bsurge\b|food (?:is )?short|ran out of (?:food|water|drinks|juice)|running out\b|khana kam|\bemergency\b/,
+    /\bdrill\b|\bplan b\b|\blate\b|\brain(?:s|ing)?\b|\bbaa?rish\b|power cut|\blight (?:chali|gayi|gone)\b|no[- ]show|\bcancell?ed\b|\bprojector\b|\bmic\b|\bcrowd\b|\bsurge\b|food (?:is )?short|ran out of (?:food|water|drinks|juice)|running out\b|\bran out\b|khana kam|\bemergency\b|\bhungry\b|\bbhook\w*|\bnot ready\b|\bfaint\w*|\bstuck in traffic\b|abhi tak nahi aa\w*/,
   ],
   [
     'explain_rules',

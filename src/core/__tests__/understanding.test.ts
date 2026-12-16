@@ -4,13 +4,15 @@
  * Responsibility: the testers' own sentences (16 Dec) and their neighbours: a budget named as the
  * new figure ("cut the budget to 18k", "overall budget is now 18k") is never read as a step, a step
  * ("by 5k", "5k kam") is never read as the figure, two changes in one message are both read, an old
- * figure ("from 25k") is ignored, and Plan B reads cancelled entertainment, a typo ("cancled") and
- * late guests. Each case states the figures a person expects for an event of 40 guests and ₹25,000.
- * Boundary: pure.
+ * figure ("from 25k") is ignored, and Plan B reads cancelled entertainment, a typo ("cancled"),
+ * late guests, and who is late in the clause that says "late" (the birthday person, the bride,
+ * the groom, the couple, the chief guest), with the guests already there and what they need, and
+ * how well the drill fits. Each case states the figures a person expects for an event of 40
+ * guests and ₹25,000. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import type { EventDetails } from '../schemas/planner.js';
-import { matchDisruption } from '../tools/drills/drills.js';
+import { type DrillFit, matchDisruption, readSituation } from '../tools/drills/drills.js';
 import { type PlanChange, applyChange, parseChange } from '../tools/what-if/what-if.js';
 import { TODAY, eventOf, goodPlan } from './planner-fixtures.js';
 
@@ -142,13 +144,59 @@ const DRILLS: readonly (readonly [string, string, Record<string, unknown>])[] = 
   ['guests are arriving 30min late', 'guests_late', { delayMinutes: 30 }],
   ['mehmaan der se aa rahe hain', 'guests_late', {}],
   ['people are coming 45 minutes late', 'guests_late', { delayMinutes: 45 }],
-  ['the chief guest is late by an hour', 'speaker_late', { delayMinutes: 60 }],
+  ['the chief guest is late by an hour', 'speaker_late', { delayMinutes: 60, who: 'chief_guest' }],
+  ['the CEO is late by 20 minutes', 'speaker_late', { delayMinutes: 20, who: 'ceo' }],
   ['speaker is 45 minutes late', 'speaker_late', { delayMinutes: 45 }],
   ['the singer is late', 'speaker_late', {}],
+  // The tester's sentence (16 Dec): the birthday person is late, the guests are already there.
+  [
+    'Birthday person is stuck in traffic-arriving 45 mins late, and 25 guests are already hungry at the venue.',
+    'guest_of_honour_late',
+    { delayMinutes: 45, who: 'birthday_person', presentGuests: 25, needs: ['hungry'] },
+  ],
+  ['birthday boy abhi tak nahi aaya', 'guest_of_honour_late', { who: 'birthday_person' }],
+  [
+    'the birthday girl is 30 minutes late',
+    'guest_of_honour_late',
+    { delayMinutes: 30, who: 'birthday_person' },
+  ],
+  [
+    'the bride is not ready yet, 30 minutes late',
+    'guest_of_honour_late',
+    { delayMinutes: 30, who: 'bride' },
+  ],
+  ['groom is late by 40 minutes', 'guest_of_honour_late', { delayMinutes: 40, who: 'groom' }],
+  ["the groom's cab is stuck", 'guest_of_honour_late', { who: 'groom' }],
+  ['the bride and groom are stuck in traffic', 'guest_of_honour_late', { who: 'couple' }],
+  ['the couple is stuck in traffic', 'guest_of_honour_late', { who: 'couple' }],
+  ['Birthday person or couple is late', 'guest_of_honour_late', {}],
+  ['speaker is late and 25 guests are already here', 'speaker_late', { presentGuests: 25 }],
 ];
 
 describe('Plan B reads what went wrong', () => {
   it.each(DRILLS)('"%s" → %s', (text, disruption, details) => {
     expect(matchDisruption(text)).toEqual({ disruption, ...details });
+  });
+});
+
+/** [what was typed, how well the closest drill fits, other drills named]. */
+const FITS: readonly (readonly [string, DrillFit, readonly string[]])[] = [
+  ['speaker is 45 minutes late', 'exact', []],
+  ['the birthday boy is late and 25 guests are already hungry', 'covered', []],
+  ['the birthday boy is late and the cake fell', 'partial', []],
+  ['the DJ cancelled, and it is raining', 'partial', ['vendor_no_show']],
+  ['guests are hungry and the food is not ready', 'none', []],
+];
+
+describe('Plan B says how well a drill fits the words', () => {
+  it.each(FITS)('"%s" → %s', (text, fit, also) => {
+    const read = readSituation(text);
+    expect(read.fit).toBe(fit);
+    expect(read.also).toEqual(also);
+    expect(read.problem).toBe(true);
+  });
+
+  it('reads small talk as no problem at all', () => {
+    expect(readSituation('hello, how are you?')).toMatchObject({ fit: 'none', problem: false });
   });
 });
