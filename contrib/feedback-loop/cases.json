@@ -1,0 +1,212 @@
+[
+  {
+    "id": "FL-01",
+    "status": "proposed",
+    "said": "budget ghata ke 20k karo",
+    "expect": { "guests": 40, "budget": 20000 },
+    "why": "Hinglish: 'ghata ke ... karo' names the new figure, not a step of 20k"
+  },
+  {
+    "id": "FL-02",
+    "status": "proposed",
+    "said": "drop the budget by 3k",
+    "expect": { "guests": 40, "budget": 22000 },
+    "why": "'by' makes it a step down"
+  },
+  {
+    "id": "FL-03",
+    "status": "proposed",
+    "said": "budget 25k se 22k kar do",
+    "expect": { "guests": 40, "budget": 22000 },
+    "why": "Old figure named with 'se', so 22k is the new budget"
+  },
+  {
+    "id": "FL-04",
+    "status": "proposed",
+    "said": "we now have 12 more guests coming",
+    "expect": { "guests": 52, "budget": 25000 },
+    "why": "'more' is a step up on the guests only"
+  },
+  {
+    "id": "FL-05",
+    "status": "proposed",
+    "said": "8 log nahi aa paayenge",
+    "expect": { "guests": 32, "budget": 25000 },
+    "why": "Hinglish negative: 8 people drop out, the count is not the new total"
+  },
+  {
+    "id": "FL-06",
+    "status": "proposed",
+    "said": "guest list went from 40 to 48",
+    "expect": { "guests": 48, "budget": 25000 },
+    "why": "Old figure named with 'from', the new one with 'to'"
+  },
+  {
+    "id": "FL-07",
+    "status": "proposed",
+    "said": "bugdet 30k kardo",
+    "expect": { "guests": 40, "budget": 30000 },
+    "why": "Typo in 'budget' and 'kar do' joined into one word"
+  },
+  {
+    "id": "FL-08",
+    "status": "proposed",
+    "said": "make it 35 gusets",
+    "expect": { "guests": 35, "budget": 25000 },
+    "why": "Typo in 'guests'; 'make it' names the new total"
+  },
+  {
+    "id": "FL-09",
+    "status": "proposed",
+    "said": "budget 2k badha do, aur 5 log aur",
+    "expect": { "guests": 45, "budget": 27000 },
+    "why": "Two steps up in one Hinglish message, split by a comma and 'aur'"
+  },
+  {
+    "id": "FL-10",
+    "status": "proposed",
+    "said": "set the budget at 20,000 and guests at 45",
+    "expect": { "guests": 45, "budget": 20000 },
+    "why": "Figure with a thousands comma, two new totals with 'at'"
+  },
+  {
+    "id": "FL-11",
+    "status": "proposed",
+    "said": "our budget is ₹22,500 now",
+    "expect": { "guests": 40, "budget": 22500 },
+    "why": "Rupee sign and a figure that is not a round thousand"
+  },
+  {
+    "id": "FL-12",
+    "status": "proposed",
+    "said": "6 friends dropped out, keep the budget as is",
+    "expect": { "guests": 34, "budget": 25000 },
+    "why": "'dropped out' is a step down; 'keep the budget' is no change"
+  },
+  {
+    "id": "FL-13",
+    "status": "proposed",
+    "said": "budget down to 18k but guests stay 40",
+    "expect": { "guests": 40, "budget": 18000 },
+    "why": "'down to' names the new figure; the guest figure repeats the old one"
+  },
+  {
+    "id": "FL-14",
+    "status": "proposed",
+    "said": "cut 5000 from the budget and invite 10 fewer people",
+    "expect": { "guests": 30, "budget": 20000 },
+    "why": "Two steps down, 'from the budget' and 'fewer'"
+  },
+  {
+    "id": "FL-15",
+    "status": "proposed",
+    "said": "it's 50 people now, not 40",
+    "expect": { "guests": 50, "budget": 25000 },
+    "why": "The old figure comes after the new one"
+  },
+  {
+    "id": "FL-16",
+    "status": "proposed",
+    "said": "reduce budget by 10 percent",
+    "expect": { "guests": 40, "budget": 22500 },
+    "why": "A percentage written as a word"
+  },
+  {
+    "id": "FL-17",
+    "status": "proposed",
+    "said": "budget 20k, 10 more guests",
+    "expect": { "guests": 50, "budget": 20000 },
+    "why": "A bare new figure and a step in the same message"
+  },
+  {
+    "id": "FL-18",
+    "status": "proposed",
+    "said": "birthday boy is stuck in traffic, 20 min late",
+    "expect": { "drill": "guest_of_honour_late", "delayMinutes": 20 },
+    "why": "Guest of honour late, not the guests and not a performer"
+  },
+  {
+    "id": "FL-19",
+    "status": "proposed",
+    "said": "didi ka birthday hai aur wo 1 ghanta late hai",
+    "expect": { "drill": "guest_of_honour_late", "delayMinutes": 60 },
+    "why": "Hinglish: the birthday person named by relation, delay in hours"
+  },
+  {
+    "id": "FL-20",
+    "status": "proposed",
+    "said": "the bakery cancelled our cake order",
+    "expect": { "drill": "vendor_no_show", "vendor": "food" },
+    "why": "A food supplier not in the usual word list (bakery)"
+  },
+  {
+    "id": "FL-21",
+    "status": "proposed",
+    "said": "decoration wala cancel kar diya",
+    "expect": { "drill": "vendor_no_show", "vendor": "decor" },
+    "why": "Hinglish no-show of the decorator"
+  },
+  {
+    "id": "FL-22",
+    "status": "proposed",
+    "said": "the sound guy backed out",
+    "expect": { "drill": "vendor_no_show", "vendor": "logistics" },
+    "why": "Sound vendor is paid from the logistics line"
+  },
+  {
+    "id": "FL-23",
+    "status": "proposed",
+    "said": "15 extra people just walked in",
+    "expect": { "drill": "guest_surge", "extraGuests": 15 },
+    "why": "On the day: more guests than planned is a surge, not a plan change"
+  },
+  {
+    "id": "FL-24",
+    "status": "proposed",
+    "said": "khana kam pad raha hai",
+    "expect": { "drill": "food_short" },
+    "why": "Hinglish: the food is running short"
+  },
+  {
+    "id": "FL-25",
+    "status": "proposed",
+    "said": "cold drinks finish ho gaye",
+    "expect": { "drill": "drinks_short" },
+    "why": "Hinglish: the drinks have run out"
+  },
+  {
+    "id": "FL-26",
+    "status": "proposed",
+    "said": "bijli chali gayi, 15 min lagenge",
+    "expect": { "drill": "power_cut", "delayMinutes": 15 },
+    "why": "Hinglish power cut with its length"
+  },
+  {
+    "id": "FL-27",
+    "status": "proposed",
+    "said": "it's pouring outside and the cab drivers are stuck",
+    "expect": { "drill": "heavy_rain" },
+    "why": "Rain is the root cause; the stuck cabs follow from it"
+  },
+  {
+    "id": "FL-28",
+    "status": "proposed",
+    "said": "the magician's car broke down, he'll be 40 mins late",
+    "expect": { "drill": "speaker_late", "delayMinutes": 40 },
+    "why": "A performer is late; 'mins' written short"
+  },
+  {
+    "id": "FL-29",
+    "status": "proposed",
+    "said": "the guests are still on the way, about 25 minutes away",
+    "expect": { "drill": "guests_late", "delayMinutes": 25 },
+    "why": "Late guests without the word 'late'"
+  },
+  {
+    "id": "FL-30",
+    "status": "proposed",
+    "said": "the birthday girl's flight landed late, she will reach by 8",
+    "expect": { "drill": "guest_of_honour_late" },
+    "why": "Guest of honour late, given as an arrival time instead of minutes"
+  }
+]
