@@ -41,7 +41,9 @@ export function answerDay(result: TrioResult, words: string, locks: BudgetLocks)
   const { event, plan, today } = result;
   const outcome = whatIfOutcome(result, words, locks);
   const disruption = matchDisruption(words);
-  const instructed = outcome.kind === 'impact' && PROGRAMME_CHANGES.has(outcome.impact.change.kind);
+  const change = outcome.kind === 'impact' ? outcome.impact.change : undefined;
+  const parts = change?.kind === 'several' ? change.changes : change === undefined ? [] : [change];
+  const instructed = parts.some((part) => PROGRAMME_CHANGES.has(part.kind));
   if (disruption !== undefined && !instructed) {
     return { kind: 'drill', drill: runDrill(event, plan, disruption, today, locks) };
   }

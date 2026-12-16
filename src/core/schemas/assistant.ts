@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { planIdSchema } from '../plans/plan-contracts.js';
 import { provenanceSchema } from './api.js';
 import { lineSchema } from './common.js';
+import { planChangeSchema } from './plan-change.js';
 import {
   BUDGET_CATEGORIES,
   eventDetailsSchema,
@@ -99,30 +100,6 @@ export const formFillSchema = z.strictObject({
   notes: z.string().max(500).optional(),
 });
 export type FormFill = z.infer<typeof formFillSchema>;
-
-/** One change to the plan, as core's what-if reads and applies it (tools/what-if). */
-export const planChangeSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('guests'), guests: z.number().int() }),
-  z.strictObject({ kind: z.literal('budget'), budget: z.number().int() }),
-  z.strictObject({ kind: z.literal('date'), date: z.string().max(10) }),
-  z.strictObject({ kind: z.literal('start'), startTime: z.string().max(5) }),
-  z.strictObject({
-    kind: z.literal('move_block'),
-    match: z.string().max(80),
-    start: z.string().max(5),
-  }),
-  z.strictObject({
-    kind: z.literal('end_block'),
-    match: z.string().max(80),
-    end: z.string().max(5),
-  }),
-  z.strictObject({ kind: z.literal('venue'), venue: z.enum(VENUE_KINDS) }),
-  z.strictObject({
-    kind: z.literal('line'),
-    category: z.enum(BUDGET_CATEGORIES),
-    amount: z.number().int().min(0),
-  }),
-]);
 
 export const assistantActionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('fill_form'), values: formFillSchema }),

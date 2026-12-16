@@ -103,6 +103,8 @@ function addChange(args: RouterArgs, change: PlanChange | undefined): RouterArgs
       return { startTime: change.startTime, ...args };
     case 'venue':
       return { venue: change.venue, ...args };
+    case 'several':
+      return change.changes.reduce(addChange, args);
     case 'move_block':
     case 'end_block':
     case 'line':

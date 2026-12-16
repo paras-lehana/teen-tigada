@@ -146,7 +146,9 @@ echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 # and its chat and reports, and the prerender took the source to 34,708 lines.
 # 0.6.1 raised it to 38,000: the block-time reader (English and Hinglish), the plan menu, the plan kept
 # on the device and the dashboard's sample took the source past 36,100 lines.
-BUDGET=38000
+# 0.9.3 raised it to 38,500: reading several changes in one message ("budget is now 18k and 30 more
+# guests"), the new figure versus a step, and the late-guests drill took the source to 38,225 lines.
+BUDGET=38500
 SRC_LINES=$( (git ls-files -- src | grep -E '\.(ts|tsx|css)$' | grep -vE '__tests__|\.test\.' \
   | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | wc -l | tr -d ' ')
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"

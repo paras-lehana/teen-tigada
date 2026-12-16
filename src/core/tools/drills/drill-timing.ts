@@ -1,5 +1,5 @@
 /**
- * Plan B drills that cost time: a late speaker, a dead projector and a power cut.
+ * Plan B drills that cost time: a late speaker, late guests, a dead projector and a power cut.
  *
  * Responsibility: for each, the block it hits, the knock-on effects (the Devil's Advocate's
  * cascade), a three-step recovery (the Workhorse's), the new schedule, any money moved out of
@@ -28,6 +28,8 @@ import { pushFrom } from '../schedule-ops.js';
 /** Blocks a named person runs: the first one is who a "speaker is late" drill waits for. */
 const SPEAKER_PATTERN =
   /speaker|talk|session|keynote|address|inaugura|priest|puja|ceremony|band|\bdj\b|perform|entertain|emcee|judge|chief guest/i;
+/** Arrival blocks (welcome, registration, snacks): late guests miss the first block after them. */
+const ARRIVAL_PATTERN = /arriv|welcome|registration|reception|gates?\s+open|check-?in|entry/i;
 /** Blocks that need the screen. */
 const SCREEN_PATTERN = /session|talk|presentation|keynote|slides|award|inaugura|address|speaker/i;
 /** After this minute (6 PM) a venue without power is also dark. */
@@ -69,6 +71,49 @@ export function speakerLate(context: DrillContext): DrillCase {
       {
         to: 'Guests',
         text: `Small change: "${block.title}" now starts at ${at(starts.from)}. Thank you for waiting!`,
+      },
+    ],
+  };
+}
+
+/**
+ * The guests themselves are late (traffic, rain on the way, a late invite): the programme waits for
+ * them. The welcome stays open and the first real block starts late or moves back; nothing can run
+ * first, because the people it is for are not there.
+ * @example
+ * guestsLate(context).title; // 'Plan B: guests are 30 minutes late'
+ */
+export function guestsLate(context: DrillContext): DrillCase {
+  const first = context.spans.findIndex((span) => !ARRIVAL_PATTERN.test(span.title));
+  const index = Math.max(0, first);
+  const block = blockAt(context.spans, index);
+  const fix = recoverBlock(context, index, false);
+  const late = countOf(context.delay, 'minute');
+  const starts = fix.spans.find((span) => span.title === block.title) ?? block;
+  return {
+    title: `Plan B: guests are ${late} late`,
+    cascade: [
+      `Most guests will miss the start of "${block.title}" at ${at(block.from)}.`,
+      fix.effect,
+      'Starting to a half-empty room flattens the whole event.',
+    ],
+    recovery: [
+      'Keep the welcome going for those already here: music, snacks and water.',
+      fix.step,
+      'Send guests one short message with the new time and the venue pin.',
+    ],
+    spans: fix.spans,
+    moves: [],
+    guests: context.event.guests,
+    messages: [
+      {
+        to: 'Volunteers',
+        text: `Plan B: guests are running about ${late} late. ${fix.step} Keep the welcome table busy.`,
+      },
+      mealNotice(context, fix.spans, `guests are running about ${late} late`),
+      {
+        to: 'Guests',
+        text: `No rush: "${block.title}" now starts at ${at(starts.from)}. Travel safe, see you soon!`,
       },
     ],
   };

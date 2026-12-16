@@ -16,6 +16,7 @@ import {
 /** What the figure field asks, per disruption. */
 export const DRILL_FIGURE_LABELS: Readonly<Record<Disruption, string>> = {
   speaker_late: 'How many minutes late?',
+  guests_late: 'How many minutes late are the guests?',
   heavy_rain: 'For how many minutes does the rain hold things up?',
   power_cut: 'For how many minutes is the power out?',
   vendor_no_show: 'How many minutes to get a stand-in?',

@@ -87,9 +87,10 @@ function whatIfFollowUp(
 
 export const whatIf = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
   withPlan(context, (event, plan) => {
+    // The person's own words first: the router's rewording can turn "budget is now 18k" into "+18k".
     const change =
-      parseChange(context.args.change ?? '', context.today, event, plan) ??
-      parseChange(context.message, context.today, event, plan);
+      parseChange(context.message, context.today, event, plan) ??
+      parseChange(context.args.change ?? '', context.today, event, plan);
     if (change === undefined) return { reply: CHANGE_HELP };
     const locks = new Set(context.memory.locks ?? []);
     const impact = applyChange(event, plan, change, context.today, locks);

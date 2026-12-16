@@ -26,11 +26,11 @@ import {
   type ScheduleItem,
 } from '../../schemas/planner.js';
 import { capitalised, clockWords, indianDate, scheduleChanges } from '../plan-words.js';
-import type { PlanChange } from './what-if-parse.js';
+import type { SingleChange } from './what-if-parse.js';
 
 /** Everything the impact is written from. */
 export interface ImpactParts {
-  readonly change: PlanChange;
+  readonly change: SingleChange;
   readonly event: EventDetails;
   readonly next: EventDetails;
   readonly plan: EventPlan;

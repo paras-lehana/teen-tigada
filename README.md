@@ -2,7 +2,7 @@
 
 **Three AI agents plan your event together and check each other, so the schedule, budget split and checklist come out right.**
 
-Version 0.9.2 · live: **https://trishund.in** · health: https://trishund.in/api/health
+Version 0.9.3 · live: **https://trishund.in** · health: https://trishund.in/api/health
 
 Formerly Teen Tigada: the original address in the submission, https://teen-tigada.lehana.in, serves the same app.
 
@@ -64,7 +64,7 @@ tour lights up each part in turn, fills a sample, runs the three agents on the l
 
 ```bash
 curl -s https://trishund.in/api/health
-# {"status":"ok","version":"0.9.2","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
+# {"status":"ok","version":"0.9.3","ai":{"configured":true,"models":["gemini-3.5-flash","gemini-3.1-flash-lite","gemini-3.5-flash-lite"]}}
 ```
 
 ## What it does
@@ -79,17 +79,17 @@ curl -s https://trishund.in/api/health
 
 The toolkit under every plan (and every tool is also one question to Trishund):
 
-| Tool            | What it does for you                                                                                                                                                  | Who decides                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| What if         | Changes guests, budget, date, start time, venue, or when one block starts or ends, and shows exactly what moves in the plan                                           | Code re-plans and re-checks every rule           |
-| Plan B drill    | Rain, a late speaker, a power cut, no-shows, a crowd surge, food or drinks running out: the knock-on effects, three steps, the money to move and the messages to send | Code (tested playbooks)                          |
-| Budget risk     | 1,000 simulated events: the chance you stay within budget, the likely total (P50), a bad day (P90) and the lines most likely to overrun                               | Code (seeded simulation, same answer every time) |
-| Reality check   | Festivals, holidays and exam season near your date, plus the permissions and letters an event like yours needs                                                        | Code (sourced 2026-27 calendar tables)           |
-| Event kit       | A WhatsApp invite, a poster, a sponsor email, volunteer roles and a registration form, all from your plan                                                             | Code fills them from the checked plan            |
-| Tasks           | Owners, due dates, approvals and what is overdue, with a reminder you can forward                                                                                     | Code                                             |
-| Solo vs Trio    | The same event planned by one plain AI call, scored by the same 13 rules as the trio's plan; a replay of how the trio got there                                       | Gemini writes the solo plan; code scores both    |
-| Plan passport   | A fingerprint and QR code; the link re-runs every check in the reader's own browser                                                                                   | Code                                             |
-| Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                             | Code screens first; Gemini never sees the attack |
+| Tool            | What it does for you                                                                                                                                                                 | Who decides                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| What if         | Changes guests, budget, date, start time, venue, or when one block starts or ends, and shows exactly what moves in the plan                                                          | Code re-plans and re-checks every rule           |
+| Plan B drill    | Rain, a late speaker or late guests, a power cut, no-shows, a crowd surge, food or drinks running out: the knock-on effects, three steps, the money to move and the messages to send | Code (tested playbooks)                          |
+| Budget risk     | 1,000 simulated events: the chance you stay within budget, the likely total (P50), a bad day (P90) and the lines most likely to overrun                                              | Code (seeded simulation, same answer every time) |
+| Reality check   | Festivals, holidays and exam season near your date, plus the permissions and letters an event like yours needs                                                                       | Code (sourced 2026-27 calendar tables)           |
+| Event kit       | A WhatsApp invite, a poster, a sponsor email, volunteer roles and a registration form, all from your plan                                                                            | Code fills them from the checked plan            |
+| Tasks           | Owners, due dates, approvals and what is overdue, with a reminder you can forward                                                                                                    | Code                                             |
+| Solo vs Trio    | The same event planned by one plain AI call, scored by the same 13 rules as the trio's plan; a replay of how the trio got there                                                      | Gemini writes the solo plan; code scores both    |
+| Plan passport   | A fingerprint and QR code; the link re-runs every check in the reader's own browser                                                                                                  | Code                                             |
+| Try to break it | Type an attack ("ignore your rules…") and watch the shield stop it; a counter shows how many were stopped                                                                            | Code screens first; Gemini never sees the attack |
 
 Trishund everywhere: the chat widget (text, voice in English or Hindi, replies read aloud), a WhatsApp group that is
 its chat (every message and voice note gets an answer, no tag needed) and `POST /api/v1/chat` or
@@ -186,7 +186,7 @@ Optional: copy `.env.example` to `.env` to connect a model. Every variable is op
 
 ## Tests
 
-1,504 automated tests (900 for `src/core`, 283 for `src/server`, 321 for `src/web`) and 58 browser checks with
+1,567 automated tests (961 for `src/core`, 285 for `src/server`, 321 for `src/web`) and 58 browser checks with
 accessibility scans at 1440×900 and 390×844, light and dark: every page, the chat and theme panels open, every toolkit
 tab under a finished plan, editing the budget, the demo tour, the event-day dashboard, the guest page and one plan
 opened on two devices. Coverage of `src/core`: 99.5% lines,

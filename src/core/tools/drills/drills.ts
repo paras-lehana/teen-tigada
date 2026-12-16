@@ -41,7 +41,7 @@ import {
 } from './drill-data.js';
 import { drinksShort, foodShort, vendorNoShow } from './drill-supply.js';
 import { guestSurge } from './drill-surge.js';
-import { powerCut, projectorDown, speakerLate } from './drill-timing.js';
+import { guestsLate, powerCut, projectorDown, speakerLate } from './drill-timing.js';
 import { heavyRain } from './drill-weather.js';
 import { dayLimit, toItems, toSpans } from '../schedule-ops.js';
 
@@ -85,6 +85,7 @@ const MIN_SURGE = 10;
 
 const CASES: Readonly<Record<Disruption, (context: DrillContext) => DrillCase>> = {
   speaker_late: speakerLate,
+  guests_late: guestsLate,
   heavy_rain: heavyRain,
   power_cut: powerCut,
   vendor_no_show: vendorNoShow,

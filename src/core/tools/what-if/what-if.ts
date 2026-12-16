@@ -29,10 +29,10 @@ import { type BudgetLocks, setLine } from '../edits/budget-edit.js';
 import { keepLocks } from '../edits/plan-edit.js';
 import { shiftDay } from '../schedule-ops.js';
 import { impactLines } from './what-if-lines.js';
-import type { PlanChange } from './what-if-parse.js';
+import type { PlanChange, SingleChange } from './what-if-parse.js';
 import { blockChange } from './what-if-schedule.js';
 
-export { type PlanChange, parseChange } from './what-if-parse.js';
+export { type PlanChange, type SingleChange, parseChange } from './what-if-parse.js';
 export { parseClock, parseDay } from './what-if-when.js';
 
 /** What one change did: the changed event, the repaired plan, and the review before and after. */
@@ -52,7 +52,7 @@ export interface ChangeImpact {
 }
 
 /** Why a change was refused, by its kind; each names the range the form itself accepts. */
-const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
+const REFUSALS: Readonly<Record<SingleChange['kind'], string>> = {
   guests: `Guests must be a whole number from ${MIN_GUESTS} to ${MAX_GUESTS}.`,
   budget: `The budget must be from ${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}.`,
   date: 'That date does not exist.',
@@ -63,7 +63,7 @@ const REFUSALS: Readonly<Record<PlanChange['kind'], string>> = {
   line: 'Use an amount like ₹4,000 or 2 lakh.',
 };
 
-function eventFields(change: PlanChange): Partial<EventDetails> {
+function eventFields(change: SingleChange): Partial<EventDetails> {
   switch (change.kind) {
     case 'guests':
       return { guests: change.guests };
@@ -84,7 +84,7 @@ function eventFields(change: PlanChange): Partial<EventDetails> {
 
 function changedEvent(
   event: EventDetails,
-  change: PlanChange,
+  change: SingleChange,
   today: string,
 ): Result<EventDetails, string> {
   const parsed = eventDetailsSchema.safeParse({ ...event, ...eventFields(change) });
@@ -107,7 +107,7 @@ function refused(
 
 /** The plan after `change` before the rules judge it: a set line, or the Workhorse's repair. */
 function changedPlan(
-  base: Pick<ChangeImpact, 'change' | 'event' | 'plan'>,
+  base: { readonly change: SingleChange; readonly event: EventDetails; readonly plan: EventPlan },
   next: EventDetails,
   today: string,
   locks: BudgetLocks,
@@ -148,6 +148,7 @@ export function applyChange(
   today: string,
   locks: BudgetLocks = new Set(),
 ): ChangeImpact {
+  if (change.kind === 'several') return applySeveral(event, plan, change.changes, today, locks);
   const before = reviewPlan(event, plan, today);
   const base = { change, event, plan, before };
   const next = changedEvent(event, change, today);
@@ -169,6 +170,41 @@ export function applyChange(
     after,
     resolved,
     added,
+    lines,
+  };
+}
+
+/**
+ * Several changes from one message, applied in order on top of each other, judged once before and
+ * once after, and undone together; one refused change refuses them all, with its reason.
+ */
+function applySeveral(
+  event: EventDetails,
+  plan: EventPlan,
+  changes: readonly SingleChange[],
+  today: string,
+  locks: BudgetLocks,
+): ChangeImpact {
+  const change: PlanChange = { kind: 'several', changes };
+  const before = reviewPlan(event, plan, today);
+  let current = { event, plan };
+  const lines: string[] = [];
+  for (const one of changes) {
+    const step = applyChange(current.event, current.plan, one, today, locks);
+    if (!step.applied) return refused({ change, event, plan, before }, step.lines[0] ?? '');
+    current = { event: step.event, plan: step.plan };
+    lines.push(...step.lines.filter((line) => !lines.includes(line)));
+  }
+  const after = reviewPlan(current.event, current.plan, today);
+  return {
+    change,
+    applied: true,
+    event: current.event,
+    plan: current.plan,
+    before,
+    after,
+    resolved: notIn(before, after),
+    added: notIn(after, before),
     lines,
   };
 }

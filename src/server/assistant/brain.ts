@@ -26,6 +26,7 @@ import { offlineRoute } from './offline-route.js';
 import { CHANGED_MEANWHILE, keepPlan, openSaved } from './saved-plans.js';
 import type { ShieldLog } from './shield-log.js';
 import { planFirst } from './tool-checks.js';
+import { reroute } from './reroute.js';
 import { TOOL_RUNNERS } from './tools.js';
 import { type ChatMemory, PAGE_SOURCES, type RoutedMessage, type ToolOutcome } from './types.js';
 
@@ -174,7 +175,7 @@ export async function converse(deps: BrainDeps, input: ConverseInput): Promise<C
   const opened = openSaved(deps.plans, input);
   if (opened.answer !== undefined) return withoutModel(input, opened.memory, opened.answer);
   const asked = { ...input, message: opened.message, memory: opened.memory };
-  const routed = await route(deps, asked);
+  const routed = reroute(await route(deps, asked), asked.message, asked.memory, input.today);
   const outcome = await runTool(deps, asked, routed);
   const kept = PAGE_SOURCES.has(input.source)
     ? { memory: opened.memory }

@@ -24,11 +24,11 @@ import { tabFor, withPlan } from './tool-checks.js';
 import { PAGE_SOURCES, type ToolContext, type ToolOutcome } from './types.js';
 
 const DRILL_HELP =
-  'Which problem should we rehearse? Try "the speaker is 45 minutes late", "heavy rain at 5", "power cut", "the caterer did not come", "projector down", "50 extra guests" or "food is running short".';
+  'Which problem should we rehearse? Try "the speaker is 45 minutes late", "guests are 30 minutes late", "heavy rain at 5", "power cut", "the DJ cancelled", "projector down", "50 extra guests" or "food is running short".';
 
-/** The disruption in the words (the message's own figures win over the router's). */
+/** The disruption in the person's own words first, then the router's (their figures win too). */
 function drillInputOf(context: ToolContext): DrillInput | undefined {
-  const found = matchDisruption(context.args.change ?? '') ?? matchDisruption(context.message);
+  const found = matchDisruption(context.message) ?? matchDisruption(context.args.change ?? '');
   if (found === undefined) return undefined;
   const { delayMinutes, extraGuests } = context.args;
   return {

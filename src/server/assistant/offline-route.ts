@@ -12,7 +12,7 @@ import type { AssistantTool } from '../../core/schemas/assistant.js';
 import type { ChatMemory, RoutedMessage } from './types.js';
 
 /** The opening line for each tool; the tool's card carries the numbers. */
-const OPENERS: Readonly<Record<AssistantTool, string>> = {
+export const OPENERS: Readonly<Record<AssistantTool, string>> = {
   fill_form: 'Here is what I understood. Check it on the form.',
   plan_event: 'Let me get the trio on it.',
   what_if: 'Here is what that change does to your plan.',

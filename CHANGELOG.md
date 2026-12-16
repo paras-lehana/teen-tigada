@@ -5,6 +5,33 @@ All notable changes to Trishund AI - Event Manager (called Teen Tigada until 0.7
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One version everywhere: `package.json`,
 the README version line, this file and `/api/health` always agree (a test checks the first three).
 
+## [0.9.3] - 2026-12-16
+
+Understanding what testers really type, from the team's test round.
+
+### Fixed
+
+- **"Cut the budget to 18k" now means a budget of ₹18,000**, not ₹18,000 less or more. A message that named the new figure
+  but also said "more" somewhere ("overall budget is now 18k and 50 more guests are coming") was read as a step and the
+  budget went from ₹25,000 to ₹43,000. Each part of a sentence now has its own direction: "to 18k", "is now 18k", "make
+  it 18k", "only 18k", "18k kar do" and "18k tak" name the new figure; "by 5k", "5k more", "5k kam" and "remove 5k"
+  are steps; when the old figure is named ("from 25k", "25k se ghata ke 18k") the other figure is the new one.
+- **Two changes in one message are both made**: "cut the budget to 18k and 30 more guests are coming" (or "can we do it
+  in 18k with 60 people?") changes the budget AND the guests, on the website, in the chat, on WhatsApp and on the event-day dashboard, and one Undo takes both back.
+  If one of them cannot be made, neither is.
+- The chat and WhatsApp now read the person's own words before the assistant's rewording of them, and the assistant is
+  told to copy the change word for word and never work out a figure itself. When the model picks "change the plan" for
+  words that describe a problem on the day and no change, code runs the Plan B drill instead.
+- Checked with the real model on 56 sentences (26 from the testers' round and its neighbours, 30 written afterwards and
+  kept back until the fix was done): 15 of 26 and 19 of 30 read as a person expects before, 56 of 56 after.
+- **Plan B reads cancelled entertainment and late guests**: "Entertainment and games are cancled" (typo included) is a
+  vendor no-show for the entertainment line, "the DJ cancelled" and "the band backed out" too; "guests are arriving 30min
+  late" is a new drill, **Guests arrive late**, that holds the first item after arrivals instead of treating it as a late
+  speaker. "The chief guest is late" is still the late-speaker drill.
+- "10 guests won't come" with a phone's curly apostrophe, "can't come" and "will not come" are read as fewer guests; a
+  number of minutes or a clock time ("guests are arriving 30min late", "guests at 6:30") is never read as a head count;
+  "inside and outside" stays unclear instead of picking one.
+
 ## [0.9.2] - 2026-12-16
 
 ### Fixed

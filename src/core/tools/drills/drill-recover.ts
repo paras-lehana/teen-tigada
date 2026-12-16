@@ -5,7 +5,8 @@
  * first (when it is not a meal, someone else runs it and it covers the delay), else start the
  * late block late and still end it on time (when enough of it is left), else push it and every
  * later block back, squeezed to end by the venue's limit. Each comes with the step and its
- * knock-on effect in words. Boundary: pure; used by the late-speaker and dead-projector drills.
+ * knock-on effect in words. When the guests themselves are late nothing can run first, so the
+ * swap is skipped. Boundary: pure; used by the late-speaker, late-guests and dead-projector drills.
  */
 import { countOf } from '../../format.js';
 import { type DrillContext, at, blockAt, endLine } from './drill-context.js';
@@ -32,16 +33,17 @@ function canSwap(block: Span, next: Span | undefined, delay: number): next is Sp
 }
 
 /**
- * Recovers a block that cannot start on time: swap with the next block, start it late, or push.
+ * Recovers a block that cannot start on time: swap with the next block (unless `allowSwap` is
+ * false), start it late, or push.
  * @example
  * recoverBlock(context, 2).step; // 'Run "Awards" first at 7:00 PM, then …'
  */
-export function recoverBlock(context: DrillContext, index: number): Recovered {
+export function recoverBlock(context: DrillContext, index: number, allowSwap = true): Recovered {
   const { spans, delay } = context;
   const block = blockAt(spans, index);
   const next = spans[index + 1];
   const late = countOf(delay, 'minute');
-  if (canSwap(block, next, delay)) {
+  if (allowSwap && canSwap(block, next, delay)) {
     return {
       spans: swapWithNext(spans, index),
       step: `Run "${next.title}" first at ${at(block.from)}, then "${block.title}" at ${at(block.from + lengthOf(next))}; both keep their full time.`,
