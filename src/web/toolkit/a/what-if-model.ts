@@ -1,25 +1,31 @@
 /**
  * What if, as the tab needs it: the outcome of one typed change and the example sentences.
  *
- * Responsibility: read one sentence with core's parseChange (with this event, so "50 more guests"
- * works) and apply it with applyChange; an empty, unclear or refused change becomes one plain
- * message for the field. The examples are built from this plan so each one changes something:
- * more guests, a smaller budget, a meal moved, another start time, the other side of indoors.
- * Boundary: pure; the engine is core's what-if.ts, the words of a refusal are its own.
+ * Responsibility: read and apply one sentence with core's what-if report (with this event, so "50
+ * more guests" works), with the season's checks and what the plan cannot hold ("Not changed: the
+ * menu") as notes; an empty, unclear or refused change becomes one plain message for the field.
+ * The examples are built from this plan so each one changes something: more guests, a smaller
+ * budget, a meal moved, another start time, the other side of indoors. Boundary: pure; the engine
+ * is core's (what-if.ts, what-if-report.ts), the words of a refusal are its own; the weather is
+ * India's monthly averages, as on every device.
  */
 import { clockOf, minutesOfDay } from '../../../core/dates.js';
+import { eventStart } from '../../../core/planner/plan-math.js';
 import { clockWords, findBlock } from '../../../core/tools/plan-words.js';
+import type { ChangeImpact } from '../../../core/tools/what-if/what-if.js';
 import {
-  type ChangeImpact,
-  applyChange,
-  parseChange,
-} from '../../../core/tools/what-if/what-if.js';
+  emptyReport,
+  whatIfNotes,
+  whatIfReply,
+  whatIfReport,
+} from '../../../core/tools/what-if/what-if-report.js';
 import type { BudgetLocks } from '../../../core/tools/edits/budget-edit.js';
 import type { TrioResult } from '../../planner/orchestrate.js';
 
+/** The outcome, with the season's checks and "Not changed" lines as notes (often none). */
 export type WhatIfOutcome =
-  | { readonly kind: 'error'; readonly message: string }
-  | { readonly kind: 'impact'; readonly impact: ChangeImpact };
+  | { readonly kind: 'error'; readonly message: string; readonly notes: readonly string[] }
+  | { readonly kind: 'impact'; readonly impact: ChangeImpact; readonly notes: readonly string[] };
 
 export const WHAT_IF_EMPTY = 'Type one change first, such as “make it 300 guests”.';
 export const WHAT_IF_UNCLEAR =
@@ -43,12 +49,14 @@ export function whatIfOutcome(
   sentence: string,
   locks: BudgetLocks = new Set(),
 ): WhatIfOutcome {
-  if (sentence.trim() === '') return { kind: 'error', message: WHAT_IF_EMPTY };
-  const change = parseChange(sentence, result.today, result.event, result.plan);
-  if (change === undefined) return { kind: 'error', message: WHAT_IF_UNCLEAR };
-  const impact = applyChange(result.event, result.plan, change, result.today, locks);
-  if (impact.applied) return { kind: 'impact', impact };
-  return { kind: 'error', message: impact.lines[0] ?? WHAT_IF_UNCLEAR };
+  if (sentence.trim() === '') return { kind: 'error', message: WHAT_IF_EMPTY, notes: [] };
+  const { event, plan, today } = result;
+  const report = whatIfReport({ said: sentence, event, plan, today, locks });
+  const notes = whatIfNotes(report);
+  if (emptyReport(report)) return { kind: 'error', message: WHAT_IF_UNCLEAR, notes };
+  const { impact } = report;
+  if (impact?.applied === true) return { kind: 'impact', impact, notes };
+  return { kind: 'error', message: impact?.lines[0] ?? whatIfReply(report), notes };
 }
 
 /** "move lunch to 1:30 PM" for the plan's first proper meal; nothing when it has none. */
@@ -70,7 +78,8 @@ function mealExample(result: TrioResult): string[] {
  */
 export function whatIfExamples(result: TrioResult): string[] {
   const { event } = result;
-  const start = event.startTime === EVENING_START ? 'start at 4 PM' : 'start at 6 PM';
+  const starts = result.plan.schedule[0]?.start ?? eventStart(event);
+  const start = starts === EVENING_START ? 'start at 4 PM' : 'start at 6 PM';
   const venue = event.venue === 'outdoor' ? 'make it indoors' : 'make it outdoor';
   const decor = result.plan.budget.some((line) => line.category === 'decor' && line.amount > 0);
   const line = decor ? ['cut décor by 20%'] : [];

@@ -1,9 +1,10 @@
 /**
  * What one what-if change did: the impact in words, the checks, the new schedule and budget.
  *
- * Responsibility: the engine's impact lines (the first one as the headline), a status line that
- * counts what the change brought in, fixed and left open (words and icons), the event as it now
- * stands, the schedule before and after, and the budget lines that moved in rupees.
+ * Responsibility: the engine's impact lines (the first one as the headline), the season's checks
+ * and "Not changed" lines (WhatIfNotes), a status line that counts what the change brought in,
+ * fixed and left open (words and icons), the event as it now stands, the schedule before and
+ * after, and the budget lines that moved in rupees.
  * Boundary: display only; every figure comes from core's applyChange.
  */
 import type { ReactElement } from 'react';
@@ -21,6 +22,7 @@ import { EVENT_TYPE_LABELS, VENUE_LABELS } from '../../planner/labels.js';
 import { ToolIcon } from '../ToolIcon.js';
 import { MoneyMoves } from './MoneyMoves.js';
 import { ScheduleDiff } from './ScheduleDiff.js';
+import { WhatIfNotes } from './WhatIfNotes.js';
 
 /** Every budget line whose rupees differ between the two plans. */
 function budgetMoves(before: EventPlan, after: EventPlan): BudgetMove[] {
@@ -49,9 +51,11 @@ export interface WhatIfResultProps {
   readonly impact: ChangeImpact;
   /** The plan before the change. */
   readonly plan: EventPlan;
+  /** The season's checks and what the plan cannot hold, from core's report. */
+  readonly notes?: readonly string[];
 }
 
-export function WhatIfResult({ impact, plan }: WhatIfResultProps): ReactElement {
+export function WhatIfResult({ impact, plan, notes = [] }: WhatIfResultProps): ReactElement {
   const [headline = '', ...details] = impact.lines;
   const moves = budgetMoves(plan, impact.plan);
   const clear = impact.after.length === 0;
@@ -66,6 +70,7 @@ export function WhatIfResult({ impact, plan }: WhatIfResultProps): ReactElement 
           ))}
         </ul>
       )}
+      <WhatIfNotes notes={notes} level={4} />
       <p className={`tool-status tool-status--${clear ? 'ok' : 'warn'}`}>
         <ToolIcon name={clear ? 'check' : 'alert'} />
         Rules check after the change: {impact.added.length} new, {impact.resolved.length} fixed,{' '}

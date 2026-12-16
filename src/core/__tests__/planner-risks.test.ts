@@ -2,23 +2,21 @@
  * Tests for the soft risks and the review assembly.
  *
  * Responsibility: offline soft risks appear only when they apply, in a fixed order, and never
- * loop the trio; the review puts rule issues first, numbers model risks and caps the list.
+ * loop the trio; the review puts rule issues first, then the season's cautions (the rain caution
+ * replaced the old monsoon note), numbers model risks and caps the list.
  * Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import { type EventPlan, MAX_REVIEW_ISSUES, type ModelRisks } from '../schemas/planner.js';
 import { reviewPlan, verdictFor } from '../planner/checks.js';
 import { buildReview, softRisksOffline } from '../planner/risks.js';
+import { seasonIssues } from '../planner/season.js';
 import { TODAY, eventOf, goodPlan, idsOf } from './planner-fixtures.js';
 
 describe('softRisksOffline', () => {
-  it('raises monsoon, crowd and lighting risks only when they apply', () => {
+  it('raises crowd and lighting risks only when they apply', () => {
     const monsoon = eventOf({ venue: 'outdoor', date: '2027-07-10', guests: 300 });
-    expect(idsOf(softRisksOffline(monsoon))).toEqual([
-      'soft-monsoon',
-      'soft-crowd',
-      'soft-lighting',
-    ]);
+    expect(idsOf(softRisksOffline(monsoon))).toEqual(['soft-crowd', 'soft-lighting']);
     const indoor = eventOf({ date: '2027-07-10' });
     expect(softRisksOffline(indoor)).toEqual([]);
     const morning = eventOf({ eventType: 'workshop', venue: 'outdoor', date: '2027-01-10' });
@@ -35,9 +33,15 @@ describe('buildReview', () => {
   const event = eventOf({ venue: 'outdoor', date: '2027-07-10' });
   const plan = goodPlan(event);
 
-  it('uses the offline soft risks when the model did not answer', () => {
+  it('uses the season and the offline soft risks when the model did not answer', () => {
     const review = buildReview(event, plan, TODAY, undefined);
-    expect(review.issues).toEqual([...reviewPlan(event, plan, TODAY), ...softRisksOffline(event)]);
+    expect(review.issues).toEqual([
+      ...reviewPlan(event, plan, TODAY),
+      ...seasonIssues({ event, plan }),
+      ...softRisksOffline(event),
+    ]);
+    expect(idsOf(review.issues)).toContain('season-rain');
+    expect(idsOf(review.issues)).not.toContain('soft-monsoon');
     expect(review.verdict).toBe('approved');
   });
 
@@ -47,8 +51,8 @@ describe('buildReview', () => {
       risks: [{ area: 'checklist', severity: 'medium', message: 'No rain plan.', fix: 'Tents.' }],
     };
     const review = buildReview(event, broken, TODAY, risks);
-    expect(idsOf(review.issues)).toEqual(['budget-over', 'risk-1']);
-    expect(review.issues[1]).toMatchObject({ source: 'model', fixBy: 'workhorse' });
+    expect(idsOf(review.issues)).toEqual(['budget-over', 'season-rain', 'risk-1']);
+    expect(review.issues.at(-1)).toMatchObject({ source: 'model', fixBy: 'workhorse' });
     expect(review.verdict).toBe('send_back');
   });
 
@@ -71,8 +75,9 @@ describe('buildReview', () => {
       checklist: [{ task: 'Plan', category: 'food', daysBefore: 365, owner: 'Host' }],
     };
     const ruleCount = reviewPlan(event, broken, TODAY).length;
+    const seasonCount = seasonIssues({ event, plan: broken }).length;
     const review = buildReview(event, broken, TODAY, { risks: [risk, risk, risk, risk] });
-    expect(review.issues.length).toBe(Math.min(MAX_REVIEW_ISSUES, ruleCount + 4));
+    expect(review.issues.length).toBe(Math.min(MAX_REVIEW_ISSUES, ruleCount + seasonCount + 4));
     expect(review.issues.slice(0, ruleCount).every((i) => i.source === 'rule')).toBe(true);
   });
 });

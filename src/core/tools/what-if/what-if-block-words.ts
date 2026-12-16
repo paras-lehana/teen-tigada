@@ -42,7 +42,7 @@ export const TAK = new RegExp(
 
 const DURATION = String.raw`((?:\d+(?:\.\d+)?\s*(?:more\s+|extra\s+|aur\s+)?(?:min|hour|hr|ghant)|half\s+an\s+hour|an?\s+hour|aadha\s+ghant).*)$`;
 export const BY_MINUTES = new RegExp(
-  String.raw`\b(extend|stretch|prolong|lengthen|increase|give|allow|shorten|cut|trim|reduce)\w*\s+(.{1,40}?)\s+(?:(?:by|for|another|extra)\s+)*${DURATION}`,
+  String.raw`\b(extend|stretch|prolong|lengthen|increase|give|allow|shorten|cut|trim|reduce)\w*\s+(.{1,40}?)\s+(?:(?:by|for|another|extra|more)\s+)*${DURATION}`,
 );
 /** "30 more minutes for games", "half an hour extra for dinner". */
 export const MORE_FOR = new RegExp(

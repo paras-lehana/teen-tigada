@@ -6,7 +6,8 @@
  * own schema, let the offline Workhorse repair what the rules now catch, and compare the review
  * before and after. Locked budget lines never move: a line edit is absorbed by the unlocked lines,
  * and any other change keeps the locked lines and refits the rest. A refused change (out of
- * range, a past date, no such block, a locked line) moves nothing and says why.
+ * range, a past date, no such block, a locked line, or a venue, date or start the event already
+ * has) moves nothing and says why.
  * Boundary: pure; the sentence reader is what-if-parse.ts, the impact words what-if-lines.ts and
  * the rules core/planner's.
  */
@@ -28,7 +29,7 @@ import {
 import { type BudgetLocks, setLine } from '../edits/budget-edit.js';
 import { keepLocks } from '../edits/plan-edit.js';
 import { shiftDay } from '../schedule-ops.js';
-import { impactLines } from './what-if-lines.js';
+import { alreadyLine, impactLines } from './what-if-lines.js';
 import type { PlanChange, SingleChange } from './what-if-parse.js';
 import { blockChange } from './what-if-schedule.js';
 
@@ -151,6 +152,8 @@ export function applyChange(
   if (change.kind === 'several') return applySeveral(event, plan, change.changes, today, locks);
   const before = reviewPlan(event, plan, today);
   const base = { change, event, plan, before };
+  const already = alreadyLine(change, event, plan);
+  if (already !== undefined) return refused(base, already);
   const next = changedEvent(event, change, today);
   if (!next.ok) return refused(base, next.error);
   const changed = changedPlan(base, next.value, today, locks);
@@ -176,7 +179,8 @@ export function applyChange(
 
 /**
  * Several changes from one message, applied in order on top of each other, judged once before and
- * once after, and undone together; one refused change refuses them all, with its reason.
+ * once after, and undone together; a part the event already has is skipped, and one refused
+ * change refuses them all, with its reason.
  */
 function applySeveral(
   event: EventDetails,
@@ -185,11 +189,16 @@ function applySeveral(
   today: string,
   locks: BudgetLocks,
 ): ChangeImpact {
-  const change: PlanChange = { kind: 'several', changes };
+  const parts = changes.filter((one) => alreadyLine(one, event, plan) === undefined);
+  const change: PlanChange = { kind: 'several', changes: parts };
   const before = reviewPlan(event, plan, today);
+  const [first] = changes;
+  if (parts.length === 0 && first !== undefined) {
+    return refused({ change, event, plan, before }, alreadyLine(first, event, plan) ?? '');
+  }
   let current = { event, plan };
   const lines: string[] = [];
-  for (const one of changes) {
+  for (const one of parts) {
     const step = applyChange(current.event, current.plan, one, today, locks);
     if (!step.applied) return refused({ change, event, plan, before }, step.lines[0] ?? '');
     current = { event: step.event, plan: step.plan };

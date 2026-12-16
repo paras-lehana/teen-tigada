@@ -30,7 +30,7 @@ import { runDrill } from '../tools/drills/drills.js';
 import { buildEventKit } from '../tools/event-kit.js';
 import { realityCheck } from '../tools/reality/reality-check.js';
 import { taskAlerts, tasksFromPlan } from '../tools/tasks.js';
-import { applyChange, parseChange } from '../tools/what-if/what-if.js';
+import { whatIfReport } from '../tools/what-if/what-if-report.js';
 import { TODAY, eventOf, goodPlan } from './planner-fixtures.js';
 
 const EVENT = eventOf({
@@ -70,10 +70,9 @@ describe('plan cards', () => {
   });
 
   it('turns a what-if, the budget risk, the reality check and the passport into cards', () => {
-    const change = parseChange('make it 350 guests', TODAY, EVENT);
-    expect(change).toBeDefined();
-    if (change === undefined) return;
-    expect(valid(whatIfCard(applyChange(EVENT, PLAN, change, TODAY))).title).toBe('What changes');
+    const said = 'make it 350 guests';
+    const whatIf = whatIfReport({ said, event: EVENT, plan: PLAN, today: TODAY });
+    expect(valid(whatIfCard(whatIf)).title).toBe('What changes');
     const report = simulateBudget(EVENT.budget, defaultAssumptions(EVENT, PLAN));
     expect(valid(riskCard(report)).lines[1]).toContain(formatInr(EVENT.budget));
     const check = realityCheck(EVENT, TODAY, PLAN);

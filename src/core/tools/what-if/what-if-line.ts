@@ -3,7 +3,8 @@
  *
  * Responsibility: the words for each budget line in English and Hinglish ("venue", "hall",
  * "catering", "khana", "décor", "DJ", "transport", "gifts", "buffer"), and the first number after
- * that word that is money, skipping times ("6 PM", "6 baje") and head counts ("300 guests").
+ * that word that is money, skipping times ("6 PM", "6 baje") and head counts ("300 guests"); and
+ * a vendor's quote for a line, read at its total ("… + 18% GST = 56,640").
  * Boundary: pure reading; what-if-parse.ts turns it into a change, budget-edit.ts applies it.
  */
 import type { BudgetCategory } from '../../schemas/planner.js';
@@ -71,5 +72,35 @@ export function amountAfterLine(text: string, from: number): number | undefined 
   const found = AMOUNT_AFTER.exec(text);
   if (found === null) return undefined;
   const [, figure = '', unit] = found;
+  return rupees(figure, unit);
+}
+
+/** "42,000" with its unit ("k", "lakh") in whole rupees. */
+function rupees(figure: string, unit: string | undefined): number {
   return Math.round(Number(figure.replaceAll(',', '')) * unitValue(unit));
+}
+
+/** A vendor's figure: "quoted", "quotation", "estimate", "bill", "invoice". */
+const QUOTE_WORD = /\b(?:quot\w*|estimate\w*|bill(?:ed)?|invoice\w*)\b/;
+/** The quote's total: the figure after "=" or "total" (or "comes to", "all-in"). */
+const QUOTE_TOTAL =
+  /(?:=|\btotal(?:\s+(?:is|of))?|\bcomes\s+to|\ball[\s-]in)\s*:?\s*(?:₹|rs\.?\s*|inr\s*)?(\d[\d,]*(?:\.\d+)?)(?:\s*(lakhs?|lacs?|l|k|thousand)\b)?/g;
+
+/**
+ * A vendor's quote for one line, set to the quote's last total (taxes and extras included):
+ * "sound & truss vendor quoted rs 42,000 + rs 6,000 generator + 18% gst = 56,640" is the
+ * logistics line (sound, as the line's own note says) at ₹56,640. Without a total it is nothing.
+ * @example
+ * quoteLine('dj quoted 30k + gst = 35,400'); // { kind: 'line', category: 'entertainment', amount: 35400 }
+ */
+export function quoteLine(
+  text: string,
+):
+  | { readonly kind: 'line'; readonly category: BudgetCategory; readonly amount: number }
+  | undefined {
+  const named = namedLine(text);
+  const total = QUOTE_WORD.test(text) ? [...text.matchAll(QUOTE_TOTAL)].at(-1) : undefined;
+  if (named === undefined || total === undefined) return undefined;
+  const [, figure = '', unit] = total;
+  return { kind: 'line', category: named.category, amount: rupees(figure, unit) };
 }

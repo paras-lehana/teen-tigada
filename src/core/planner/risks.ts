@@ -1,13 +1,14 @@
 /**
  * Soft risks and the final review: the critic half of the Devil's Advocate.
  *
- * Responsibility: the offline soft risks (monsoon rain outdoors, permissions for a large crowd,
- * lighting after dark) and the merge of rule issues (first) with soft risks into one review with
- * its verdict; the guard on the model's own risks is in guards.ts. Boundary: pure. The offline
- * soft risks never send a plan back; the model's risks do only on the first review, and only
- * when rated high or medium.
+ * Responsibility: the offline soft risks (permissions for a large crowd, lighting after dark) and
+ * the merge of rule issues (first), the season's cautions (season.ts: cold, dew, heat and rain on
+ * the date, which replaced the old monsoon note) and soft risks into one review with its verdict;
+ * the guard on the model's own risks is in guards.ts. Boundary: pure. The offline soft risks and
+ * the season's cautions never send a plan back; the model's risks do only on the first review,
+ * and only when rated high or medium.
  */
-import { MINUTES_PER_HOUR, minutesOfDay, monthOf } from '../dates.js';
+import { MINUTES_PER_HOUR, minutesOfDay } from '../dates.js';
 import {
   type EventDetails,
   type EventPlan,
@@ -20,8 +21,9 @@ import { reviewPlan, verdictFor } from './checks.js';
 import { EVENT_PROFILES } from './event-types.js';
 import { eventStart } from './plan-math.js';
 import { ruleIssue } from './rule-issue.js';
+import { seasonIssues } from './season.js';
 
-/** India's south-west monsoon months, June to September: outdoor plans need a rain backup. */
+/** India's south-west monsoon months, June to September (the rain drill reads them). */
 export const MONSOON_MONTHS: ReadonlySet<number> = new Set([6, 7, 8, 9]);
 /** Above this many guests, local police and fire offices usually expect to be told. */
 const LARGE_CROWD_GUESTS = 200;
@@ -32,8 +34,6 @@ const DUSK_MINUTES = 18 * MINUTES_PER_HOUR;
 interface SoftRiskFacts {
   readonly guests: number;
   readonly outdoor: boolean;
-  /** 1 to 12. */
-  readonly month: number;
   /** Minutes since midnight when the usual programme ends. */
   readonly ends: number;
 }
@@ -45,22 +45,9 @@ function softRiskFacts(event: EventDetails): SoftRiskFacts {
   return {
     guests: event.guests,
     outdoor: event.venue === 'outdoor',
-    month: monthOf(event.date),
     ends: minutesOfDay(eventStart(event)) + EVENT_PROFILES[event.eventType].durationMinutes,
   };
 }
-
-const monsoonRisk: SoftRisk = ({ outdoor, month }) => {
-  if (!outdoor || !MONSOON_MONTHS.has(month)) return undefined;
-  return ruleIssue({
-    id: 'soft-monsoon',
-    area: 'checklist',
-    severity: 'low',
-    fixBy: 'workhorse',
-    message: 'An outdoor event in the monsoon months can be rained out.',
-    fix: 'Book a covered backup space or waterproof tents, and decide a call-off time.',
-  });
-};
 
 const crowdRisk: SoftRisk = ({ guests }) => {
   if (guests <= LARGE_CROWD_GUESTS) return undefined;
@@ -87,13 +74,13 @@ const lightingRisk: SoftRisk = ({ outdoor, ends }) => {
 };
 
 /** The offline soft risks, in the order the review shows them. */
-const SOFT_RISKS: readonly SoftRisk[] = [monsoonRisk, crowdRisk, lightingRisk];
+const SOFT_RISKS: readonly SoftRisk[] = [crowdRisk, lightingRisk];
 
 /**
  * Soft risks the rules can see without a model, from the event alone. None is the Workhorse's to
  * fix at high or medium severity, so they inform the user without looping the trio.
  * @example
- * softRisksOffline({ ...event, venue: 'outdoor', date: '2027-07-10' }).map((i) => i.id); // includes 'soft-monsoon'
+ * softRisksOffline({ ...event, venue: 'outdoor', guests: 300 }).map((i) => i.id); // includes 'soft-crowd'
  */
 export function softRisksOffline(event: EventDetails): ReviewIssue[] {
   const facts = softRiskFacts(event);
@@ -101,8 +88,8 @@ export function softRisksOffline(event: EventDetails): ReviewIssue[] {
 }
 
 /**
- * The review: rule issues first (they are never cut), then soft risks, capped at the contract's
- * limit, with the verdict taken from exactly the issues shown. `modelRisks` is undefined when
+ * The review: rule issues first (they are never cut), then the season's cautions, then soft
+ * risks, capped at the contract's limit, with the verdict taken from exactly the issues shown. `modelRisks` is undefined when
  * the model did not answer; the offline soft risks stand in. The model's risks can send the
  * plan back only on the first review (`round` 0): a critic always finds something new to say, so
  * on later rounds its risks are shown at their own severity as advice and the rules alone decide.
@@ -125,7 +112,11 @@ export function buildReview(
           source: 'model',
           fixBy: 'workhorse',
         }));
-  const issues = [...reviewPlan(event, plan, today), ...soft].slice(0, MAX_REVIEW_ISSUES);
+  const season = seasonIssues({ event, plan });
+  const issues = [...reviewPlan(event, plan, today), ...season, ...soft].slice(
+    0,
+    MAX_REVIEW_ISSUES,
+  );
   const deciding = round === 0 ? issues : issues.filter((issue) => issue.source !== 'model');
   return { verdict: verdictFor(deciding), issues };
 }

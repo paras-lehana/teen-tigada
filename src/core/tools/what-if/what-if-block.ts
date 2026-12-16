@@ -6,7 +6,8 @@
  * time a person adds ("from 7:30pm", "instead of 7") is never taken for the new one, and a bare
  * hour ("to 8") takes the half of the day that fits the block it names, which is why the readers
  * look at the schedule. Words for the whole day ("extend the party to 10 pm") lengthen its main
- * block. Boundary: pure reading; what-if.ts applies the change and refuses one that cannot fit.
+ * block; the whole day longer by some minutes ("extend party time by more 30min") lengthens its
+ * last block. Boundary: pure reading; what-if.ts applies the change and refuses one that cannot fit.
  */
 import { HOURS_PER_HALF_DAY, MINUTES_PER_HOUR, clockOf, minutesOfDay } from '../../dates.js';
 import type { ScheduleItem } from '../../schemas/planner.js';
@@ -143,16 +144,22 @@ function tillBlock(schedule: Schedule, text: string): BlockChange | undefined {
   return match !== '' && named ? endsAt(schedule, parts) : undefined;
 }
 
+/**
+ * "extend dinner by 30 minutes", "30 more minutes for games"; the whole party running longer
+ * ("extend party time by 30 min") lengthens the day's last block, so the day ends that much later.
+ */
 function byMinutes(schedule: Schedule, text: string): BlockChange | undefined {
   const [, verb = '', direct, length] = BY_MINUTES.exec(text) ?? [];
   const [, moreLength, forWhat] = MORE_FOR.exec(text) ?? [];
   const match = subjectOf(direct ?? forWhat ?? '', schedule);
   const minutes = parseMinutes(length ?? moreLength ?? '');
   if (match === '' || minutes === undefined) return undefined;
-  const found = endingBlock(schedule, match);
-  if (found === null) return undefined;
-  const end = minutesOfDay(found.item.end) + (SHORTER.test(verb) ? -minutes : minutes);
-  return { kind: 'end_block', match: found.item.title, end: clockOf(Math.max(0, end)) };
+  const shorter = SHORTER.test(verb);
+  const last = WHOLE_EVENT.test(match) && !shorter ? schedule.at(-1) : undefined;
+  const item = last ?? endingBlock(schedule, match)?.item;
+  if (item === undefined) return undefined;
+  const end = minutesOfDay(item.end) + (shorter ? -minutes : minutes);
+  return { kind: 'end_block', match: item.title, end: clockOf(Math.max(0, end)) };
 }
 
 /** The reading of a bare hour nearest to where the block is now: lunch "to 2" is 2 PM. */

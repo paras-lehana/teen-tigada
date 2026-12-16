@@ -26,7 +26,13 @@ import {
 } from '../../core/tools/passport.js';
 import { clipText } from '../../core/text.js';
 import { realityCheck } from '../../core/tools/reality/reality-check.js';
-import { applyChange, parseChange } from '../../core/tools/what-if/what-if.js';
+import { type ChangeImpact, parseChange } from '../../core/tools/what-if/what-if.js';
+import {
+  type WhatIfInput,
+  emptyReport,
+  whatIfReply,
+  whatIfReport,
+} from '../../core/tools/what-if/what-if-report.js';
 import { type ChatMemory, PAGE_SOURCES, type ToolContext, type ToolOutcome } from './types.js';
 
 /** A WhatsApp message part holds 4,096 characters; a longer link would be cut. */
@@ -72,12 +78,18 @@ const MAX_EDIT_QUOTE = 80;
 /**
  * What a what-if does next: on a page, an undoable edit applied to the page's plan (the page runs
  * the same change through the same code, with its locks); elsewhere, the chat's own plan moves.
+ * Only a change that really moved something is sent; otherwise the page just shows the tab.
  */
 function whatIfFollowUp(
   context: ToolContext,
-  impact: ReturnType<typeof applyChange>,
+  impact: ChangeImpact | undefined,
+  before: { readonly event: EventDetails; readonly plan: EventPlan },
 ): Pick<ToolOutcome, 'action' | 'memory'> {
-  if (!impact.applied) return tabFor(context, 'what_if');
+  if (impact === undefined) return {};
+  const moved =
+    impact.applied &&
+    JSON.stringify([impact.event, impact.plan]) !== JSON.stringify([before.event, before.plan]);
+  if (!moved) return tabFor(context, 'what_if');
   if (PAGE_SOURCES.has(context.source)) {
     const label = `${ASSISTANT_NAME}: ${clipText(context.message.trim(), MAX_EDIT_QUOTE)}`;
     return { action: { type: 'apply_change', change: impact.change, label } };
@@ -85,18 +97,54 @@ function whatIfFollowUp(
   return { memory: { ...context.memory, event: impact.event, plan: impact.plan } };
 }
 
+/** How long a what-if waits for the live weather before the monthly averages stand in. */
+const WHAT_IF_WEATHER_MS = 1_500;
+
+/** The live weather for the event within the time budget, or undefined (the averages stand in). */
+async function weatherWithin(
+  context: ToolContext,
+  event: EventDetails,
+  plan: EventPlan,
+): Promise<WhatIfInput['weather']> {
+  if (context.weather === undefined) return undefined;
+  const budget = AbortSignal.timeout(WHAT_IF_WEATHER_MS);
+  const signal = context.signal === undefined ? budget : AbortSignal.any([budget, context.signal]);
+  const late = new Promise<undefined>((resolve) => {
+    signal.addEventListener('abort', () => resolve(undefined), { once: true });
+  });
+  try {
+    return (await Promise.race([context.weather({ event, plan, signal }), late]))?.facts;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * What if: the change read from the person's words (or the model's rewording), applied and
+ * checked against the season. The reply is always code's, so the chat never says a change was
+ * made that was not; with no change, no caution and nothing the plan lacks, it says how to ask.
+ */
 export const whatIf = (context: ToolContext): ToolOutcome | Promise<ToolOutcome> =>
-  withPlan(context, (event, plan) => {
+  withPlan(context, async (event, plan) => {
     // The person's own words first: the router's rewording can turn "budget is now 18k" into "+18k".
     const change =
       parseChange(context.message, context.today, event, plan) ??
       parseChange(context.args.change ?? '', context.today, event, plan);
-    if (change === undefined) return { reply: CHANGE_HELP };
-    const locks = new Set(context.memory.locks ?? []);
-    const impact = applyChange(event, plan, change, context.today, locks);
+    const weather = await weatherWithin(context, event, plan);
+    const report = whatIfReport({
+      said: context.message.trim() === '' ? (context.args.change ?? '') : context.message,
+      event,
+      plan,
+      today: context.today,
+      locks: new Set(context.memory.locks ?? []),
+      ...(weather === undefined ? {} : { weather }),
+      ...(change === undefined ? {} : { change }),
+    });
+    if (emptyReport(report)) return { reply: CHANGE_HELP };
     return {
-      card: whatIfCard(impact),
-      ...whatIfFollowUp(context, impact),
+      reply: whatIfReply(report),
+      card: whatIfCard(report),
+      ...whatIfFollowUp(context, report.impact, { event, plan }),
       suggestions: ['Show the budget risk', 'Run a rain drill', 'Check holidays and permissions'],
     };
   });

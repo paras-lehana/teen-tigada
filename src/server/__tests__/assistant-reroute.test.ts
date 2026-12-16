@@ -2,8 +2,10 @@
  * Code has the last word over the model's tool choice and wording (the testers' round, 16 Dec).
  *
  * Responsibility: with a scripted model on the real `buildApp`, a problem on the day sent to What if
- * still runs Plan B, and a change the model reworded wrongly ("raise the budget by 18k" for "cut the
- * budget to 18k") is read from the person's own words, both of its parts applied. Boundary: HTTP.
+ * still runs Plan B, a change the model reworded wrongly ("raise the budget by 18k" for "cut the
+ * budget to 18k") is read from the person's own words, both of its parts applied, and the model's
+ * "I have updated your plan" never reaches the person when nothing changed (the owner's New Year
+ * sentence): code writes the reply. Boundary: HTTP.
  */
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
@@ -24,12 +26,15 @@ const EVENT = eventDetailsSchema.parse({
 const PLAN = workhorseOffline(EVENT, TODAY);
 
 /** The chat's answer when the model picks What if with this rewording of the message. */
-async function whatIfChosen(message: string, change: string) {
-  const routed = { reply: 'Here is what that change does.', tool: 'what_if', args: { change } };
+async function whatIfChosen(
+  message: string,
+  change: string,
+  context = { event: EVENT, plan: PLAN },
+  reply = 'Here is what that change does.',
+) {
+  const routed = { reply, tool: 'what_if', args: { change } };
   const { app } = makeApp({ env: AI_ENV, script: () => completion(JSON.stringify(routed)) });
-  const res = await request(app)
-    .post('/api/assistant/chat')
-    .send({ message, context: { event: EVENT, plan: PLAN } });
+  const res = await request(app).post('/api/assistant/chat').send({ message, context });
   return assistantReplySchema.parse(res.body);
 }
 
@@ -57,5 +62,31 @@ describe('code over the model', () => {
         },
       },
     });
+    expect(body.reply).toBe('Here is what that change does to your plan.');
+  });
+
+  it('never repeats the model’s claim of a change that was not made', async () => {
+    const said =
+      'Place the main LED wall and audio mixing console in the open lawn with no canopy, and serve only chilled shakes and ice-cream 9:00 PM.';
+    const event = eventDetailsSchema.parse({
+      eventType: 'office_party',
+      date: '2027-01-01',
+      budget: 150_000,
+      guests: 80,
+      venue: 'outdoor',
+      startTime: '19:00',
+    });
+    const claim = 'I have updated your plan to place the LED wall and added the chilled shakes.';
+    const body = await whatIfChosen(
+      said,
+      said,
+      { event, plan: workhorseOffline(event, TODAY) },
+      claim,
+    );
+    expect(body.reply).toMatch(/^Nothing in the plan changed\. The event is already outdoors\./);
+    expect(body.reply).not.toMatch(/added|updated|done/i);
+    expect(body.card).toMatchObject({ title: 'Nothing changed', tone: 'warn' });
+    expect(body.card?.lines.join(' ')).toContain('Add a hot counter');
+    expect(body.action).toEqual({ type: 'open_tool', tool: 'what_if' });
   });
 });

@@ -136,11 +136,23 @@ describe('applying a new end', () => {
     expect(impact.lines.join(' ')).toContain(words);
   });
 
-  it('holds an outdoor day to 10 PM', () => {
+  it('holds an outdoor day to 10 PM and says how much more fits', () => {
     const outdoor = { ...EVENT, venue: 'outdoor' as const };
     const impact = applied('extend music to 11 pm', outdoor, goodPlan(outdoor));
     expect(impact.lines[0]).toBe(
-      '"Music and dancing" can run to 10:00 PM at most: an outdoor day must end by 10 PM.',
+      '"Music and dancing" can run to 10:00 PM at most: an outdoor day must end by 10 PM, so 30 more minutes fit.',
     );
+  });
+
+  it('runs the whole party longer at its end indoors, and says what fits outdoors', () => {
+    const text = 'Guests are insisting to extend party time by more 30min';
+    expect(read(text)).toEqual(endsAt('Music and dancing', '22:00'));
+    const indoors = applied(text);
+    expect(indoors.applied).toBe(true);
+    expect(indoors.lines[0]).toBe('"Music and dancing" now ends at 10:00 PM (was 9:30 PM).');
+    const outdoor = { ...EVENT, venue: 'outdoor' as const };
+    const late = applied('extend the party by 1 hour', outdoor, goodPlan(outdoor));
+    expect(late.applied).toBe(false);
+    expect(late.lines[0]).toContain('so 30 more minutes fit');
   });
 });

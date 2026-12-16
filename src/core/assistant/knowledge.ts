@@ -38,7 +38,7 @@ export const PRODUCT_FACTS: readonly string[] = [
   'Three agents: the Mastermind splits the job into steps, the Workhorse builds the schedule, budget split and checklist, and the Devil’s Advocate checks the draft and sends it back.',
   `The Devil’s Advocate runs ${String(RULE_CHECKS.length)} tested code rules and can send a plan back up to ${String(MAX_FIX_ROUNDS)} times. Code, not the AI, has the last word on money, dates and times.`,
   `The budget lines must add up to exactly the budget, at least ${formatPercent(MIN_CONTINGENCY_SHARE)} stays spare, and food gets enough per guest.`,
-  'Outdoor music and loudspeakers stop by 10 PM (India’s noise rules); a plan that runs later is sent back.',
+  'Outdoor music and loudspeakers stop by 10 PM (India’s noise rules); an outdoor plan that runs later is sent back. The 10 PM limit is for outdoor events only: indoors a party can run later, within the venue’s own hours.',
   `It plans a ${EVENT_KINDS_TEXT}, indoors or outdoors, for ${String(MIN_GUESTS)} to ${MAX_GUESTS.toLocaleString('en-IN')} guests and ${formatInr(MIN_BUDGET_INR)} to ${formatInr(MAX_BUDGET_INR)}.`,
   'It is free and needs no account. Phone numbers, emails and ID numbers typed into the notes or the chat are hidden before any AI sees them.',
   'The AI is Google’s Gemini, called from the server. Every answer shows the model and the seconds it took; if the AI is down, an offline helper with fixed rules answers and says so.',
@@ -57,7 +57,7 @@ export const TOOL_GUIDE: Readonly<Record<AssistantTool, string>> = {
   plan_event:
     'The person asks to plan / make the plan now and gives (or already gave) event type, date, guests and budget. Same args as fill_form.',
   what_if:
-    'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), a block running longer or ending at another time ("extend the games to 8 PM", "30 more minutes for dinner"), indoor/outdoor, or several of these in one message ("budget is now 18k and 30 more guests are coming"). On the website the change is applied to the plan on the page, with Undo. args: change = the person’s words copied exactly, every change they asked for; never add, subtract or convert their figures ("cut the budget to 18k" stays as it is, it is not 18k less).',
+    'A change to the current plan: more or fewer guests, a new budget, one budget line ("venue costs 40,000", "cut décor by 20%"), date, start time, moving a block ("move lunch to 1 PM"), a block running longer or ending at another time ("extend the games to 8 PM", "30 more minutes for dinner"), indoor/outdoor, or several of these in one message ("budget is now 18k and 30 more guests are coming"). Your reply only says you are checking the change; code writes what changed. args: change = the person’s words copied exactly, every change they asked for; never add, subtract or convert their figures ("cut the budget to 18k" stays as it is, it is not 18k less).',
   drill:
     'Something goes wrong on the day: speaker late, guests arriving late, rain, power cut, a vendor or the entertainment cancelled (DJ, games, band), projector down, more guests turn up, food short, water or drinks running out. args: change = the problem in the person’s words copied exactly, delayMinutes, extraGuests.',
   budget_risk:

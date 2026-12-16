@@ -1,15 +1,22 @@
 /**
  * Editing a checked plan by hand: one budget line, the review re-run, locks kept.
  *
- * Responsibility: apply a hand edit to a plan and judge it again with the same 13 rules (no AI
- * call), keeping the AI's soft notes from the last review; put locked lines back after any
- * automatic repair (a what-if or a drill) and refit the rest to the budget. Boundary: pure; the
- * line arithmetic is budget-edit.ts's, the page's undo history the web's.
+ * Responsibility: apply a hand edit to a plan and judge it again with the same 13 rules and the
+ * season's cautions (no AI call), keeping the AI's soft notes from the last review; put locked
+ * lines back after any automatic repair (a what-if or a drill) and refit the rest to the budget.
+ * Boundary: pure; the line arithmetic is budget-edit.ts's, the page's undo history the web's.
  */
 import { formatInr } from '../../format.js';
 import { reviewPlan, verdictFor } from '../../planner/checks.js';
+import { seasonIssues } from '../../planner/season.js';
 import { type Result, err, ok } from '../../result.js';
-import type { BudgetCategory, EventDetails, EventPlan, Review } from '../../schemas/planner.js';
+import {
+  type BudgetCategory,
+  type EventDetails,
+  type EventPlan,
+  MAX_REVIEW_ISSUES,
+  type Review,
+} from '../../schemas/planner.js';
 import { scheduleChanges } from '../plan-words.js';
 import {
   type BudgetLocks,
@@ -29,7 +36,8 @@ export interface PlanEdit {
 }
 
 /**
- * The review of an edited plan: every rule run again, the model's notes kept as advice. Only the
+ * The review of an edited plan: every rule run again, the season's cautions for the plan as it
+ * now stands (a move indoors clears the gear note), the model's notes kept as advice. Only the
  * rules decide the verdict, as on every review after the first (risks.ts), so a note on an approved
  * plan never turns an edit into an open problem.
  * @example
@@ -43,7 +51,9 @@ export function reviewEdited(
 ): Review {
   const notes = previous.issues.filter((issue) => issue.source === 'model');
   const rules = reviewPlan(event, plan, today);
-  return { verdict: verdictFor(rules), issues: [...rules, ...notes] };
+  const season = seasonIssues({ event, plan });
+  const issues = [...rules, ...season, ...notes].slice(0, MAX_REVIEW_ISSUES);
+  return { verdict: verdictFor(rules), issues };
 }
 
 /**

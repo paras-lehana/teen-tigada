@@ -16,7 +16,8 @@ import type { RiskReport } from '../tools/budget-risk.js';
 import type { PassportCheck } from '../tools/passport.js';
 import { clockWords, indianDate } from '../tools/plan-words.js';
 import type { RealityCheck } from '../tools/reality/reality-check.js';
-import type { ChangeImpact } from '../tools/what-if/what-if.js';
+import { NOTHING_ELSE } from '../tools/what-if/what-if-lines.js';
+import { type WhatIfReport, whatIfNotes } from '../tools/what-if/what-if-report.js';
 
 const SCHEDULE_LINES = 6;
 const LIKELY_SAFE = 0.8;
@@ -96,14 +97,21 @@ export function planCard(
 }
 
 /**
- * What a change does to the plan, or why it was refused.
+ * What a change does to the plan, or why nothing changed, with the season's checks and what the
+ * plan could not hold; "Check this" whenever there is something to look at.
  * @example
- * whatIfCard(impact).title; // 'What changes'
+ * whatIfCard(whatIfReport({ said: 'make it 350 guests', event, plan, today })).title; // 'What changes'
  */
-export function whatIfCard(impact: ChangeImpact): ToolCard {
-  if (!impact.applied) return toolCard('Nothing changed', impact.lines, 'warn');
-  const tone = impact.added.length > 0 ? 'warn' : 'ok';
-  return toolCard('What changes', impact.lines, tone);
+export function whatIfCard(report: WhatIfReport): ToolCard {
+  const { impact } = report;
+  const notes = whatIfNotes(report);
+  if (impact?.applied !== true) {
+    return toolCard('Nothing changed', [...(impact?.lines.slice(0, 1) ?? []), ...notes], 'warn');
+  }
+  const [headline = '', ...rest] = impact.lines;
+  const details = notes.length > 0 ? rest.filter((line) => line !== NOTHING_ELSE) : rest;
+  const tone = impact.added.length > 0 || notes.length > 0 ? 'warn' : 'ok';
+  return toolCard('What changes', [headline, ...notes, ...details], tone);
 }
 
 /**

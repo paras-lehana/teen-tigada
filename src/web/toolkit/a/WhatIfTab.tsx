@@ -4,8 +4,9 @@
  * Responsibility: a labelled field with a Try button, and example chips built from this plan
  * that fill the field and run it; the change is read and applied on this device (core's
  * what-if engine, no network), and WhatIfResult shows the impact. An empty, unclear or refused
- * change is a field error in plain words; the headline or the error is announced through the
- * planner's live region. Boundary: composition and state; the rules are core's.
+ * change is a field error in plain words, with the season's checks and "Not changed" lines under
+ * it; the headline or the error is announced through the planner's live region.
+ * Boundary: composition and state; the rules are core's.
  */
 import { type ReactElement, type SubmitEvent, useId, useMemo, useState } from 'react';
 import { Button } from '../../components/Button.js';
@@ -14,6 +15,7 @@ import { useOptionalPlannerSession } from '../../planner/planner-session.js';
 import type { ToolTabProps } from '../types.js';
 import { ApplyToPlan } from './ApplyToPlan.js';
 import { type WhatIfOutcome, whatIfExamples, whatIfOutcome } from './what-if-model.js';
+import { WhatIfNotes } from './WhatIfNotes.js';
 import { WhatIfResult } from './WhatIfResult.js';
 
 /** A change request is one short sentence (core reads at most 300 characters). */
@@ -84,9 +86,10 @@ export function WhatIfTab({ result, onNotice }: ToolTabProps): ReactElement {
           </button>
         ))}
       </div>
+      {outcome?.kind === 'error' ? <WhatIfNotes notes={outcome.notes} level={3} /> : null}
       {outcome?.kind === 'impact' ? (
         <>
-          <WhatIfResult impact={outcome.impact} plan={result.plan} />
+          <WhatIfResult impact={outcome.impact} plan={result.plan} notes={outcome.notes} />
           <ApplyToPlan
             label={`What if: ${asked}`}
             event={outcome.impact.event}

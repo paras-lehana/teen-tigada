@@ -4,8 +4,9 @@
  * Responsibility: write the lines a person reads after a change, most important first: what
  * changed and the one figure it moves most ("Guests 150 → 300: the food floor rises from ₹X to
  * ₹Y."), what is now the user's call, which blocks moved, a new free gap, which budget lines
- * changed, tasks now due sooner or added, and what the change fixed. Boundary: words only; the
- * change itself is applied in what-if.ts.
+ * changed, tasks now due sooner or added, and what the change fixed; and the one line for a
+ * change that asks for what the event already has. Boundary: words only; the change itself is
+ * applied in what-if.ts.
  */
 import { minutesOfDay } from '../../dates.js';
 import { countOf, daysLeftWords, formatInr } from '../../format.js';
@@ -48,6 +49,31 @@ const MAX_BUDGET_LINES = 4;
 const MAX_NEW_TASK_LINES = 2;
 /** A gap this long between blocks is worth pointing out. */
 const MIN_GAP_MINUTES = 10;
+/** The impact's last line when the change moves nothing else; a report drops it beside cautions. */
+export const NOTHING_ELSE = 'Nothing else in the plan needs to change.';
+
+/**
+ * Why a venue, date or start change changes nothing, or undefined when it does change something.
+ * @example
+ * alreadyLine({ kind: 'venue', venue: 'outdoor' }, { ...event, venue: 'outdoor' }, plan); // 'The event is already outdoors.'
+ */
+export function alreadyLine(
+  change: SingleChange,
+  event: EventDetails,
+  plan: Pick<EventPlan, 'schedule'>,
+): string | undefined {
+  if (change.kind === 'venue' && change.venue === event.venue) {
+    return `The event is already ${change.venue === 'outdoor' ? 'outdoors' : 'indoors'}.`;
+  }
+  if (change.kind === 'date' && change.date === event.date) {
+    return `The event is already on ${indianDate(event.date)}.`;
+  }
+  const first = plan.schedule[0]?.start ?? eventStart(event);
+  const same = change.kind === 'start' && change.startTime === eventStart(event);
+  return same && first === eventStart(event)
+    ? `The event already starts at ${clockWords(first)}.`
+    : undefined;
+}
 
 function moveWords(from: number, to: number): string {
   if (from === to) return `stays at ${formatInr(to)}`;
@@ -172,6 +198,6 @@ export function impactLines(parts: ImpactParts): string[] {
     ...checklistChanges(plan, repaired),
     ...parts.resolved.map((issue) => `Fixed: ${issue.message}`),
   ];
-  const lines = details.length > 0 ? details : ['Nothing else in the plan needs to change.'];
+  const lines = details.length > 0 ? details : [NOTHING_ELSE];
   return [headline(parts), ...lines].slice(0, MAX_IMPACT_LINES);
 }

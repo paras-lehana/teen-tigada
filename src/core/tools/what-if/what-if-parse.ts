@@ -3,22 +3,24 @@
  *
  * Responsibility: turn one short sentence ("make it 300 guests", "300 log aayenge", "budget
  * ₹1.5L", "move lunch to 1 PM", "shaam 6 baje start", "bahar", "shift to 20 Jan 2027", "venue
- * costs 4000 rs", "cut décor by 20%", "extend the games to 8 pm") into one typed `PlanChange`, or nothing when the sentence is
- * unclear. A date without a year is the next such day on or after today; "50 more guests",
- * "budget up by 20k" or "cut the budget by 10%" needs the current event, a step on one line the
- * current split, and a block's new end or start the current schedule (what-if-block.ts).
- * A message is read clause by clause ("overall budget is now 18k and 50 more guests are coming" is
- * two changes, each with its own direction), and in each clause the readers run in a fixed order
- * (date, one block, start, budget line, budget, guests, venue): the first that understands it wins.
- * Boundary: pure reading (amounts and directions in what-if-amount.ts, clock times and dates in
- * what-if-when.ts); what-if.ts applies and judges the change.
+ * costs 4000 rs", "cut décor by 20%", "extend the games to 8 pm", a vendor's quote with its total)
+ * into one typed `PlanChange`, or nothing when the sentence is unclear. A date without a year is
+ * the next such day on or after today; "50 more guests", "budget up by 20k" or "cut the budget by
+ * 10%" needs the current event, a step on one line the current split, and a block's new end or
+ * start the current schedule (what-if-block.ts). A message is read clause by clause ("budget is
+ * now 18k and 50 more guests are coming" is two changes), and in each clause the readers run in a
+ * fixed order (date, one block, start, quote, budget line, budget, guests, venue): the first that
+ * understands it wins. A clause asking for what the event already has changes nothing, and gear
+ * or food put on a lawn never moves the event. Boundary: pure reading (amounts and directions in
+ * what-if-amount.ts, clock times and dates in what-if-when.ts); what-if.ts applies the change.
  */
+import { GEAR_WORDS, SERVE_WORDS } from '../../planner/season-words.js';
 import type { BudgetCategory, EventDetails, EventPlan, VenueKind } from '../../schemas/planner.js';
 import { MAX_CHANGES_PER_MESSAGE } from '../../schemas/plan-change.js';
 import { asciiDigits, sanitizeUserText } from '../../text.js';
 import { type BlockChange, parseBlockChange } from './what-if-block.js';
 import { PERCENT_SHARE, amountIn, figure, withoutOldFigure } from './what-if-amount.js';
-import { amountAfterLine, namedLine } from './what-if-line.js';
+import { amountAfterLine, namedLine, quoteLine } from './what-if-line.js';
 import { parseClock, parseDay } from './what-if-when.js';
 
 /** One change to an event or its plan. */
@@ -37,10 +39,14 @@ export type PlanChange =
 /** The plan's facts a reader needs: the split for a step on one line, the blocks for their times. */
 type PlanFacts = Pick<EventPlan, 'budget' | 'schedule'>;
 
+/** The event as the readers see it: figures for a step, and fields a change may already match. */
+export type ChangeEvent = Pick<EventDetails, 'guests' | 'budget'> &
+  Partial<Pick<EventDetails, 'venue' | 'date' | 'startTime'>>;
+
 /** What a reader may lean on besides the words. */
 interface ParseContext {
   readonly today: string | undefined;
-  readonly event: Pick<EventDetails, 'guests' | 'budget'> | undefined;
+  readonly event: ChangeEvent | undefined;
   readonly plan: PlanFacts | undefined;
 }
 
@@ -60,6 +66,9 @@ const START_WORD = /\b(?:start|starts|starting|begin|begins|kick\s?off|shuru)\b/
 const OUTDOOR =
   /\b(?:outdoors?|outside|open[- ]air|bahar|baahar|khule\s+mein|lawn|terrace|rooftop|garden)\b/;
 const INDOOR = /\b(?:indoors?|inside|andar|under\s+a\s+roof|banquet|hall)\b/;
+/** Words for the event itself: "move the party to the lawn" moves it, "the DJ on the lawn" does not. */
+const EVENT_WORD =
+  /\b(?:event|party|function|programme|program|venue|it|we|everything|everyone|fest|celebration|wedding|shaadi|birthday|meetup|workshop|sab)\b/;
 
 function parseDate(text: string, { today }: ParseContext): SingleChange | undefined {
   const date = parseDay(text, today);
@@ -105,10 +114,17 @@ function parseGuests(said: string, { event }: ParseContext): SingleChange | unde
   return guests === undefined ? undefined : { kind: 'guests', guests };
 }
 
-function parseVenue(text: string): SingleChange | undefined {
+/**
+ * Indoors or out. Gear or food put somewhere ("the console on the open lawn", "ice-cream in the
+ * garden") is not the event moving: it never changes the venue, and on an event already there it
+ * reads as that venue, which changes nothing.
+ */
+function parseVenue(text: string, { event }: ParseContext): SingleChange | undefined {
   const outdoor = OUTDOOR.test(text);
   if (outdoor === INDOOR.test(text)) return undefined;
-  return { kind: 'venue', venue: outdoor ? 'outdoor' : 'indoor' };
+  const venue = outdoor ? 'outdoor' : 'indoor';
+  const aside = (GEAR_WORDS.test(text) || SERVE_WORDS.test(text)) && !EVENT_WORD.test(text);
+  return aside && venue !== event?.venue ? undefined : { kind: 'venue', venue };
 }
 
 /** The readers, most specific first: a date or a block move beats a bare number. */
@@ -116,6 +132,7 @@ const READERS: readonly ((text: string, context: ParseContext) => SingleChange |
   parseDate,
   parseBlock,
   parseStart,
+  quoteLine,
   parseLine,
   parseBudget,
   parseGuests,
@@ -132,6 +149,17 @@ function readOne(text: string, context: ParseContext): SingleChange | undefined 
     if (change !== undefined) return change;
   }
   return undefined;
+}
+
+/** True when the change asks for what the event already has. */
+function sameAsEvent(change: SingleChange, event: ChangeEvent | undefined): boolean {
+  return (
+    (change.kind === 'guests' && change.guests === event?.guests) ||
+    (change.kind === 'budget' && change.budget === event?.budget) ||
+    (change.kind === 'venue' && change.venue === event?.venue) ||
+    (change.kind === 'date' && change.date === event?.date) ||
+    (change.kind === 'start' && change.startTime === event?.startTime)
+  );
 }
 
 /** What a change is about, so a later clause about the same thing replaces an earlier one. */
@@ -153,9 +181,7 @@ function changesIn(
   const unclear = new Set<string>();
   for (const change of found) {
     if (change === undefined) continue;
-    const same =
-      (change.kind === 'guests' && change.guests === event?.guests) ||
-      (change.kind === 'budget' && change.budget === event?.budget);
+    const same = sameAsEvent(change, event);
     const subject = subjectOf(change);
     const earlier = bySubject.get(subject);
     if (earlier !== undefined && JSON.stringify(earlier) !== JSON.stringify(change)) {
@@ -182,15 +208,39 @@ function changesIn(
 export function parseChange(
   text: string,
   today?: string,
-  event?: Pick<EventDetails, 'guests' | 'budget'>,
+  event?: ChangeEvent,
   plan?: PlanFacts,
 ): PlanChange | undefined {
-  const clean = asciiDigits(sanitizeUserText(text, MAX_CHANGE_CHARS)).toLowerCase();
   const context: ParseContext = { today, event, plan };
-  const clauses = clean.split(CHANGE_BREAK).filter((clause) => clause.trim() !== '');
+  const { clean, clauses } = split(text);
   const read = clauses.map((clause) => readOne(clause, context));
   const found = clauses.length > 1 ? changesIn(read, context) : [];
   const [first, second] = found;
   if (first !== undefined && second !== undefined) return { kind: 'several', changes: found };
   return first ?? readOne(clean, context);
+}
+
+/**
+ * The clauses of a message that change nothing: no reader understood them, or they ask for what
+ * the event already has. The report names what they asked for that the plan cannot hold.
+ * @example
+ * unreadClauses('serve kulfi and 300 guests', today, event); // ['serve kulfi']
+ */
+export function unreadClauses(
+  text: string,
+  today?: string,
+  event?: ChangeEvent,
+  plan?: PlanFacts,
+): string[] {
+  const context: ParseContext = { today, event, plan };
+  return split(text).clauses.filter((clause) => {
+    const change = readOne(clause, context);
+    return change === undefined || sameAsEvent(change, event);
+  });
+}
+
+/** The message cleaned and in lower case, and its clauses. */
+function split(text: string): { readonly clean: string; readonly clauses: string[] } {
+  const clean = asciiDigits(sanitizeUserText(text, MAX_CHANGE_CHARS)).toLowerCase();
+  return { clean, clauses: clean.split(CHANGE_BREAK).filter((clause) => clause.trim() !== '') };
 }

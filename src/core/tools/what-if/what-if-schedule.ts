@@ -3,8 +3,8 @@
  *
  * Responsibility: find the block a person named, place it at its new start or give it its new end,
  * and refuse in plain words what cannot work: no such block, an end before its start, a day run
- * past midnight, or an outdoor day past 10 PM with the blocks that still follow. Boundary: pure;
- * what-if.ts re-runs the rules on the result.
+ * past midnight, or an outdoor day past 10 PM with the blocks that still follow (for the day's
+ * last block, how many more minutes still fit). Boundary: pure; what-if.ts re-runs the rules.
  */
 import { MINUTES_PER_DAY, clockOf, minutesOfDay } from '../../dates.js';
 import { countOf } from '../../format.js';
@@ -71,9 +71,12 @@ function endedBlock(
     const last = clockWords(clockOf(limit - after * MIN_BLOCK_MINUTES));
     const why =
       venue === 'outdoor' ? 'an outdoor day must end by 10 PM' : 'the day ends at midnight';
+    const room = limit - minutesOfDay(block.end);
+    const verb = room === 1 ? 'fits' : 'fit';
+    const fits = room > 0 ? `${countOf(room, 'more minute')} ${verb}` : 'no more time fits';
     const rest =
       after === 0
-        ? ''
+        ? `, so ${fits}`
         : ` and ${countOf(after, 'block')} still ${after === 1 ? 'follows' : 'follow'} it`;
     return err(`"${block.title}" can run to ${last} at most: ${why}${rest}.`);
   }
