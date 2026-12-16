@@ -21,7 +21,7 @@ const HOT_SERVE_FROM = 11 * MINUTES_PER_HOUR;
 const HOT_SERVE_UNTIL = 16 * MINUTES_PER_HOUR;
 
 /** Hot food and drinks, by the words people use ("hot soup", "masala chai", "kadha"). */
-const HOT_SERVE: readonly (readonly [string, RegExp])[] = [
+const HOT_MENU_ITEMS: readonly (readonly [string, RegExp])[] = [
   ['hot soup', /\bsoups?\b/],
   ['chai', /\b(?:masala\s+)?chai\b|\btea\b/],
   ['hot coffee', /\b(?:hot|filter)\s+coffee\b/],
@@ -49,7 +49,7 @@ export interface HotMenuFacts {
  */
 export function hotMenuIssue(input: HotMenuFacts): ReviewIssue | undefined {
   const words = (input.said ?? '').toLowerCase();
-  const items = HOT_SERVE.filter(([, pattern]) => pattern.test(words)).map(([label]) => label);
+  const items = HOT_MENU_ITEMS.filter(([, pattern]) => pattern.test(words)).map(([label]) => label);
   if (items.length === 0 || input.highC < HOT_MENU_C) return undefined;
   if (!input.outdoor && !inTheOpen(words)) return undefined;
   const clock = parseClock(words);
