@@ -35,6 +35,7 @@ failover) and Sarvam AI for voice.
 | 21  | 15 Dec     | One plan on the website and on WhatsApp          | [19](#19-one-plan-on-the-website-and-on-whatsapp)                             |
 | 22  | 15 Dec     | A new name, its own address, the WhatsApp logo   | [20](#20-a-new-name-its-own-address-and-the-whatsapp-logo)                    |
 | 23  | 16 Dec     | The logo, three trunks, five addresses, the film | [21](#21-the-logo-its-three-trunks-five-addresses-and-a-longer-film)          |
+| 24  | 16 Dec     | "Cut the budget to 18k" means 18k                | [22](#22-cut-the-budget-to-18k-means-18k)                                     |
 
 ## 1. Understanding the problem
 
@@ -880,6 +881,49 @@ when both were at their first version, because only the version numbers were com
 | Unit tests (core, server, web)                   | 898, 282, 316             | 900, 283, 321                                         |
 | Browser checks with accessibility scans          | 58                        | 58                                                    |
 | Source lines (TypeScript and CSS, without tests) | 37,777                    | 37,943                                                |
+
+## 22. "Cut the budget to 18k" means 18k
+
+**Goal:** a tester sent a plain sentence and the plan went the wrong way. Fix the reading, not only the one sentence, and
+prove it with the real model.
+
+**Prompt**
+
+```text
+Our tester found a problem in Plan B and in the chat, and the same on WhatsApp. The plan was for 40 guests and 25k. He
+wrote "cut the budget to 18k and 30 more guests are coming" and it made the budget 25k + 18k = 43k instead of 18k, and
+the guests did not change. It only understood "make the overall budget 18k from 25k". Plan B said it could not tell
+what went wrong for "Entertainment and games are cancled", and "guests are arriving 30min late" became a late speaker.
+These are genuine cases, so fix this understanding and the cases like it. Run the real assistant in a loop: write down
+the answer you expect, check the real answer, change the prompt or the code, and run it again until it is at least as
+good as you expected. Repeat with many different sentences.
+```
+
+**What came back:** the cause was in code, not in the model. The reader looked at the whole sentence for a direction,
+so the "more" in "30 more guests" turned "cut the budget to 18k" into a step of 18k; and it read only one change per
+message. Now a message is split into clauses ("and", "aur", commas, "with"), each clause gets its own direction ("to
+18k", "is now 18k", "18k kar do" and "18k tak" name the new figure; "by 5k", "5k more", "5k kam" and "remove 5k" are
+steps; a named old figure, "from 25k" or "25k se ghata ke 18k", makes the other figure the new one), and all the changes
+are applied together with one Undo. The person's own words are read before the assistant's rewording of them, the
+assistant is told to copy the change word for word, and when the model picks "change the plan" for words that describe
+a problem with no change, code runs Plan B instead. Plan B gained a "guests arrive late" drill and reads cancelled
+entertainment, typos included.
+
+The loop ran the real assistant on a copy of the new build beside the live app, with a plan for 40 guests and ₹25,000,
+and compared every answer with the figures a person expects. The first set of 26 sentences came from the tester and
+their neighbours; a second set of 30 was written after the first fix and kept back as a check. That second set found
+four more gaps ("18k tak", "remove 5k", "25k se ghata ke 18k", "in 18k with 60 people"), each fixed and added to the
+unit table, and then both sets were run again.
+
+| Measure                                                         | 0.9.2                   | 0.9.3                          |
+| --------------------------------------------------------------- | ----------------------- | ------------------------------ |
+| "cut the budget to 18k and 30 more guests are coming" (40, 25k) | ₹43,000, 40 guests      | ₹18,000, 70 guests, one Undo   |
+| "guests are arriving 30min late"                                | the entertainer is late | Plan B: guests are 30 min late |
+| Real-model eval, testers' set (26 sentences)                    | 15 as expected          | 26                             |
+| Real-model eval, held-back set (30 sentences)                   | 19 as expected          | 30                             |
+| Unit tests (core, server, web)                                  | 900, 283, 321           | 961, 285, 321                  |
+| Browser checks with accessibility scans                         | 58                      | 58                             |
+| Source lines (TypeScript and CSS, without tests)                | 37,943                  | 38,225                         |
 
 ## Prompts inside the app
 
